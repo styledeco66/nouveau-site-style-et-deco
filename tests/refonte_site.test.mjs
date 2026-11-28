@@ -265,6 +265,18 @@ test("textes : chaque paragraphe, titre ou question du site d'origine est toujou
   }
 });
 
+test("page d'erreur : en français, non indexée, chemins absolus, liens vers les pages principales", () => {
+  const html = read("404.html");
+  assert.match(html, /<html lang="fr">/);
+  assert.match(html, /<meta name="robots" content="noindex/);
+  for (const href of ["/", "/peintre-saint-cyprien/", "/perpignan.html", "/facade-saint-cyprien/", "/realisations/", "/#demande-devis", "tel:+33650756242"]) {
+    assert.ok(html.includes(`href="${href}"`), `lien ${href}`);
+  }
+  // Servie à n'importe quelle profondeur d'adresse : un chemin relatif casserait le style.
+  for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(m[1], /^(\/|tel:)/, m[1]);
+  assert.match(read("index.html"), /id="demande-devis"/);
+});
+
 test("avis : l'invitation à laisser un avis Google est présente sur les pages avec mur d'avis, avec un lien sûr vers la fiche", () => {
   for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html", "realisations/index.html"]) {
     const html = read(page);

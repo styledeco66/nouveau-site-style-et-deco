@@ -94,14 +94,24 @@ for (const f of FICHES) {
 test("la carte « Parquet & revêtements de sol » de l'accueil mène au chantier de parquet", () => {
   const home = read("index.html");
   const carte = home.slice(home.indexOf("<h3>Parquet &amp; revêtements de sol</h3>"));
-  const lien = carte.slice(0, carte.indexOf("</article>")).match(/<a class="lien" href="([^"]+)">Voir un chantier<\/a>/);
-  assert.ok(lien, "lien « Voir un chantier » de la carte Parquet");
+  const lien = carte.slice(0, carte.indexOf("</article>")).match(/<a class="lien" href="([^"]+)">Voir un chantier de sol à Perpignan<\/a>/);
+  assert.ok(lien, "lien vers le chantier de la carte Parquet");
   assert.equal(lien[1], "/realisations/sol-aspect-parquet-local-commercial-perpignan/");
 });
 
-test("les deux fiches se renvoient l'une vers l'autre", () => {
-  assert.match(read("realisations/sol-aspect-parquet-local-commercial-perpignan/index.html"), /class="autre-real" href="\/realisations\/pose-sol-maison-estagel\/"/);
-  assert.match(read("realisations/pose-sol-maison-estagel/index.html"), /class="autre-real" href="\/realisations\/sol-aspect-parquet-local-commercial-perpignan\/"/);
+test("« Une autre réalisation » : les fiches forment une boucle, chacune reçoit exactement un lien", () => {
+  const boucle = [
+    "peinture-interieure-maison-standing-perpignan",
+    "ravalement-facade-immeuble-perpignan",
+    "peinture-piece-de-vie-saint-cyprien",
+    "sol-aspect-parquet-local-commercial-perpignan",
+    "pose-sol-maison-estagel",
+    "peinture-express-local-commercial-saint-nazaire",
+  ];
+  boucle.forEach((slug, i) => {
+    const cibles = [...read(`realisations/${slug}/index.html`).matchAll(/class="autre-real" href="\/realisations\/([^"/]+)\/"/g)].map((m) => m[1]);
+    assert.deepEqual(cibles, [boucle[(i + 1) % boucle.length]], slug);
+  });
 });
 
 test("les fiches parquet parlent de sol : ni formules toutes faites (finition nette, coupes nettes…), ni murs", () => {

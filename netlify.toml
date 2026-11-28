@@ -3,5 +3,13 @@
   # Échoue si une référence CSS/JS n'a plus l'empreinte du fichier (voir docs/asset-versioning.md).
   command = "node scripts/asset-versions.mjs --check"
 
+# Netlify réécrivait les liens /perpignan.html en /perpignan, adresse renvoyée par une redirection 301 :
+# les liens sont servis tels qu'ils sont écrits dans les pages.
+[build.processing]
+  skip_processing = false
+
+[build.processing.html]
+  pretty_urls = false
+
 [functions]
   directory = "netlify/functions"
