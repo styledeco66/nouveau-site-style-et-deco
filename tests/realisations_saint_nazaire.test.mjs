@@ -53,7 +53,7 @@ test("la carte « Peinture intérieure » de l'accueil mène au chantier de Sain
   const home = read("index.html");
   const debut = home.indexOf("<h3>Peinture intérieure</h3>");
   const carte = home.slice(debut, home.indexOf("</article>", debut));
-  assert.match(carte, new RegExp(`<a class="lien" href="/realisations/${SLUG}/">Voir un chantier</a>`));
+  assert.match(carte, new RegExp(`<a class="lien" href="/realisations/${SLUG}/">Voir un chantier à Saint-Nazaire</a>`));
   assert.match(carte, /<a class="lien" href="\/peintre-saint-cyprien\/">Peinture intérieure à Saint-Cyprien<\/a>/);
 });
 
