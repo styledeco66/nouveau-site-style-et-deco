@@ -99,19 +99,29 @@ test("la carte « Parquet & revêtements de sol » de l'accueil mène au chantie
   assert.equal(lien[1], "/realisations/sol-aspect-parquet-local-commercial-perpignan/");
 });
 
-test("« Une autre réalisation » : les fiches forment une boucle, chacune reçoit exactement un lien", () => {
-  const boucle = [
-    "peinture-interieure-maison-standing-perpignan",
-    "ravalement-facade-immeuble-perpignan",
-    "peinture-piece-de-vie-saint-cyprien",
-    "sol-aspect-parquet-local-commercial-perpignan",
-    "pose-sol-maison-estagel",
-    "peinture-express-local-commercial-saint-nazaire",
-  ];
-  boucle.forEach((slug, i) => {
+test("« Une autre réalisation » : chaque fiche propose un chantier du même thème", () => {
+  const suites = {
+    // Peinture intérieure : les trois fiches se suivent.
+    "peinture-piece-de-vie-saint-cyprien": "peinture-express-local-commercial-saint-nazaire",
+    "peinture-express-local-commercial-saint-nazaire": "peinture-interieure-maison-standing-perpignan",
+    "peinture-interieure-maison-standing-perpignan": "peinture-piece-de-vie-saint-cyprien",
+    // Sols : les deux fiches se renvoient l'une vers l'autre.
+    "sol-aspect-parquet-local-commercial-perpignan": "pose-sol-maison-estagel",
+    "pose-sol-maison-estagel": "sol-aspect-parquet-local-commercial-perpignan",
+    // Façade : une seule fiche, elle renvoie vers le chantier de la même ville.
+    "ravalement-facade-immeuble-perpignan": "peinture-interieure-maison-standing-perpignan",
+  };
+  for (const [slug, cible] of Object.entries(suites)) {
     const cibles = [...read(`realisations/${slug}/index.html`).matchAll(/class="autre-real" href="\/realisations\/([^"/]+)\/"/g)].map((m) => m[1]);
-    assert.deepEqual(cibles, [boucle[(i + 1) % boucle.length]], slug);
-  });
+    assert.deepEqual(cibles, [cible], slug);
+  }
+});
+
+test("la page peinture intérieure de Saint-Cyprien mène à ses trois chantiers", () => {
+  const page = read("peintre-saint-cyprien/index.html");
+  for (const slug of ["peinture-piece-de-vie-saint-cyprien", "peinture-express-local-commercial-saint-nazaire", "peinture-interieure-maison-standing-perpignan"]) {
+    assert.ok(page.includes(`href="/realisations/${slug}/"`), slug);
+  }
 });
 
 test("les fiches parquet parlent de sol : ni formules toutes faites (finition nette, coupes nettes…), ni murs", () => {
