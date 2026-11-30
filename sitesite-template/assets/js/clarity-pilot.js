@@ -134,8 +134,9 @@
     document.head.append(tag);
   };
 
-  const clearCookies = () => {
+  const clearClarityStorage = () => {
     if (!production) return;
+    try { window.sessionStorage.removeItem("_cltk"); } catch (_) { /* stockage indisponible */ }
     for (const key of ["_clck", "_clsk"]) {
       document.cookie = key + "=; Max-Age=0; Path=/; Secure; SameSite=Lax";
       document.cookie = key + "=; Max-Age=0; Path=/; Domain=styleetdeco.fr; Secure; SameSite=Lax";
@@ -149,7 +150,7 @@
   const stopCollection = ({ keepPage = false, revoke = true } = {}) => {
     clearVisit();
     if (!tag) {
-      if (revoke) clearCookies();
+      if (revoke) clearClarityStorage();
       return;
     }
 
@@ -163,7 +164,7 @@
     tag = null;
     if (Array.isArray(window.clarity?.q)) window.clarity.q.length = 0;
     try { signal("denied"); } finally {
-      clearCookies();
+      clearClarityStorage();
       if (!keepPage && !hasLeadDraft()) window.location.reload();
     }
   };

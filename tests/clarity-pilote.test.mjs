@@ -187,9 +187,11 @@ test("Clarity : le retrait bloque les requêtes avant le rechargement et efface 
   const page = openPage();
   page.click("accept");
   assert.equal(page.scripts.length, 1);
+  page.sessionStorage.setItem("_cltk", "fake-clarity-tab");
   page.click("refuse");
   assert.equal(JSON.parse(page.localStorage.getItem(CHOICE)).choice, "denied");
   assert.equal(page.sessionStorage.getItem(VISIT), null);
+  assert.equal(page.sessionStorage.getItem("_cltk"), null);
   assert.equal(page.scripts.length, 1);
   assert.deepEqual(page.effects, ["SCRIPT", "META", "reload"]);
   const [csp] = page.head.children.filter((node) => node.tagName === "META");
