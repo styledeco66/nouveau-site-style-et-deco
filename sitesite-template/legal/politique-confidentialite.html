@@ -13,6 +13,7 @@
 
   <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/css/style.css?v=9af6efa2f1" />
+  <link rel="stylesheet" href="/assets/css/clarity-pilot.css?v=19b37a93e0" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -67,7 +68,7 @@
   <section class="sec" aria-label="Politique de confidentialité"><div class="wrap prose">
     <div style="max-width: 920px;">
       
-      <p>Dernière mise à jour : 27/11/2026</p>
+      <p>Dernière mise à jour : 30/11/2026</p>
 
       <h2>1. Responsable de traitement</h2>
       <p>
@@ -123,6 +124,11 @@
         L’adresse IP et le type de navigateur servent à calculer un identifiant de visiteur qui change chaque mois ; l’adresse IP n’est pas enregistrée dans les statistiques. Les identifiants de clic publicitaire sont retirés des adresses avant l’envoi.
       </p>
 
+      <h3>2.6 Analyse du parcours avec Microsoft Clarity</h3>
+      <p>
+        Avec votre accord, Microsoft Clarity reconstitue votre navigation sur certaines pages atteintes depuis une annonce Google. L’analyse comprend les pages, les clics, le défilement et des informations techniques, comme le navigateur et la taille de l’écran. Elle nous aide à repérer les difficultés de navigation. Les champs de formulaire, les photos et les messages d’envoi sont masqués. Les pages de confirmation sont exclues de ce suivi.
+      </p>
+
       <h2>3. Finalités du traitement</h2>
       <ul>
         <li>Répondre aux demandes de contact, de devis et de rappel, et en accuser réception.</li>
@@ -130,6 +136,7 @@
         <li>Mesurer les devis liés à une annonce Google Ads et, lorsque le suivi des appels est activé, les appels associés. Cette mesure dépend de votre accord.</li>
         <li>Mesurer les demandes de devis liées à une annonce ChatGPT Ads. Cette mesure dépend d’un accord distinct.</li>
         <li>Mesurer la fréquentation du site et en améliorer l’utilisation.</li>
+        <li>Repérer les difficultés de navigation après une arrivée publicitaire Google grâce à Clarity, avec votre accord distinct.</li>
       </ul>
 
       <h2>4. Bases légales</h2>
@@ -148,6 +155,8 @@
         OpenAI reçoit les données de mesure ChatGPT Ads avec votre accord ; pour les personnes situées dans l’Espace économique européen ou en Suisse, le responsable indiqué par OpenAI est OpenAI Ireland Limited. Consultez la <a href="https://openai.com/policies/eu-privacy-policy/" target="_blank" rel="noopener noreferrer">politique de confidentialité d’OpenAI</a> (en anglais).
       </p>
 
+      <p>Microsoft reçoit les données de navigation Clarity avec votre accord et indique agir comme responsable du traitement pour Clarity. Consultez la <a href="https://www.microsoft.com/fr-fr/privacy/privacystatement">déclaration de confidentialité de Microsoft</a>.</p>
+
       <h2>6. Durées de conservation</h2>
       <ul>
         <li>Prospects : 36 mois maximum à compter du dernier contact sans suite.</li>
@@ -155,6 +164,7 @@
         <li>Votre choix concernant chaque mesure publicitaire (Google Ads, ChatGPT Ads) est conservé pendant six mois sur votre navigateur.</li>
         <li>La référence de clic ChatGPT Ads est gardée, après votre accord, dans le seul onglet utilisé. Elle n’est plus utilisée après une nouvelle arrivée sur le site ou 30 minutes sans navigation, et elle est effacée si vous retirez votre accord.</li>
         <li>Statistiques d’audience : six mois.</li>
+        <li>Votre choix Clarity est enregistré sur votre navigateur pendant 180 jours. Microsoft indique conserver les relectures ordinaires pendant 30 jours, et les cartes de chaleur et les relectures mises en favori ou annotées jusqu’à neuf mois.</li>
         <li>Votre refus de la mesure d’audience reste enregistré sur votre navigateur tant que vous ne l’effacez pas.</li>
       </ul>
 
@@ -170,6 +180,8 @@
       <p>
         Les données de mesure d’audience sont traitées par Umami Software, Inc. (San Francisco, États-Unis) et hébergées aux États-Unis et en Allemagne. Les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types de son <a href="https://umami.is/dpa" target="_blank" rel="noopener noreferrer">accord de traitement des données</a>.
       </p>
+
+      <p>Microsoft indique que les données Clarity peuvent être traitées hors de l’Espace économique européen. Sa déclaration de confidentialité décrit les garanties utilisées pour ces transferts, notamment les décisions d’adéquation et les clauses contractuelles types.</p>
 
       <h2>8. Vos droits (RGPD)</h2>
       <p>
@@ -203,6 +215,12 @@
       </p>
       <p data-audience-etat role="status"></p>
       <button type="button" class="btn btn--ligne btn--petit" data-audience-choix hidden>Ne plus compter mes visites</button>
+
+      <h3 id="clarity">Analyse du parcours Microsoft Clarity</h3>
+      <p>
+        Le choix Clarity est proposé sur certaines pages lorsque la visite est reconnue comme issue d’une annonce Google. En cas d’acceptation, l’analyse peut se poursuivre sur les pages du pilote dans le même onglet. Vous pouvez refuser ou retirer votre accord en utilisant « Préférences Clarity ». Vos choix concernant Clarity et la mesure publicitaire sont indépendants. L’appel, le rappel et le devis restent disponibles quel que soit votre choix.
+      </p>
+      <button type="button" class="ads-consent-settings" data-clarity-preferences aria-controls="clarity-consent" hidden>Préférences Clarity</button>
 
       <h2>10. Contact</h2>
       <p>
@@ -259,5 +277,6 @@
   <script src="/assets/js/google-ads-measurement.js?v=d1be9065ea"></script>
   <script src="/assets/js/chatgpt-ads-measurement.js?v=fee959e1db"></script>
   <script src="/assets/js/audience.js?v=ed61da3182"></script>
+  <script src="/assets/js/clarity-pilot.js?v=ea5d297891"></script>
 </body>
 </html>

@@ -95,7 +95,7 @@ test("sécurité : aucune ressource externe dans les pages ni script incorporé,
   const headers = read("_headers");
   const csp = headers.match(/Content-Security-Policy: (.+)/)[1];
   assert.match(csp, /^default-src 'self';/);
-  assert.match(csp, /; script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/www\.googleadservices\.com https:\/\/www\.google\.com https:\/\/www\.gstatic\.com https:\/\/cloud\.umami\.is;/);
+  assert.match(csp, /; script-src 'self' https:\/\/\*\.clarity\.ms https:\/\/www\.googletagmanager\.com https:\/\/www\.googleadservices\.com https:\/\/www\.google\.com https:\/\/www\.gstatic\.com https:\/\/cloud\.umami\.is;/);
   assert.match(csp, /; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none';/);
 });
 
@@ -125,7 +125,12 @@ test("formulaires : chaque formulaire envoie à la fonction « lead » avec un n
     }
     if (/<form\b/.test(html)) {
       const order = [...html.matchAll(/<script src="[^"]*assets\/js\/([a-z-]+)\.js\?v=[0-9a-f]{10}"/g)].map((m) => m[1]);
-      assert.deepEqual(order, ["lead-form", "business-hours", "app", "google-ads-measurement", "chatgpt-ads-measurement", "audience"], `${page} : scripts dans l'ordre`);
+      const expected = ["lead-form", "business-hours", "app", "google-ads-measurement", "chatgpt-ads-measurement", "audience"];
+      if ([
+        "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html",
+        "realisations/ravalement-facade-immeuble-perpignan/index.html", "legal/politique-confidentialite.html",
+      ].includes(page)) expected.push("clarity-pilot");
+      assert.deepEqual(order, expected, `${page} : scripts dans l'ordre`);
     }
   }
   assert.ok(total >= 20, `formulaires trouvés : ${total}`);

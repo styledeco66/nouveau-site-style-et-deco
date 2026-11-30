@@ -135,11 +135,13 @@ class LeadFormMarkupTests(unittest.TestCase):
 
     def test_csp_restricts_form_actions_and_limits_connections_to_measurement_services(self):
         headers = (SITE / "_headers").read_text(encoding="utf-8")
-        self.assertIn("form-action 'self'", headers)
-        self.assertIn("default-src 'self'", headers)
-        source = headers.split("connect-src ", 1)[1].split(";", 1)[0].split()
-        self.assertEqual(set(source), {
+        policy = headers.split("Content-Security-Policy:", 1)[1].splitlines()[0]
+        directives = {tokens[0]: set(tokens[1:]) for directive in policy.split(";") if (tokens := directive.split())}
+        self.assertEqual(directives["form-action"], {"'self'"})
+        self.assertEqual(directives["default-src"], {"'self'"})
+        self.assertEqual(directives["connect-src"], {
             "'self'",
+            "https://*.clarity.ms",
             "https://www.googletagmanager.com",
             "https://www.googleadservices.com",
             "https://googleads.g.doubleclick.net",
@@ -148,6 +150,9 @@ class LeadFormMarkupTests(unittest.TestCase):
             "https://www.google.fr",
             "https://ad.doubleclick.net",
             "https://gateway.umami.is",
+        })
+        self.assertEqual({name for name, origins in directives.items() if "https://*.clarity.ms" in origins}, {
+            "connect-src", "script-src",
         })
 
 

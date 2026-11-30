@@ -1,0 +1,34 @@
+.clarity-consent {
+  width: min(560px, calc(100% - 32px));
+  margin: 12px auto;
+  padding: 14px 16px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--pierre);
+  color: var(--nuit);
+  font-size: 14px;
+}
+
+.clarity-consent h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.clarity-consent p {
+  margin: 0 0 10px;
+}
+
+.clarity-consent__actions, .clarity-consent .clarity-consent__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.clarity-consent__actions .btn {
+  flex: 1 1 112px;
+}
+
+.clarity-consent .clarity-consent__links {
+  margin: 8px 0 0;
+}
