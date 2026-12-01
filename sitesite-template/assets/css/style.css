@@ -667,15 +667,9 @@ html,body{margin:0}
 
 /* ---------- Carte réelle (OpenStreetMap) et trajets ---------- */
 .carte{background:#EEF1F5}
-.c-terre{fill:#EEF1F5}
-.c-ville{fill:#E0E5ED}
-.c-mer,.c-eau{fill:#CBDCEF}
-.c-riviere{fill:none;stroke:#A6C0DE;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.c-route-sec{fill:none;stroke:#FFFFFF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.c-route-bord{fill:none;stroke:#C5CEDA;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
-.c-route{fill:none;stroke:#FFFFFF;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.c-auto-bord{fill:none;stroke:#AEBACB;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.c-auto{fill:none;stroke:#FFFFFF;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+/* Fond de carte : fichier assets/images/carte/fond-carte-roussillon-v1.svg (ses couleurs y sont écrites). Trajets et communes restent dans la page. */
+.carte__fond{display:block;width:100%;height:auto;aspect-ratio:760/821}
+.carte .carte__fond + svg{position:absolute;left:0;top:0}
 .trajet{fill:none;stroke:var(--orange);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l,3000);stroke-dashoffset:var(--l,3000);transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1)}
 .trajet.is-actif,.carte.is-pret .trajet--defaut:not(.masque){stroke-dashoffset:0}
 .c-mer-nom{font:italic 600 17px var(--police);fill:#7690B3;letter-spacing:.05em}

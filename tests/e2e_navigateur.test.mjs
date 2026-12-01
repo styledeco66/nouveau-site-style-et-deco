@@ -26,7 +26,7 @@ const CHROME = CANDIDATES.find((c) => existsSync(c));
 const skip = CHROME ? false : "aucun navigateur Chrome/Chromium trouvé";
 
 const CSP = readFileSync(path.join(SITE, "_headers"), "utf8").split("\n\n")[0].match(/Content-Security-Policy:\s*(.*)/)[1].trim();
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".avif": "image/avif", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain" };
 
 const COLLECT = `(function(){window.__err=[];window.__csp=[];
 window.onerror=function(m,f,l){window.__err.push(m+" @"+(f||"").split("/").pop()+":"+l)};

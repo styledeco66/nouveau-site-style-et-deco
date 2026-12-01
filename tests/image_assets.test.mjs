@@ -69,11 +69,37 @@ test("chaque <img> a un alt et des dimensions ; un texte alternatif non vide est
 
 test("l'image principale du premier écran est chargée en priorité et les autres photos sont différées", () => {
   const html = read(join(ROOT, "index.html"));
-  assert.match(html, /<div class="heros__fond[^>]*>\s*(?:<picture><source[^>]*>)?<img[^>]*class="is-on"[^>]*fetchpriority="high"/);
+  assert.match(html, /<div class="heros__fond[^>]*>\s*(?:<picture>(?:<source[^>]*>)*)?<img[^>]*class="is-on"[^>]*fetchpriority="high"/);
 });
 
 test("poids : aucune image servie ne dépasse 260 Ko (hors logo/favicons déjà légers)", () => {
   for (const f of readdirSync(IMAGES)) assert.ok(statSync(join(IMAGES, f)).size <= 260_000, `${f} dépasse 260 Ko`);
+});
+
+test("chaque source AVIF est suivie de son repli WebP, pour le même écran et le même nom de fichier", () => {
+  let sources = 0;
+  for (const f of htmlFiles) {
+    const html = read(f);
+    for (const m of html.matchAll(/<source media="([^"]+)" type="image\/avif" srcset="([^"]+)\.avif"[^>]*>/g)) {
+      const suite = html.slice(m.index + m[0].length);
+      assert.ok(suite.startsWith(`<source media="${m[1]}" srcset="${m[2]}.webp"`), `${relative(ROOT, f)} : repli WebP absent après ${m[2]}.avif`);
+      sources += 1;
+    }
+    assert.equal((html.match(/\.avif"/g) || []).length, (html.match(/type="image\/avif"/g) || []).length, `${relative(ROOT, f)} : AVIF hors <source> typée`);
+  }
+  assert.ok(sources > 0, "aucune source AVIF trouvée");
+});
+
+test("carte : fond externe différé, communes et trajets conservés dans la page", () => {
+  const fond = "assets/images/carte/fond-carte-roussillon-v1.svg";
+  assert.match(read(join(ROOT, fond)), /<style>\.c-terre\{fill:#EEF1F5\}/, "le fond doit porter ses propres couleurs");
+  for (const page of ["perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html"]) {
+    const html = read(join(ROOT, page));
+    assert.match(html, /<img class="carte__fond" src="[./]*assets\/images\/carte\/fond-carte-roussillon-v1\.svg"[^>]*loading="lazy"/, page);
+    assert.ok(!html.includes('class="c-eau"'), `${page} : fond de carte encore dans la page`);
+    assert.equal((html.match(/class="trajet(?: trajet--defaut)?"/g) || []).length, 25, `${page} : trajets`);
+    assert.equal((html.match(/<g class="pt[ "]/g) || []).length, 26, `${page} : communes`);
+  }
 });
 
 test("sitemap : aucune image décorative présentée comme réalisation, titres sans lieu non confirmé", () => {
