@@ -26,3 +26,22 @@ test("sitemap : 14 adresses uniques, chacune avec sa date AAAA-MM-JJ", () => {
     assert.match(date, /^2026-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, `${url} : date`);
   }
 });
+
+test("mentions légales : immatriculation et TVA affichées ; la clé de TVA correspond au SIREN", () => {
+  const html = read("legal/mentions-legales.html");
+  assert.match(html, /Immatriculation au RNE : 793250044</);
+  const tva = html.match(/N° de TVA intracommunautaire : (FR\d{2})(\d{9})</);
+  assert.ok(tva, "numéro de TVA intracommunautaire");
+  assert.equal(tva[2], "793250044", "le numéro de TVA contient le SIREN");
+  assert.equal(Number(tva[1].slice(2)), (12 + 3 * (793250044 % 97)) % 97, "clé de TVA française");
+  assert.match(html, /Dernière mise à jour : 01\/12\/2026/);
+});
+
+test("données structurées : nom légal ajouté au nœud de l'entreprise, nom commercial et identifiant inchangés", () => {
+  const blocs = [...read("index.html").matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const noeud = blocs.flatMap((b) => b["@graph"] || [b]).find((n) => n["@id"] === "https://styleetdeco.fr/#business");
+  assert.equal(noeud["@type"], "HousePainter");
+  assert.equal(noeud.name, "Style & Déco");
+  assert.equal(noeud.legalName, "Nicolas Pluchart");
+  assert.equal(noeud.identifier.value, "79325004400047");
+});
