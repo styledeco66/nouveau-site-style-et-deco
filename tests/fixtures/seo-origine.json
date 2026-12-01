@@ -671,6 +671,30 @@
          "name": "Mise en peinture complète d'une maison de standing de 300 m² à Perpignan",
          "position": 2,
          "url": "https://styleetdeco.fr/realisations/peinture-interieure-maison-standing-perpignan/"
+        },
+        {
+         "@type": "ListItem",
+         "name": "Pose d'un sol aspect parquet dans un local commercial neuf à Perpignan (66)",
+         "position": 3,
+         "url": "https://styleetdeco.fr/realisations/sol-aspect-parquet-local-commercial-perpignan/"
+        },
+        {
+         "@type": "ListItem",
+         "name": "Ragréage et pose de sol dans une maison à Estagel (66)",
+         "position": 4,
+         "url": "https://styleetdeco.fr/realisations/pose-sol-maison-estagel/"
+        },
+        {
+         "@type": "ListItem",
+         "name": "Un coup de neuf express pour un local commercial à Saint-Nazaire (66)",
+         "position": 5,
+         "url": "https://styleetdeco.fr/realisations/peinture-express-local-commercial-saint-nazaire/"
+        },
+        {
+         "@type": "ListItem",
+         "name": "Ratissage des murs et peinture intérieure à Saint-Cyprien (66)",
+         "position": 6,
+         "url": "https://styleetdeco.fr/realisations/peinture-piece-de-vie-saint-cyprien/"
         }
        ]
       },
