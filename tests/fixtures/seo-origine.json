@@ -315,24 +315,11 @@
        "width": 640
       },
       "name": "Style & Déco",
-      "openingHoursSpecification": [
-       {
-        "@type": "OpeningHoursSpecification",
-        "closes": "18:00:00",
-        "dayOfWeek": [
-         "Monday",
-         "Tuesday",
-         "Wednesday",
-         "Thursday",
-         "Friday"
-        ],
-        "opens": "08:00:00"
-       }
-      ],
       "sameAs": [
        "https://www.google.com/maps?cid=3698755901832647189",
        "https://saint-cyprien.com/commerce/style-deco/",
        "https://www.tourisme-saint-cyprien.com/commerce-service/style-deco/",
+       "https://www.pagesjaunes.fr/pros/65555328",
        "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
        "https://www.manikalo.fr/pros/style-deco/"
       ],

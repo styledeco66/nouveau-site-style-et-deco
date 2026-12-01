@@ -60,16 +60,16 @@ test("zone d'intervention : les communes déclarées sont exactement celles de l
   assert.ok(noeudEntreprise().areaServed.some((z) => z["@type"] === "AdministrativeArea" && z.name === "Pyrénées-Orientales"));
 });
 
-test("horaires de contact et profils : du lundi au vendredi de 8 h à 18 h, profils sur leur adresse exacte, horaires d'ouverture conservés", () => {
+test("horaires de contact et profils : du lundi au vendredi de 8 h à 18 h, profils sur leur adresse exacte, aucun horaire d'ouverture d'établissement", () => {
   const n = noeudEntreprise();
   const heures = n.contactPoint.hoursAvailable;
   assert.deepEqual(heures.dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
   assert.equal(heures.opens, "08:00:00");
   assert.equal(heures.closes, "18:00:00");
   assert.equal(n.contactPoint.telephone, n.telephone);
-  assert.deepEqual(n.openingHoursSpecification[0].dayOfWeek, heures.dayOfWeek, "horaires existants conservés");
+  assert.ok(!("openingHoursSpecification" in n), "pas d'horaires d'ouverture au public : l'entreprise intervient chez ses clients");
   assert.equal(n.sameAs[0], "https://www.google.com/maps?cid=3698755901832647189", "Google Maps reste en premier");
   for (const url of n.sameAs) assert.match(url, /^https:\/\/[^\s]+$/);
   assert.equal(new Set(n.sameAs).size, n.sameAs.length);
-  assert.ok(n.sameAs.length >= 5);
+  assert.ok(n.sameAs.length >= 6);
 });

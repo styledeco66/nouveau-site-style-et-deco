@@ -100,6 +100,7 @@ test("sameAs : le profil Google reste en premier, suivi des seuls profils vérif
     google,
     "https://saint-cyprien.com/commerce/style-deco/",
     "https://www.tourisme-saint-cyprien.com/commerce-service/style-deco/",
+    "https://www.pagesjaunes.fr/pros/65555328",
     "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
     "https://www.manikalo.fr/pros/style-deco/",
   ]);
@@ -264,10 +265,11 @@ test("les formulaires, la fonction d'envoi, les CSS/JS et les en-têtes ne sont 
   }
 });
 
-test("horaires : lundi-vendredi 8 h-18 h, week-end fermé, identiques dans le texte visible et dans le balisage", () => {
+test("horaires de contact : lundi-vendredi 8 h-18 h, identiques dans le texte visible et dans le balisage, sans horaires d'ouverture d'établissement (aucun accueil du public)", () => {
   const business = allNodes().find(({ node }) => node["@id"] === BIZ).node;
-  const specs = [].concat(business.openingHoursSpecification || []);
-  assert.ok(specs.length >= 1, "horaires balisés");
+  assert.ok(!("openingHoursSpecification" in business), "l'entreprise intervient chez les clients : pas d'horaires d'ouverture au public");
+  const specs = [].concat(business.contactPoint.hoursAvailable || []);
+  assert.ok(specs.length >= 1, "horaires de contact balisés");
   for (const spec of specs) {
     assert.match(spec.opens, /^08:00(:00)?$/);
     assert.match(spec.closes, /^18:00(:00)?$/);
