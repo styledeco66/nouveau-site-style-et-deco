@@ -90,6 +90,23 @@ test("chaque source AVIF est suivie de son repli WebP, pour le même écran et l
   assert.ok(sources > 0, "aucune source AVIF trouvée");
 });
 
+test("bandeau défilant : photos différées dans la page, puis chargées par le script dès que la page est prête", () => {
+  const app = read(join(ROOT, "assets/js/app.js"));
+  assert.match(app, /\$\$\("\.defile img\[loading='lazy'\]"\)/, "le script doit cibler les photos différées du bandeau");
+  assert.match(app, /im\.loading = "eager"/, "le script doit lancer leur chargement");
+  assert.match(app, /addEventListener\("load", chargerDefile\)/, "le chargement part à la fin du chargement de la page");
+  for (const page of ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "realisations/index.html"]) {
+    const zone = read(join(ROOT, page)).match(/<div class="defile"[\s\S]*?\n {2}<\/div>/)[0];
+    const images = zone.match(/<img\b[^>]*>/g);
+    assert.equal(images.length, 22, `${page} : photos du bandeau`);
+    for (const tag of images) {
+      assert.match(tag, /\bloading="lazy"/, `${page} : photo du bandeau non différée`);
+      assert.match(tag, /\bwidth="\d+"/);
+      assert.match(tag, /\bheight="\d+"/);
+    }
+  }
+});
+
 test("carte : fond externe différé, communes et trajets conservés dans la page", () => {
   const fond = "assets/images/carte/fond-carte-roussillon-v1.svg";
   assert.match(read(join(ROOT, fond)), /<style>\.c-terre\{fill:#EEF1F5\}/, "le fond doit porter ses propres couleurs");
