@@ -296,7 +296,8 @@
   }
 
   /* Défilé de chantiers : ses photos laissent passer le haut de la page, puis se chargent toutes dès que la page est prête,
-     sans attendre qu'elles défilent à l'écran (elles sont prêtes avant d'arriver sous les yeux du visiteur) */
+     sans attendre qu'elles défilent à l'écran (elles sont prêtes avant d'arriver sous les yeux du visiteur). Les deux premières,
+     visibles dès l'arrivée sur le bandeau, restent chargées d'emblée. */
   var photosDefile = $$(".defile img[loading='lazy']");
   function chargerDefile(){ photosDefile.forEach(function(im){ im.loading = "eager"; }); }
   if (document.readyState === "complete") chargerDefile(); else window.addEventListener("load", chargerDefile);
