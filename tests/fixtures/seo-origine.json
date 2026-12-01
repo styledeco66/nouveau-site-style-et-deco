@@ -457,7 +457,7 @@
       "@type": "Question",
       "acceptedAnswer": {
        "@type": "Answer",
-       "text": "Ça dépend des pièces et de la lumière. Mat pour masquer les défauts, velours pour l'équilibre, satiné pour zones sollicitées."
+       "text": "Ça dépend des pièces et de la lumière. Mat pour masquer les défauts, velours pour l'équilibre, satiné pour zones sollicitées. Pour voir des finitions réelles, consultez la maison de 300 m² à Perpignan : enduits décoratifs Marmorino et papiers peints panoramiques."
       },
       "name": "Quelles finitions recommandez-vous ?"
      },
@@ -701,6 +701,14 @@
        "text": "Oui, nous réalisons des travaux de remise en état des murs et plafonds après un dégât des eaux, lorsque l'origine du sinistre a été traitée et que les supports sont suffisamment secs. Selon leur état, notre intervention peut comprendre les réparations, les enduits, une impression isolante adaptée et les peintures de finition."
       },
       "name": "Intervenez-vous après un dégât des eaux ?"
+     },
+     {
+      "@type": "Question",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Lorsque le support est irrégulier, abîmé ou n'a jamais été préparé, par exemple après la dépose d'un ancien papier peint ou sur des plaques de plâtre aux joints apparents. Le ratissage rend sa planéité au mur avant la peinture : l'enduit couvre toute la surface, et pas seulement les défauts. Nous vous indiquons la préparation nécessaire lors de l'étude de votre projet. Voir le ratissage complet des murs d'une pièce de vie à Saint-Cyprien étape par étape."
+      },
+      "name": "Quand faut-il ratisser un mur avant de le peindre ?"
      },
      {
       "@type": "Question",
