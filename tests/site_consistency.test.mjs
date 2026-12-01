@@ -84,15 +84,26 @@ test("aucune donnée non confirmée ni interdite : prix, avis notés, géolocali
   assert.doesNotMatch(text, /nettoyage de toiture|nettoyage toiture/i, "prestation non exercée");
 });
 
-test("la zone d'intervention du balisage se limite à la zone confirmée", () => {
+test("la zone d'intervention du balisage se limite aux communes de la carte interactive (confirmées le 01/12/2026), plus le département", () => {
   const { node } = allNodes().find(({ node }) => node["@id"] === BIZ);
-  assert.deepEqual(node.areaServed.map((area) => area.name), ["Saint-Cyprien", "Perpignan", "Pyrénées-Orientales"]);
+  const carte = [...read("perpignan.html").matchAll(/<g class="pt[^"]*" data-c="([^"]+)"/g)].map((m) => m[1]);
+  const noms = node.areaServed.map((area) => area.name);
+  assert.deepEqual(noms.slice(0, 2), ["Saint-Cyprien", "Perpignan"]);
+  assert.equal(noms.at(-1), "Pyrénées-Orientales");
+  assert.deepEqual([...noms.slice(0, -1)].sort(), [...carte].sort());
 });
 
-test("sameAs et hasMap ne contiennent que le profil Google déjà référencé sur le site", () => {
+test("sameAs : le profil Google reste en premier, suivi des seuls profils vérifiés (hasMap inchangé)", () => {
   const { node } = allNodes().find(({ node }) => node["@id"] === BIZ);
   const google = "https://www.google.com/maps?cid=3698755901832647189";
-  assert.deepEqual(node.sameAs, [google]);
+  assert.deepEqual(node.sameAs, [
+    google,
+    "https://saint-cyprien.com/commerce/style-deco/",
+    "https://www.tourisme-saint-cyprien.com/commerce-service/style-deco/",
+    "https://www.pagesjaunes.fr/pros/65555328",
+    "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
+    "https://www.manikalo.fr/pros/style-deco/",
+  ]);
   assert.equal(node.hasMap, google);
   assert.ok(read("index.html").includes(`href="${google}"`));
 });
@@ -254,10 +265,11 @@ test("les formulaires, la fonction d'envoi, les CSS/JS et les en-têtes ne sont 
   }
 });
 
-test("horaires : lundi-vendredi 8 h-18 h, week-end fermé, identiques dans le texte visible et dans le balisage", () => {
+test("horaires de contact : lundi-vendredi 8 h-18 h, identiques dans le texte visible et dans le balisage, sans horaires d'ouverture d'établissement (aucun accueil du public)", () => {
   const business = allNodes().find(({ node }) => node["@id"] === BIZ).node;
-  const specs = [].concat(business.openingHoursSpecification || []);
-  assert.ok(specs.length >= 1, "horaires balisés");
+  assert.ok(!("openingHoursSpecification" in business), "l'entreprise intervient chez les clients : pas d'horaires d'ouverture au public");
+  const specs = [].concat(business.contactPoint.hoursAvailable || []);
+  assert.ok(specs.length >= 1, "horaires de contact balisés");
   for (const spec of specs) {
     assert.match(spec.opens, /^08:00(:00)?$/);
     assert.match(spec.closes, /^18:00(:00)?$/);
