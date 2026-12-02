@@ -165,7 +165,7 @@ test("pages : tout formulaire de devis propose l'ajout de photos", () => {
     .filter((file) => file.endsWith(".html"))
     .flatMap((file) => (readFileSync(new URL(file, site), "utf8").match(/<form\b[\s\S]*?<\/form>/g) || []).map((html) => ({ file, html })))
     .filter(({ html }) => html.includes('name="details"'));
-  assert.equal(forms.length, 11);
+  assert.equal(forms.length, 13);
   for (const { file, html } of forms) {
     assert.match(html, /data-photos/, file);
     assert.match(html, /class="photos__fichier" type="file" accept="image\/\*" multiple/, file);
