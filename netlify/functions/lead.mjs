@@ -471,6 +471,19 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   const review = assessment.level === "review" ? assessment : null;
   if (review) console.warn(`lead: demande mise en quarantaine (score ${review.score}, indices: ${review.reasons.join(",")})`);
 
+  // Aperçu Netlify (Deploy Preview) : MODE DÉMONSTRATION. Toutes les validations ci-dessus s'appliquent (origine, honeypot, champs,
+  // adresses bloquées, analyse du contenu), puis la demande n'est NI envoyée, NI mise en quarantaine, NI programmée : la réponse est
+  // celle d'un succès, pour tester le parcours jusqu'à la page de confirmation. Seule la valeur exacte « deploy-preview » du contexte
+  // d'exécution fourni par Netlify (ou de la variable CONTEXT) l'active : production, contexte absent, inconnu ou ambigu =
+  // comportement habituel, strictement inchangé. Aucune clé d'envoi n'est lue dans ce mode.
+  if (resolveDeployContext(env, deploy) === "deploy-preview") {
+    console.warn("lead: mode démonstration (deploy-preview), aucun envoi");
+    const demoCallback = lead.priority === PRIORITY_CALLBACK;
+    const demoNext = demoCallback ? `${SUCCESS_CALLBACK}?s=${hours.slotCode(hours.callbackSlot(now()))}` : SUCCESS_DEVIS;
+    if (isForm) return new Response(null, { status: 303, headers: { Location: demoNext, "Cache-Control": "no-store", "X-Lead-Mode": "demonstration" } });
+    return Response.json({ ok: true, kind: demoCallback ? "callback" : "devis", next: demoNext }, { headers: { "Cache-Control": "no-store", "X-Lead-Mode": "demonstration" } });
+  }
+
   if (!env.RESEND_API_KEY || !env.LEAD_TO_EMAIL || !env.LEAD_FROM_EMAIL) {
     console.error("lead: configuration d'envoi incomplète");
     return fail(500, "not_configured");

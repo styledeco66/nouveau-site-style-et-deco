@@ -283,7 +283,7 @@ test("envois secondaires : uniquement si le contexte est explicitement « produc
   const cases = [
     ["production (contexte d'exécution)", ENV, { context: "production" }, true],
     ["production (variable CONTEXT)", { ...ENV, CONTEXT: "production" }, null, true],
-    ["Deploy Preview", ENV, { context: "deploy-preview" }, false],
+    ["Deploy Preview (mode démonstration : aucun envoi du tout)", ENV, { context: "deploy-preview" }, "demo"],
     ["Deploy Preview (variable CONTEXT)", { ...ENV, CONTEXT: "deploy-preview" }, { context: "production" }, false],
     ["Branch Deploy", ENV, { context: "branch-deploy" }, false],
     ["contexte absent", ENV, null, false],
@@ -297,15 +297,15 @@ test("envois secondaires : uniquement si le contexte est explicitement « produc
   for (const [label, env, deploy, enabled] of cases) {
     const { response, fetchImpl } = await run(callback(), { env, deploy });
     assert.equal(response.status, 200, label);
-    assert.equal(kinds(fetchImpl), enabled ? "confirm,lead,remind" : "lead", label);
+    assert.equal(kinds(fetchImpl), enabled === "demo" ? "" : enabled ? "confirm,lead,remind" : "lead", label);
   }
 });
 
-test("variables activées globalement + Deploy Preview : jamais de confirmation client, la notification principale reste envoyée", async () => {
+test("variables activées globalement + Deploy Preview : mode démonstration, aucun e-mail ni vers le client ni vers la boîte professionnelle", async () => {
   const { response, fetchImpl } = await run(devis(), { env: { ...ENV, CONTEXT: "deploy-preview" }, deploy: { context: "deploy-preview" } });
   assert.equal(response.status, 200);
-  assert.equal(kinds(fetchImpl), "lead");
-  assert.ok(!fetchImpl.calls.some((c) => c.body.to.includes("paul@example.test")), "aucun e-mail vers le client");
+  assert.equal(kinds(fetchImpl), "");
+  assert.equal(fetchImpl.calls.length, 0, "aucun appel à Resend");
 });
 
 // ---------------------------------------------------------------- quarantaine préservée
