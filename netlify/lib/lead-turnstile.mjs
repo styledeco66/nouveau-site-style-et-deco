@@ -16,6 +16,7 @@ export const TURNSTILE_TEST_SECRET_FAIL = "2x0000000000000000000000000000000AA";
 export const TURNSTILE_TEST_SECRET_SPENT = "3x0000000000000000000000000000000AA";
 const TEST_SECRETS = new Set([TURNSTILE_TEST_SECRET_PASS, TURNSTILE_TEST_SECRET_FAIL, TURNSTILE_TEST_SECRET_SPENT]);
 export const isTestSecret = (secret) => TEST_SECRETS.has(String(secret || "").trim()) || /^[123]x0{20,}[A-Za-z0-9]*$/.test(String(secret || "").trim());
+export const TURNSTILE_ACTION = "formulaire-site";
 export const TURNSTILE_DEFAULT_HOSTNAMES = ["styleetdeco.fr", "www.styleetdeco.fr"];
 const VERIFY_TIMEOUT_MS = 4000;
 const SEEN_TTL_MS = 6 * 60 * 1000; // un jeton Turnstile vit 300 s : au-delà, Cloudflare le refuse de toute façon

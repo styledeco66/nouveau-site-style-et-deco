@@ -20,6 +20,7 @@
   const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   const TURNSTILE_PROD_SITEKEY = ""; // clé PUBLIQUE du widget de production : vide tant que le widget Cloudflare n'est pas créé (aucun effet)
   const TURNSTILE_TEST_SITEKEY = "1x00000000000000000000AA"; // clé de test publiée par Cloudflare : réussit toujours (aperçus Netlify)
+  const TURNSTILE_ACTION = "formulaire-site";
   const TURNSTILE_WAIT_MS = 8000;
   const ROBOT_MESSAGE =
     "Nous n’avons pas pu vérifier votre demande automatiquement. Appelez le 06 50 75 62 42 ou écrivez à style.deco66@gmail.com.";
@@ -68,8 +69,9 @@
           if (submit && submit.parentNode) submit.parentNode.insertBefore(slot, submit); else form.append(slot);
           widgetId = api.render(slot, {
             sitekey: key,
-            // Action déclarée à Cloudflare : le serveur vérifie qu'elle correspond à la demande (devis ou rappel).
-            action: form.querySelector('[name="lead_priority"]')?.value === "RAPPEL_30_MIN" ? "rappel" : "devis",
+            // Action déclarée à Cloudflare, vérifiée par le serveur. Une seule valeur pour tous les formulaires : le visiteur peut passer du
+            // mode rappel au mode devis après l'affichage du contrôle, l'action ne doit donc pas dépendre du mode.
+            action: TURNSTILE_ACTION,
             appearance: "interaction-only",
             language: "fr",
             callback: (value) => settle(value),

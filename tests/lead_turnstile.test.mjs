@@ -13,10 +13,10 @@ const devis = { "form-name": "lead_contact", submission_id: "ts-test-0001-abcd",
 const rappel = { "form-name": "lead_perpignan", submission_id: "ts-test-0002-abcd", name: "Claire", phone: "07 12 34 56 78", lead_priority: "RAPPEL_30_MIN", "bot-field": "" };
 const request = (body, origin) => new Request(`${origin}/.netlify/functions/lead`, { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify(body) });
 // Cloudflare simulé : { reponse } = corps JSON, { statut } ou { panne: true }.
-const bon = (action, hostname = "styleetdeco.fr") => ({ success: true, hostname, action });
+const bon = (action = "formulaire-site", hostname = "styleetdeco.fr") => ({ success: true, hostname, action });
 const makeFetch = (cloudflare = {}) => {
   const calls = { resend: [], cloudflare: [] };
-  const widgetAction = cloudflare.widgetAction || "devis";
+  const widgetAction = cloudflare.widgetAction || "formulaire-site";
   const fetchImpl = async (url, init) => {
     if (String(url) === TURNSTILE_VERIFY_URL) {
       calls.cloudflare.push({ ...Object.fromEntries(new URLSearchParams(init.body)), __action: widgetAction });
@@ -30,7 +30,7 @@ const makeFetch = (cloudflare = {}) => {
   return { fetchImpl, calls };
 };
 const run = async (body, { env = {}, origin = PROD, deploy = { context: "production" }, cloudflare = {} } = {}) => {
-  const widgetAction = body.lead_priority === "RAPPEL_30_MIN" ? "rappel" : "devis";
+  const widgetAction = "formulaire-site";
   const { fetchImpl, calls } = makeFetch({ widgetAction, ...cloudflare });
   const response = await handleLead(request(body, origin), { env: { ...ENV, ...env }, fetchImpl, now: NOW, deploy, sleep: async () => {} });
   return { response, calls };
@@ -79,26 +79,26 @@ t("enforce : jeton invalide, expiré ou déjà utilisé → refus, aucun envoi",
 });
 
 t("jeton émis pour un autre domaine ou une autre action → refus, aucun envoi", async () => {
-  const autreDomaine = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("devis", "site-pirate.example") } });
+  const autreDomaine = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("formulaire-site", "site-pirate.example") } });
   assert.equal(autreDomaine.response.status, 403); assert.equal(autreDomaine.calls.resend.length, 0);
   resetSeenTokens();
-  const autreAction = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("rappel") } });
+  const autreAction = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("autre-formulaire") } });
   assert.equal(autreAction.response.status, 403); assert.equal(autreAction.calls.resend.length, 0);
   resetSeenTokens();
   const sansAction = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: { success: true, hostname: "styleetdeco.fr" } } });
   assert.equal(sansAction.response.status, 403);
   resetSeenTokens();
-  const www = await run({ ...rappel, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("rappel", "www.styleetdeco.fr") } });
+  const www = await run({ ...rappel, turnstile_token: TOKEN }, { env: enforce, cloudflare: { reponse: bon("formulaire-site", "www.styleetdeco.fr") } });
   assert.equal(www.response.status, 200);
   resetSeenTokens();
-  const supplementaire = await run({ ...devis, turnstile_token: TOKEN }, { env: { ...enforce, LEAD_TURNSTILE_HOSTNAMES: "nouveau.example" }, cloudflare: { reponse: bon("devis", "nouveau.example") } });
+  const supplementaire = await run({ ...devis, turnstile_token: TOKEN }, { env: { ...enforce, LEAD_TURNSTILE_HOSTNAMES: "nouveau.example" }, cloudflare: { reponse: bon("formulaire-site", "nouveau.example") } });
   assert.equal(supplementaire.response.status, 200);
 });
 
 t("réutilisation d'un même jeton : la deuxième tentative est refusée (Cloudflare, et cette instance dès qu'elle l'a vu)", async () => {
   let used = false;
   const fetchImpl = async (url) => {
-    if (String(url) === TURNSTILE_VERIFY_URL) { const ok = !used; used = true; return new Response(JSON.stringify(ok ? bon("devis") : { success: false, "error-codes": ["timeout-or-duplicate"] })); }
+    if (String(url) === TURNSTILE_VERIFY_URL) { const ok = !used; used = true; return new Response(JSON.stringify(ok ? bon() : { success: false, "error-codes": ["timeout-or-duplicate"] })); }
     return new Response(JSON.stringify({ id: "x" }), { status: 200 });
   };
   const opts = { env: { ...ENV, ...enforce }, fetchImpl, now: NOW, deploy: { context: "production" }, sleep: async () => {} };
@@ -194,7 +194,7 @@ t("l'ordre des contrôles : champs invalides et honeypot sont refusés avant tou
 
 t("verifyTurnstile : jeton envoyé en formulaire à l'adresse officielle, aucune donnée personnelle transmise", async () => {
   const { fetchImpl, calls } = makeFetch();
-  const r = await verifyTurnstile({ token: TOKEN, secret: "s", fetchImpl, expectedAction: "devis" });
+  const r = await verifyTurnstile({ token: TOKEN, secret: "s", fetchImpl, expectedAction: "formulaire-site" });
   assert.equal(r.result, "valid"); assert.deepEqual(Object.keys(calls.cloudflare[0]).filter((k) => k !== "__action").sort(), ["response", "secret"]);
 });
 
@@ -212,4 +212,12 @@ t("aperçu : le jeton factice de la clé de test (toujours le même) peut être 
   const un = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce });
   const deux = await run({ ...devis, submission_id: "ts-test-2z-abcdefgh", turnstile_token: TOKEN }, { env: enforce });
   assert.equal(un.response.status, 200); assert.equal(deux.response.status, 403);
+});
+
+t("le visiteur peut passer du mode rappel au mode devis après l'affichage du contrôle : la même action reste valable (jamais de faux refus)", async () => {
+  for (const body of [devis, rappel]) {
+    resetSeenTokens();
+    const { response } = await run({ ...body, turnstile_token: TOKEN }, { env: enforce });
+    assert.equal(response.status, 200);
+  }
 });
