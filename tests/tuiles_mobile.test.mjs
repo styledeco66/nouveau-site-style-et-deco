@@ -15,7 +15,7 @@ test("cartes de prestations : règles du téléphone dans une requête max-width
   const bloc = css.slice(debut);
   assert.match(bloc, /^[^@]*@media \(max-width: 720px\)\{/, "le bloc est une requête téléphone");
   assert.match(bloc, /\.tuiles \.tuile img\{position:absolute;inset:0;[^}]*object-fit:cover;z-index:-1\}/, "photo en fond, positionnée explicitement (même rendu dans Safari et Chrome)");
-  assert.match(bloc, /linear-gradient\(to bottom,rgba\(0,0,0,0\) 0px,/, "dégradé noir neutre, nul en haut de la zone de texte");
+  assert.match(bloc, /linear-gradient\(to bottom,rgba\(0,0,0,0(?:\.0)?\) 0px,/, "dégradé noir neutre, nul en haut de la zone de texte");
   assert.doesNotMatch(bloc, /rgba\(7,26,49/, "plus de bleu nuit dans le dégradé");
   assert.match(bloc, /\.tuiles \.tuile h3\{[^}]*color:#fff/, "titres blancs");
   assert.match(bloc, /\.tuiles \.tuile \.lien\{color:#fff/, "liens blancs (le soulignement orange est conservé)");
