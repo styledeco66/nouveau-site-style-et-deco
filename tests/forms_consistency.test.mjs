@@ -9,7 +9,7 @@ import { join } from "node:path";
 const SITE = fileURLToPath(new URL("../sitesite-template", import.meta.url));
 const read = (p) => readFileSync(join(SITE, p), "utf8");
 const forms = (html) => [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
-const PAGES = ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html", "realisations/index.html"];
+const PAGES = ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "perpignan.html", "realisations/index.html"];
 
 // Empreinte structurelle d'un formulaire : champs (type, nom, exemple, saisie automatique, obligatoire) et mécanismes de mode.
 const shape = (f) => ({

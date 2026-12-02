@@ -127,7 +127,7 @@ test("formulaires : chaque formulaire envoie à la fonction « lead » avec un n
       const order = [...html.matchAll(/<script src="[^"]*assets\/js\/([a-z-]+)\.js\?v=[0-9a-f]{10}"/g)].map((m) => m[1]);
       const expected = ["lead-form", "business-hours", "app", "google-ads-measurement", "chatgpt-ads-measurement", "audience"];
       if ([
-        "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html",
+        "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "perpignan.html",
         "realisations/ravalement-facade-immeuble-perpignan/index.html", "legal/politique-confidentialite.html",
       ].includes(page)) expected.push("clarity-pilot");
       assert.deepEqual(order, expected, `${page} : scripts dans l'ordre`);
@@ -150,7 +150,7 @@ test("avis Google : note et nombre pilotés par google-reviews.json, aucune note
   const cfg = fixture("../../scripts/google-reviews.json");
   const full = fixture("avis-complets.json").map((t) => t.replace(/\s+/g, " "));
   const norm = (s) => s.replace(/[«»]/g, "").replace(/’/g, "'").replace(/\s+/g, " ").trim().replace(/\.$/, "");
-  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html"]) {
+  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "perpignan.html"]) {
     const html = read(page);
     assert.match(html, /<span data-google-rating>4,9<\/span>/, page);
     assert.match(html, new RegExp(`<span data-google-count>${cfg.count}</span>`), page);
@@ -284,7 +284,7 @@ test("page d'erreur : en français, non indexée, chemins absolus, liens vers le
 });
 
 test("avis : l'invitation à laisser un avis Google est présente sur les pages avec mur d'avis, avec un lien sûr vers la fiche", () => {
-  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html", "realisations/index.html"]) {
+  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "perpignan.html", "realisations/index.html"]) {
     const html = read(page);
     assert.match(html, /Vous avez fait appel à nous \?/, page);
     assert.match(html, /<a class="laisser-avis__lien" href="https:\/\/g\.page\/r\/CRVSnVflnlQzEAE\/review" target="_blank" rel="noopener noreferrer">/, `${page} : lien officiel pour laisser un avis`);
