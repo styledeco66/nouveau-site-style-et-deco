@@ -95,3 +95,21 @@ test("page façade et fiches : liens de rééquilibrage vers la galerie, le chan
     ["realisations/peinture-piece-de-vie-saint-cyprien/index.html", "notre réponse sur le ratissage"],
   ]) assert.ok(read(fiche).includes(`<a class="lien" href="/perpignan.html#faq-perpignan">${ancre}</a>`), `${fiche} : ${ancre}`);
 });
+
+test("conversion : barre du bas à trois boutons (appel, rappel, devis) et bouton devis du menu sur toutes les pages à barre", () => {
+  const pages = ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "en-bref/index.html", "realisations/index.html", "legal/mentions-legales.html", "legal/politique-confidentialite.html",
+    "realisations/ravalement-facade-immeuble-perpignan/index.html", "realisations/peinture-interieure-maison-standing-perpignan/index.html", "realisations/peinture-piece-de-vie-saint-cyprien/index.html",
+    "realisations/pose-sol-maison-estagel/index.html", "realisations/sol-aspect-parquet-local-commercial-perpignan/index.html", "realisations/peinture-express-local-commercial-saint-nazaire/index.html"];
+  for (const page of pages) {
+    const html = read(page);
+    const bar = html.match(/<div class="barre-mobile js-barre-mobile">([\s\S]*?)<\/div>/)[1];
+    const roles = [...bar.matchAll(/<(a|button)\b[^>]*class="btn [^"]*(js-appel|js-ouvrir-rappel|js-devis)[^"]*"/g)].map((m) => m[2]);
+    assert.deepEqual(roles, ["js-appel", "js-ouvrir-rappel", "js-devis"], `${page} : barre du bas`);
+    assert.match(bar, /<button class="btn btn--rappel js-ouvrir-rappel" type="button">Être rappelé<\/button>/, page);
+    assert.ok(html.includes("js-dialog") && html.includes("js-flottant"), `${page} : la fenêtre de rappel existe`);
+    assert.doesNotMatch(bar, /30 ?min|demain|lundi/i, `${page} : aucun engagement d'horaire ajouté dans la barre`);
+  }
+  const css = read("assets/css/style.css");
+  assert.match(css, /\.barre-mobile\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
+  assert.match(css, /\.flottant \.btn\{background:var\(--nuit\)/);
+});
