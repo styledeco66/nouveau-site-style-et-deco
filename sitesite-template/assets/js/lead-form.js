@@ -56,6 +56,7 @@
     if (!key) return { active: false, token: async () => "", refresh: async () => "", reset: () => {} };
     let widgetId = null;
     let starting = null;
+    let loadFailed = false;
     const waiters = [];
     const settle = (value) => { form.dataset.robotToken = value; waiters.splice(0).forEach((resolve) => resolve(value)); };
     const start = () => {
@@ -73,7 +74,7 @@
             "expired-callback": () => { delete form.dataset.robotToken; },
             "error-callback": () => settle(""),
           });
-        }).catch(() => { starting = null; settle(""); });
+        }).catch(() => { starting = null; loadFailed = true; settle(""); });
       }
       return starting;
     };
@@ -86,7 +87,8 @@
       active: true,
       token: async () => {
         if (form.dataset.robotToken) return form.dataset.robotToken;
-        await start();
+        if (!loadFailed) await start();
+        if (loadFailed) return ""; // service inaccessible : on n'attend pas, le serveur décide
         return form.dataset.robotToken || wait(TURNSTILE_WAIT_MS);
       },
       reset: () => {
