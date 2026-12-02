@@ -35,9 +35,12 @@ test("protection inactive ou inaccessible : aucun jeton joint, la demande part q
   await form.submit(); assert.equal("turnstile_token" in body, false);
 });
 
-test("production sans clé de site (état actuel) : garde inactive, aucun script chargé, comportement inchangé", async () => {
+test("la clé publique du widget est réservée aux deux domaines de production", () => {
   const { turnstileSiteKey } = loadModule();
-  assert.equal(turnstileSiteKey("styleetdeco.fr"), ""); assert.equal(turnstileSiteKey("www.styleetdeco.fr"), ""); assert.equal(turnstileSiteKey("exemple.test"), "");
+  const productionKey = turnstileSiteKey("styleetdeco.fr");
+  assert.match(productionKey, /^0x4[A-Za-z0-9_-]+$/);
+  assert.equal(turnstileSiteKey("www.styleetdeco.fr"), productionKey);
+  assert.equal(turnstileSiteKey("exemple.test"), "");
   assert.equal(turnstileSiteKey("deploy-preview-12--iridescent-twilight-cce7df.netlify.app"), "1x00000000000000000000AA");
 });
 
