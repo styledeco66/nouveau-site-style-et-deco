@@ -50,18 +50,36 @@ test("aperçu : envoi de formulaire classique (303 vers la page de confirmation)
 });
 
 test("production : comportement inchangé (envoi réel de la notification, pas de mode démonstration)", async () => {
-  const s = spy();
-  const origin = "https://styleetdeco.fr";
-  const r = await handleLead(request(devis, origin), { env: ENV, fetchImpl: s.fetchImpl, now: NOW, deploy: { context: "production" }, sleep: async () => {} });
-  assert.equal(r.status, 200); assert.equal(r.headers.get("x-lead-mode"), null);
-  assert.ok(s.calls.length >= 1, "la notification principale part bien");
+  for (const [label, origin, env, deploy] of [
+    ["contexte d'exécution production", "https://styleetdeco.fr", ENV, { context: "production" }],
+    ["variable CONTEXT production", "https://styleetdeco.fr", { ...ENV, CONTEXT: "production" }, {}],
+    ["production servie sur le domaine netlify.app", "https://iridescent-twilight-cce7df.netlify.app", { ...ENV, LEAD_ALLOWED_ORIGINS: "https://iridescent-twilight-cce7df.netlify.app" }, { context: "production" }],
+    ["casse différente", "https://styleetdeco.fr", ENV, { context: "Production" }],
+    ["contexte absent sur le domaine canonique (aucune demande réelle perdue)", "https://styleetdeco.fr", ENV, {}],
+    ["contexte ambigu sur le domaine canonique", "https://styleetdeco.fr", { ...ENV, CONTEXT: "production" }, { context: "deploy-preview" }],
+    ["domaine www", "https://www.styleetdeco.fr", { ...ENV, LEAD_ALLOWED_ORIGINS: "https://www.styleetdeco.fr" }, {}],
+  ]) {
+    const s = spy();
+    const r = await handleLead(request(devis, origin), { env, fetchImpl: s.fetchImpl, now: NOW, deploy, sleep: async () => {} });
+    assert.equal(r.status, 200, label); assert.equal(r.headers.get("x-lead-mode"), null, label);
+    assert.ok(s.calls.length >= 1, `${label} : la notification principale part bien`);
+  }
 });
 
-test("contexte absent, inconnu ou ambigu : comportement habituel (aucun mode démonstration)", async () => {
-  for (const [deploy, env] of [[{}, ENV], [{ context: "branch-deploy" }, ENV], [{ context: "deploy-preview" }, { ...ENV, CONTEXT: "production" }]]) {
+test("environnement inconnu, mal configuré, branche, développement ou autre domaine : jamais d'envoi réel", async () => {
+  for (const [label, origin, env, deploy] of [
+    ["branch deploy", "https://main--site.netlify.app", { ...ENV, LEAD_ALLOWED_ORIGINS: "https://main--site.netlify.app" }, { context: "branch-deploy" }],
+    ["développement local", "http://localhost:8888", { ...ENV, LEAD_ALLOWED_ORIGINS: "http://localhost:8888" }, { context: "dev" }],
+    ["contexte inconnu sur le domaine canonique", "https://styleetdeco.fr", ENV, { context: "staging" }],
+    ["contexte absent sur un autre domaine (aperçu mal configuré)", PREVIEW, ENV, {}],
+    ["contexte vide sur un autre domaine", PREVIEW, { ...ENV, CONTEXT: " " }, { context: "" }],
+    ["contexte ambigu sur un autre domaine", PREVIEW, { ...ENV, CONTEXT: "production" }, { context: "deploy-preview" }],
+  ]) {
     const s = spy();
-    const origin = "https://styleetdeco.fr";
     const r = await handleLead(request(devis, origin), { env, fetchImpl: s.fetchImpl, now: NOW, deploy, sleep: async () => {} });
-    assert.equal(r.headers.get("x-lead-mode"), null, JSON.stringify(deploy));
+    // Soit refusé dès l'origine (403), soit mode démonstration : dans tous les cas, aucun envoi réel.
+    if (r.status === 200) assert.equal(r.headers.get("x-lead-mode"), "demonstration", label);
+    else assert.equal(r.status, 403, label);
+    assert.equal(s.calls.length, 0, `${label} : aucun envoi`);
   }
 });
