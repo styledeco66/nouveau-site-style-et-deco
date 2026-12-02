@@ -1227,3 +1227,12 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
 @media (min-width: 721px){
   .flottant .btn{background:var(--nuit);color:#fff;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.22)}
 }
+
+/* Cartes de prestations de l'accueil sur téléphone : photo en fond, texte blanc sur un dégradé sombre progressif derrière la zone de texte (même rendu dans tous les navigateurs). Ordinateur inchangé. Variante A. */
+@media (max-width: 720px){
+  .tuiles .tuile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:620px;background:var(--nuit);isolation:isolate}
+  .tuiles .tuile img{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:cover;z-index:-1}
+  .tuiles .tuile__corps{padding:270px 22px 24px;background:linear-gradient(to bottom,rgba(7,26,49,0) 80px,rgba(7,26,49,0.66) 245px,rgba(7,26,49,0.8) 100%)}
+  .tuiles .tuile h3,.tuiles .tuile p,.tuiles .tuile .coches li{color:#fff}
+  .tuiles .tuile .lien{color:#fff}
+}
