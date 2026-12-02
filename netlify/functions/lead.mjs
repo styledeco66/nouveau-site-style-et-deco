@@ -205,7 +205,7 @@ const splitRecipients = (value) =>
 
 // Notification interne principale (devis ou rappel). Quarantaine : jamais supprimée ; vers LEAD_QUARANTINE_EMAIL si définie,
 // sinon vers le destinataire habituel (préfixe seul).
-const buildEmail = (lead, receivedAt, env, review, { slot, reference, photos = [], photosLost = 0 } = {}) => {
+const buildEmail = (lead, receivedAt, env, review, { slot, reference, photos = [], photosLost = 0, checks = "" } = {}) => {
   const recipients = review && String(env.LEAD_QUARANTINE_EMAIL || "").trim() ? env.LEAD_QUARANTINE_EMAIL : env.LEAD_TO_EMAIL;
   const subject = `${review ? REVIEW_PREFIX : ""}${emailSubject(lead, slot)}`;
   const email = { from: env.LEAD_FROM_EMAIL, to: splitRecipients(recipients), subject };
@@ -234,6 +234,9 @@ const buildEmail = (lead, receivedAt, env, review, { slot, reference, photos = [
   }
   // Répondre au prospect depuis la boîte de réception.
   if (lead.email) email.reply_to = lead.email;
+  // En-tête technique invisible dans le message (« Afficher l'original » dans Gmail) : résultat des contrôles anti-robot et pays,
+  // uniquement quand l'un d'eux est actif (observation). Aucun changement du contenu visible du courriel.
+  if (checks) email.headers = { "X-Lead-Check": checks };
   return email;
 };
 
@@ -486,8 +489,18 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
 
   // Protection anti-robot (Cloudflare Turnstile), vérifiée ICI, côté serveur, avant toute analyse, tout envoi et toute conversion : un appel
   // direct à la fonction sans jeton valide est refusé. Panne du service ou secret mal réglé : jamais de refus, quarantaine avec motif.
-  const robotCheck = await evaluateTurnstile({ env, preview: resolveDeployContext(env, deploy) === "deploy-preview", token: raw.turnstile_token, fetchImpl });
+  // Jeton absent, invalide, expiré, réutilisé, ou émis pour un autre domaine ou une autre action : refus. L'action attendue vient de la
+  // demande elle-même (devis ou rappel), jamais du navigateur. Un pays inconnu ne dispense JAMAIS de cette vérification.
+  const robotCheck = await evaluateTurnstile({
+    env,
+    preview: resolveDeployContext(env, deploy) === "deploy-preview",
+    token: raw.turnstile_token,
+    action: lead.priority === PRIORITY_CALLBACK ? "rappel" : "devis",
+    fetchImpl,
+  });
   if (robotCheck.reject) return fail(403, robotCheck.reject);
+  // Observation (invisible pour le visiteur) : état des contrôles, ajouté en en-tête du courriel quand l'un d'eux est actif.
+  const checks = geoResult.mode !== "off" || robotCheck.mode !== "off" ? `turnstile=${robotCheck.summary}; geo=${geoResult.country || "inconnu"}; geo_mode=${geoResult.mode}` : "";
 
   // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Une demande suspecte part en
   // quarantaine (e-mail séparé, voir LEAD_QUARANTINE_EMAIL). Le blocage d'adresse est traité avant cette analyse.
@@ -508,7 +521,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     const demoNext = demoCallback ? `${SUCCESS_CALLBACK}?s=${hours.slotCode(hours.callbackSlot(now()))}` : SUCCESS_DEVIS;
     const demoHeaders = { "Cache-Control": "no-store", "X-Lead-Mode": "demonstration", "X-Lead-Geo": geoResult.country || "inconnu" };
     if (isForm) return new Response(null, { status: 303, headers: { Location: demoNext, ...demoHeaders } });
-    return Response.json({ ok: true, kind: demoCallback ? "callback" : "devis", next: demoNext }, { headers: demoHeaders });
+    return Response.json({ ok: true, kind: demoCallback ? "callback" : "devis", next: demoNext, ...(review ? { held: true } : {}) }, { headers: demoHeaders });
   }
 
   if (!env.RESEND_API_KEY || !env.LEAD_TO_EMAIL || !env.LEAD_FROM_EMAIL) {
@@ -527,7 +540,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   let photosLost = photos.lost;
   let main = null;
   if (photos.accepted.length) {
-    const withPhotos = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photos: photos.accepted, photosLost });
+    const withPhotos = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photos: photos.accepted, photosLost, checks });
     main = await deliverMain(withPhotos, key, env, fetchImpl, { deadline: Date.now() + PHOTO_BUDGET_MS, sleep });
     if (!main.ok) {
       console.warn("lead: envoi avec photos impossible, nouvel essai sans photos");
@@ -536,7 +549,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     }
   }
   if (!main) {
-    const email = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photosLost });
+    const email = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photosLost, checks });
     // Autre clé après un échec avec photos : le contenu n'est plus le même.
     const mainKey = photos.accepted.length ? `${key}-sans-photos` : key;
     main = await deliverMain(email, mainKey, env, fetchImpl, { deadline: Date.now() + MAIN_BUDGET_MS, sleep });
@@ -561,7 +574,8 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   if (isForm) {
     return new Response(null, { status: 303, headers: { Location: next, "Cache-Control": "no-store" } });
   }
-  return Response.json({ ok: true, kind: isCallback ? "callback" : "devis", next, ...(photosLost ? { photosLost } : {}) }, { headers: { "Cache-Control": "no-store" } });
+  // `held` : la demande est transmise mais en quarantaine ; le navigateur ne la compte alors PAS comme conversion commerciale validée.
+  return Response.json({ ok: true, kind: isCallback ? "callback" : "devis", next, ...(photosLost ? { photosLost } : {}), ...(review ? { held: true } : {}) }, { headers: { "Cache-Control": "no-store" } });
 };
 
 export const config = {

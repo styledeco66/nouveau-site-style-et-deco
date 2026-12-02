@@ -72,3 +72,26 @@ test("un refus anti-robot avec photos ne déclenche pas de seconde tentative inu
   bindLeadForm(form, { ...d, photos }); await form.submit();
   assert.equal(n, 1);
 });
+
+test("demande transmise mais en quarantaine (held) : même confirmation pour le visiteur, aucune conversion ni événement", async () => {
+  const ads = { registered: [], registerQuote(id) { this.registered.push(id); } };
+  const { bindLeadForm } = loadModule(ads); const form = makeForm(fields);
+  const d = deps(async () => new Response(JSON.stringify({ ok: true, kind: "devis", next: "/merci.html", held: true }), { status: 200 }), fakeGuard(["JETON-D-0123456789"]));
+  bindLeadForm(form, d); await form.submit();
+  assert.deepEqual(d.redirected, ["/merci.html"]); assert.deepEqual(d.dataLayer, []); assert.deepEqual(ads.registered, []);
+});
+
+test("demande normale : événement et conversion comptés comme avant", async () => {
+  const ads = { registered: [], registerQuote(id) { this.registered.push(id); } };
+  const { bindLeadForm } = loadModule(ads); const form = makeForm(fields); form.dataset.submissionId = "abc-123-abc-123";
+  const d = deps(async () => new Response(JSON.stringify({ ok: true, kind: "devis", next: "/merci.html" }), { status: 200 }), fakeGuard(["JETON-E-0123456789"]));
+  bindLeadForm(form, d); await form.submit();
+  assert.equal(d.dataLayer.length, 1); assert.equal(ads.registered.length, 1);
+});
+
+test("la clé de site de TEST n'est jamais utilisée sur le domaine de production (ni www, ni autre domaine)", async () => {
+  const { turnstileSiteKey } = loadModule();
+  for (const host of ["styleetdeco.fr", "www.styleetdeco.fr", "exemple.test", "localhost", "deploy-preview-1--autre.netlify.app.pirate.example"]) {
+    assert.notEqual(turnstileSiteKey(host), "1x00000000000000000000AA", host);
+  }
+});

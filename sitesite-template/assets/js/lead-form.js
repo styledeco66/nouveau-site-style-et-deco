@@ -68,6 +68,8 @@
           if (submit && submit.parentNode) submit.parentNode.insertBefore(slot, submit); else form.append(slot);
           widgetId = api.render(slot, {
             sitekey: key,
+            // Action déclarée à Cloudflare : le serveur vérifie qu'elle correspond à la demande (devis ou rappel).
+            action: form.querySelector('[name="lead_priority"]')?.value === "RAPPEL_30_MIN" ? "rappel" : "devis",
             appearance: "interaction-only",
             language: "fr",
             callback: (value) => settle(value),
@@ -134,6 +136,7 @@
         kind: result.kind,
         next: typeof result.next === "string" && SUCCESS_PATTERN.test(result.next) ? result.next : SUCCESS_URL,
         photosLost: Number(result.photosLost) || 0,
+        held: result.held === true,
       };
     } catch (error) {
       return null;
@@ -337,11 +340,13 @@
 
       if (delivered && !delivered.rejected) {
         const priority = fields.lead_priority === "RAPPEL_30_MIN" ? "RAPPEL_30_MIN" : "STANDARD";
-        pushEvent({
+        // Demande transmise mais mise en quarantaine par le serveur (vérification indisponible ou suspecte) : le visiteur voit la même
+        // confirmation, mais rien n'est compté comme demande commerciale validée (ni événement, ni conversion publicitaire).
+        if (!delivered.held) pushEvent({
           event: priority === "RAPPEL_30_MIN" ? "form_submit_callback" : "form_submit_devis",
           lead_priority: priority
         });
-        if (delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
+        if (!delivered.held && delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
           window.StyleDecoAds?.registerQuote(form.dataset.submissionId);
           try {
             window.StyleDecoChatGPTAds?.registerQuote(form.dataset.submissionId);
