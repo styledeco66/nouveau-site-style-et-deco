@@ -17,6 +17,8 @@ const PUBLIC_PAGES = {
   "perpignan.html": `${ORIGIN}/perpignan.html`,
   "peintre-saint-cyprien/index.html": `${ORIGIN}/peintre-saint-cyprien/`,
   "facade-saint-cyprien/index.html": `${ORIGIN}/facade-saint-cyprien/`,
+  "peinture-interieure-perpignan/index.html": `${ORIGIN}/peinture-interieure-perpignan/`,
+  "ravalement-facade-perpignan/index.html": `${ORIGIN}/ravalement-facade-perpignan/`,
   "en-bref/index.html": `${ORIGIN}/en-bref/`,
 };
 const OTHER_PAGES = ["merci.html", "merci-rappel.html", "lead-rate-limited.html", "legal/mentions-legales.html", "legal/politique-confidentialite.html"];

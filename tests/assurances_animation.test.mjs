@@ -10,7 +10,7 @@ const SITE = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url))
 const read = (f) => readFileSync(path.join(SITE, f), "utf8");
 
 test("le titre des assurances reste du texte simple dans les pages (le surlignage est ajouté par le script)", () => {
-  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "perpignan.html"]) {
+  for (const page of ["index.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "perpignan.html"]) {
     assert.match(read(page), /<h2 class="d" id="titre-assurances">Assurés, et nous vous le prouvons<\/h2>/, page);
   }
 });

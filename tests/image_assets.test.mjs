@@ -95,7 +95,7 @@ test("bandeau défilant : photos différées dans la page, puis chargées par le
   assert.match(app, /\$\$\("\.defile img\[loading='lazy'\]"\)/, "le script doit cibler les photos différées du bandeau");
   assert.match(app, /im\.loading = "eager"/, "le script doit lancer leur chargement");
   assert.match(app, /addEventListener\("load", chargerDefile\)/, "le chargement part à la fin du chargement de la page");
-  for (const page of ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "realisations/index.html"]) {
+  for (const page of ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "realisations/index.html"]) {
     const zone = read(join(ROOT, page)).match(/<div class="defile"[\s\S]*?\n {2}<\/div>/)[0];
     const images = zone.match(/<img\b[^>]*>/g);
     assert.equal(images.length, 22, `${page} : photos du bandeau`);
@@ -112,7 +112,7 @@ test("bandeau défilant : photos différées dans la page, puis chargées par le
 test("carte : fond externe différé, communes et trajets conservés dans la page", () => {
   const fond = "assets/images/carte/fond-carte-roussillon-v1.svg";
   assert.match(read(join(ROOT, fond)), /<style>\.c-terre\{fill:#EEF1F5\}/, "le fond doit porter ses propres couleurs");
-  for (const page of ["perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html"]) {
+  for (const page of ["perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html"]) {
     const html = read(join(ROOT, page));
     assert.match(html, /<img class="carte__fond" src="[./]*assets\/images\/carte\/fond-carte-roussillon-v1\.svg"[^>]*loading="lazy"/, page);
     assert.ok(!html.includes('class="c-eau"'), `${page} : fond de carte encore dans la page`);
