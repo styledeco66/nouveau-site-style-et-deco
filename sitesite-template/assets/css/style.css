@@ -1227,3 +1227,16 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
 @media (min-width: 721px){
   .flottant .btn{background:var(--nuit);color:#fff;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.22)}
 }
+
+/* Cartes de prestations de l'accueil sur téléphone : photo plein cadre, texte blanc compact en bas sur un dégradé noir neutre, léger et progressif, concentré derrière la zone de texte. Ordinateur inchangé. Variante E. */
+@media (max-width: 720px){
+  .tuiles .tuile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:640px;background:#1c1c1c;isolation:isolate}
+  .tuiles .tuile img{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:cover;z-index:-1}
+  .tuiles .tuile__corps{gap:8px;padding:120px 20px 20px;background:linear-gradient(to bottom,rgba(0,0,0,0.0) 0px,rgba(0,0,0,0.09) 30px,rgba(0,0,0,0.29) 60px,rgba(0,0,0,0.49) 90px,rgba(0,0,0,0.58) 120px,rgba(0,0,0,0.58) 160px,rgba(0,0,0,0.7) 100%)}
+  .tuiles .tuile h3{font-size:21px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.25);}
+  .tuiles .tuile p{font-size:14px;line-height:1.4;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.25);}
+  .tuiles .tuile .coches{flex-direction:row;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+  .tuiles .tuile .coches li{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.25);}
+  .tuiles .tuile .tuile__actions{padding-top:4px;gap:8px 16px}
+  .tuiles .tuile .lien{color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.25);}
+}
