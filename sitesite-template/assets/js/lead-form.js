@@ -20,7 +20,7 @@
   // Protection anti-robot (Cloudflare Turnstile, version gratuite) : chargée seulement quand le visiteur commence à remplir un formulaire,
   // invisible sauf si une vérification est nécessaire. La vérification qui compte se fait côté serveur (voir netlify/lib/lead-turnstile.mjs).
   const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  const TURNSTILE_PROD_SITEKEY = ""; // clé PUBLIQUE du widget de production : vide tant que le widget Cloudflare n'est pas créé (aucun effet)
+  const TURNSTILE_PROD_SITEKEY = "0x4AAAAAAGc6CWdmCuIQQw8Y"; // clé publique du widget de production
   const TURNSTILE_TEST_SITEKEY = "1x00000000000000000000AA"; // clé de test publiée par Cloudflare : réussit toujours (aperçus Netlify)
   const TURNSTILE_ACTION = "formulaire-site";
   const TURNSTILE_WAIT_MS = 8000;
