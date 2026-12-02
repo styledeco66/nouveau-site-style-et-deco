@@ -328,6 +328,15 @@ const resolveDeployContext = (env, deploy) => {
   return fromEnv || fromRuntime || "";
 };
 
+// Envoi réel : contexte « production » (insensible à la casse), ou contexte absent / ambigu sur le domaine canonique du site.
+// Tout le reste (aperçu, branche, développement, contexte inconnu, autre domaine) fonctionne en mode démonstration.
+const CANONICAL_ORIGINS = new Set(["https://styleetdeco.fr", "https://www.styleetdeco.fr"]);
+const realDelivery = (env, deploy, ownOrigin) => {
+  const context = resolveDeployContext(env, deploy).toLowerCase();
+  if (context === "production") return true;
+  return (context === "" || context === "ambiguous") && CANONICAL_ORIGINS.has(ownOrigin);
+};
+
 const secondaryFeatures = (env, deploy) => {
   const production = resolveDeployContext(env, deploy) === "production";
   return {
@@ -470,6 +479,22 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   const assessment = assessLead(lead);
   const review = assessment.level === "review" ? assessment : null;
   if (review) console.warn(`lead: demande mise en quarantaine (score ${review.score}, indices: ${review.reasons.join(",")})`);
+
+  // MODE DÉMONSTRATION (aperçus Netlify et tout environnement non reconnu). Toutes les validations ci-dessus s'appliquent (origine,
+  // honeypot, champs, adresses bloquées), puis la demande n'est NI envoyée, NI mise en quarantaine, NI programmée : la réponse est
+  // celle d'un succès, pour tester le parcours jusqu'à la page de confirmation. L'ENVOI RÉEL est l'exception, jamais la règle :
+  //   - contexte Netlify « production » ;
+  //   - ou contexte absent ou ambigu ET adresse du site = domaine canonique (aucune demande réelle ne doit se perdre si Netlify ne
+  //     fournit pas son contexte). Un contexte absent sur un autre domaine (aperçu mal configuré) ne peut JAMAIS envoyer.
+  // Aucune clé d'envoi n'est lue en mode démonstration.
+  if (!realDelivery(env, deploy, ownOrigin)) {
+    console.warn("lead: mode démonstration (environnement hors production), aucun envoi");
+    const demoCallback = lead.priority === PRIORITY_CALLBACK;
+    const demoNext = demoCallback ? `${SUCCESS_CALLBACK}?s=${hours.slotCode(hours.callbackSlot(now()))}` : SUCCESS_DEVIS;
+    const demoHeaders = { "Cache-Control": "no-store", "X-Lead-Mode": "demonstration" };
+    if (isForm) return new Response(null, { status: 303, headers: { Location: demoNext, ...demoHeaders } });
+    return Response.json({ ok: true, kind: demoCallback ? "callback" : "devis", next: demoNext }, { headers: demoHeaders });
+  }
 
   if (!env.RESEND_API_KEY || !env.LEAD_TO_EMAIL || !env.LEAD_FROM_EMAIL) {
     console.error("lead: configuration d'envoi incomplète");

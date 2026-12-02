@@ -283,29 +283,29 @@ test("envois secondaires : uniquement si le contexte est explicitement « produc
   const cases = [
     ["production (contexte d'exécution)", ENV, { context: "production" }, true],
     ["production (variable CONTEXT)", { ...ENV, CONTEXT: "production" }, null, true],
-    ["Deploy Preview", ENV, { context: "deploy-preview" }, false],
+    ["Deploy Preview (mode démonstration : aucun envoi du tout)", ENV, { context: "deploy-preview" }, "demo"],
     ["Deploy Preview (variable CONTEXT)", { ...ENV, CONTEXT: "deploy-preview" }, { context: "production" }, false],
-    ["Branch Deploy", ENV, { context: "branch-deploy" }, false],
+    ["Branch Deploy (hors production : mode démonstration)", ENV, { context: "branch-deploy" }, "demo"],
     ["contexte absent", ENV, null, false],
     ["contexte absent (objet vide)", ENV, {}, false],
     ["contexte vide", { ...ENV, CONTEXT: "  " }, { context: "" }, false],
-    ["contexte inconnu", ENV, { context: "staging" }, false],
-    ["contexte inconnu (variable)", { ...ENV, CONTEXT: "dev" }, null, false],
+    ["contexte inconnu (mode démonstration)", ENV, { context: "staging" }, "demo"],
+    ["contexte inconnu par variable (mode démonstration)", { ...ENV, CONTEXT: "dev" }, null, "demo"],
     ["contexte ambigu (variable et exécution en désaccord)", { ...ENV, CONTEXT: "production" }, { context: "deploy-preview" }, false],
     ["casse différente", ENV, { context: "Production" }, false],
   ];
   for (const [label, env, deploy, enabled] of cases) {
     const { response, fetchImpl } = await run(callback(), { env, deploy });
     assert.equal(response.status, 200, label);
-    assert.equal(kinds(fetchImpl), enabled ? "confirm,lead,remind" : "lead", label);
+    assert.equal(kinds(fetchImpl), enabled === "demo" ? "" : enabled ? "confirm,lead,remind" : "lead", label);
   }
 });
 
-test("variables activées globalement + Deploy Preview : jamais de confirmation client, la notification principale reste envoyée", async () => {
+test("variables activées globalement + Deploy Preview : mode démonstration, aucun e-mail ni vers le client ni vers la boîte professionnelle", async () => {
   const { response, fetchImpl } = await run(devis(), { env: { ...ENV, CONTEXT: "deploy-preview" }, deploy: { context: "deploy-preview" } });
   assert.equal(response.status, 200);
-  assert.equal(kinds(fetchImpl), "lead");
-  assert.ok(!fetchImpl.calls.some((c) => c.body.to.includes("paul@example.test")), "aucun e-mail vers le client");
+  assert.equal(kinds(fetchImpl), "");
+  assert.equal(fetchImpl.calls.length, 0, "aucun appel à Resend");
 });
 
 // ---------------------------------------------------------------- quarantaine préservée
