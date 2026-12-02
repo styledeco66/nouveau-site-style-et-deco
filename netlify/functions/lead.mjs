@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 
-import { assessLead } from "../lib/lead-spam.mjs";
+import { assessLead, QUARANTINE_SCORE } from "../lib/lead-spam.mjs";
 import { evaluateGeo } from "../lib/lead-geo.mjs";
+import { evaluateTurnstile } from "../lib/lead-turnstile.mjs";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import {
   SUBJECT_CONFIRM_CALLBACK,
@@ -483,10 +484,15 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   }
   if (geoResult.block) return fail(403, "geo_blocked");
 
+  // Protection anti-robot (Cloudflare Turnstile), vérifiée ICI, côté serveur, avant toute analyse, tout envoi et toute conversion : un appel
+  // direct à la fonction sans jeton valide est refusé. Panne du service ou secret mal réglé : jamais de refus, quarantaine avec motif.
+  const robotCheck = await evaluateTurnstile({ env, preview: resolveDeployContext(env, deploy) === "deploy-preview", token: raw.turnstile_token, fetchImpl });
+  if (robotCheck.reject) return fail(403, robotCheck.reject);
+
   // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Une demande suspecte part en
   // quarantaine (e-mail séparé, voir LEAD_QUARANTINE_EMAIL). Le blocage d'adresse est traité avant cette analyse.
   const assessment = assessLead(lead);
-  const review = assessment.level === "review" ? assessment : null;
+  const review = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
   if (review) console.warn(`lead: demande mise en quarantaine (score ${review.score}, indices: ${review.reasons.join(",")})`);
 
   // MODE DÉMONSTRATION (aperçus Netlify et tout environnement non reconnu). Toutes les validations ci-dessus s'appliquent (origine,

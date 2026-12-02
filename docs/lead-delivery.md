@@ -263,3 +263,20 @@ python3 -m unittest discover -s tests   # configuration, HTML, redirections
 ```
 
 Les tests utilisent des mocks (`fetch` factice, variables factices) : aucun appel réseau, aucune clé réelle.
+
+## Aperçus sans envoi, restriction géographique et contrôle anti-robot (Turnstile)
+
+Trois dispositifs indépendants, **sans effet en production tant que leurs variables ne sont pas réglées** (retour arrière : remettre `off`, sans redéploiement de code).
+
+| Variable | Valeurs | Rôle |
+| --- | --- | --- |
+| `LEAD_GEO_MODE` | `off` (défaut), `observe`, `enforce` | `observe` journalise les envois venant d'un pays non autorisé sans les bloquer ; `enforce` les refuse (`geo_blocked`). Pays inconnu : toujours autorisé. N'agit que sur les envois de formulaires |
+| `LEAD_GEO_ALLOWED` | codes pays séparés par des virgules, défaut `FR,ES` | Pays autorisés |
+| `LEAD_TURNSTILE_MODE` | `off` (défaut en production), `observe`, `enforce` | `enforce` : jeton Cloudflare Turnstile vérifié côté serveur avant tout traitement ; `observe` : vérification et journal, sans refus. Aperçus Netlify : `enforce` par défaut avec les clés de test de Cloudflare |
+| `LEAD_TURNSTILE_SECRET` | secret du widget (jamais dans le dépôt) | Requis pour `observe` et `enforce` en production |
+| `LEAD_TURNSTILE_MISSING` | `reject` (défaut), `quarantine` | Jeton absent : refus, ou transmission en quarantaine |
+
+- **Mode démonstration** : l'envoi réel n'a lieu qu'en contexte Netlify `production` (ou contexte absent ou ambigu sur le domaine canonique, pour ne jamais perdre une demande réelle). Aperçu, branche, développement, contexte inconnu ou autre domaine : les validations s'appliquent, puis la fonction répond « envoyée » sans aucun appel à Resend ni rappel programmé (en-tête `X-Lead-Mode: demonstration`).
+- **Panne ou mauvais réglage de Turnstile** : jamais de refus d'un visiteur à cause de nous ; la demande part en quarantaine avec le motif (`turnstile_unavailable_…`).
+- **Aucune demande en quarantaine n'est supprimée.**
+- Ordre des contrôles : méthode, origine, honeypot, validation des champs, adresses et noms bloqués, pays, jeton anti-robot, analyse du contenu, mode démonstration, envoi.

@@ -5,6 +5,7 @@ import { config, handleLead } from "../netlify/functions/lead.mjs";
 
 // Configuration et prospects factices ; seule l'adresse de blocage correspond à la règle du serveur.
 const ENV = {
+  LEAD_TURNSTILE_MODE: "off", // ces tests ne portent pas sur l'anti-robot (voir lead_turnstile.test.mjs)
   RESEND_API_KEY: "re_test_fake_key",
   LEAD_TO_EMAIL: "destinataire@example.test",
   LEAD_FROM_EMAIL: "Site <no-reply@example.test>",
