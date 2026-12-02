@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { assessLead } from "../lib/lead-spam.mjs";
+import { evaluateGeo } from "../lib/lead-geo.mjs";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import {
   SUBJECT_CONFIRM_CALLBACK,
@@ -424,7 +425,7 @@ const parseBody = (text, contentType) => {
   return data;
 };
 
-export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = () => new Date(), deploy = {}, waitUntil = null, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) => {
+export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = () => new Date(), deploy = {}, geo = null, waitUntil = null, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) => {
   const contentType = (request.headers.get("content-type") || "").toLowerCase();
   const isForm = contentType.startsWith("application/x-www-form-urlencoded");
   const fail = (status, code, headers) => errorResponse(status, code, isForm, headers);
@@ -474,6 +475,14 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     return fail(400, "invalid_request");
   }
 
+  // Restriction géographique des envois (désactivée par défaut, voir netlify/lib/lead-geo.mjs). Pays connu et non autorisé en mode
+  // enforce : refus générique, rien n'est envoyé ; mode observe : simple journal. Pays inconnu : toujours autorisé.
+  const geoResult = evaluateGeo(env, geo);
+  if (geoResult.mode !== "off" && !geoResult.allowed) {
+    console.warn(`lead: pays non autorisé (${geoResult.country}), mode ${geoResult.mode}`);
+  }
+  if (geoResult.block) return fail(403, "geo_blocked");
+
   // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Une demande suspecte part en
   // quarantaine (e-mail séparé, voir LEAD_QUARANTINE_EMAIL). Le blocage d'adresse est traité avant cette analyse.
   const assessment = assessLead(lead);
@@ -491,7 +500,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     console.warn("lead: mode démonstration (environnement hors production), aucun envoi");
     const demoCallback = lead.priority === PRIORITY_CALLBACK;
     const demoNext = demoCallback ? `${SUCCESS_CALLBACK}?s=${hours.slotCode(hours.callbackSlot(now()))}` : SUCCESS_DEVIS;
-    const demoHeaders = { "Cache-Control": "no-store", "X-Lead-Mode": "demonstration" };
+    const demoHeaders = { "Cache-Control": "no-store", "X-Lead-Mode": "demonstration", "X-Lead-Geo": geoResult.country || "inconnu" };
     if (isForm) return new Response(null, { status: 303, headers: { Location: demoNext, ...demoHeaders } });
     return Response.json({ ok: true, kind: demoCallback ? "callback" : "devis", next: demoNext }, { headers: demoHeaders });
   }
@@ -565,5 +574,6 @@ export default (request, context) =>
   handleLead(request, {
     env: process.env,
     deploy: context && context.deploy,
+    geo: context && context.geo,
     waitUntil: context && typeof context.waitUntil === "function" ? (promise) => context.waitUntil(promise) : null,
   });
