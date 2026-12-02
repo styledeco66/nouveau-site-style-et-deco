@@ -230,7 +230,8 @@ test("navigation : mêmes entrées sur toutes les pages, menu mobile affiché so
     const nav = html.match(/<nav class="nav-principale"[\s\S]*?<\/nav>/)[0];
     assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), labels, page);
     const mobile = html.match(/<nav class="menu-mobile[\s\S]*?<\/nav>/)[0];
-    assert.deepEqual([...mobile.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), labels, `${page} : menu mobile`);
+    assert.deepEqual([...mobile.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), [...labels, "Devis gratuit"], `${page} : menu mobile (mêmes entrées, puis le bouton devis)`);
+    assert.match(mobile, /<a class="btn btn--orange js-devis menu-mobile__devis" href="(?:#contact|\/#demande-devis)">Devis gratuit<\/a>\s*<\/nav>$/, `${page} : bouton devis en dernier`);
     assert.match(html, /<footer class="pied">/, `${page} : pied de page`);
     assert.ok(html.includes("/legal/mentions-legales.html") && html.includes("/legal/politique-confidentialite.html"), `${page} : liens légaux`);
   }
