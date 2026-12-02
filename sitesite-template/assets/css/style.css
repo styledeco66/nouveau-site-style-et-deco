@@ -744,6 +744,12 @@ html,body{margin:0}
 .badge-assur__txt span{font-size:13px;color:var(--brume)}
 .ecusson--micro{width:22px;height:auto;flex:none}
 .pied__assur{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:700}
+/* Lien officiel « Ajouter aux favoris » de Google (lien direct, sans script tiers) */
+.pied__favoris{align-self:center;margin-block:-5px}
+.pied__favoris a{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:border-color .2s, background .2s}
+.pied__favoris svg{width:14px;height:14px;fill:var(--orange);flex:none}
+.pied__favoris a:hover,.pied__favoris a:focus-visible{border-color:var(--orange);background:rgba(242,97,29,.12)}
+@media (max-width: 720px){ .pied__favoris{align-self:auto;margin-block:0} .pied__favoris a{min-height:44px;padding:0 16px;font-size:14px} }
 @media (max-width: 720px){ .sceau{width:118px;left:0} }
 
 /* Badge d'assurance du premier écran et rappel dans les formulaires */
