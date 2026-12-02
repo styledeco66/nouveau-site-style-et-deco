@@ -11,7 +11,7 @@ const ID = "00000000-0000-4000-8000-000000000000";
 const withId = (id) => SOURCE.replace(/const WEBSITE_ID = "[^"]*";/, `const WEBSITE_ID = "${id}";`);
 
 // Exécute audience.js dans une page factice et retourne ce qu'il a chargé.
-const run = ({ id = ID, url = "https://styleetdeco.fr/", optOut = false } = {}) => {
+const run = ({ id = ID, url = "https://styleetdeco.fr/", optOut = false, session = new Map() } = {}) => {
   const scripts = [];
   const store = new Map(optOut ? [["umami.disabled", "1"]] : []);
   const status = { textContent: "" };
@@ -24,6 +24,7 @@ const run = ({ id = ID, url = "https://styleetdeco.fr/", optOut = false } = {}) 
       setItem: (key, value) => store.set(key, value),
       removeItem: (key) => store.delete(key),
     },
+    sessionStorage: { getItem: (key) => (session.has(key) ? session.get(key) : null), setItem: (key, value) => session.set(key, value), removeItem: (key) => session.delete(key) },
     addEventListener() {},
     setTimeout() {},
   };
@@ -80,4 +81,18 @@ test("audience : le script est présent une seule fois sur chaque page du site",
     const html = readFileSync(path.join(SITE, page), "utf8");
     assert.equal(html.match(/assets\/js\/audience\.js\?v=/g)?.length, 1, page);
   }
+});
+
+test("audience : la confirmation d'une demande retenue en quarantaine n'est PAS comptée (page vue annulée), celle d'une demande normale l'est", () => {
+  const enAttente = new Map([["styledeco-demande-retenue", String(Date.now() + 60000)]]);
+  for (const path of ["/merci.html", "/merci-rappel.html"]) {
+    const retenue = run({ url: `https://styleetdeco.fr${path}`, session: new Map(enAttente) }).window.styleDecoAudienceFiltre;
+    assert.equal(retenue("event", { url: `https://styleetdeco.fr${path}`, referrer: "" }), null, path);
+    const normale = run({ url: `https://styleetdeco.fr${path}` }).window.styleDecoAudienceFiltre;
+    assert.ok(normale("event", { url: `https://styleetdeco.fr${path}`, referrer: "" }), path);
+  }
+  const autrePage = run({ url: "https://styleetdeco.fr/perpignan.html", session: new Map(enAttente) }).window.styleDecoAudienceFiltre;
+  assert.ok(autrePage("event", { url: "https://styleetdeco.fr/perpignan.html", referrer: "" }), "les autres pages restent comptées");
+  const expiree = run({ url: "https://styleetdeco.fr/merci.html", session: new Map([["styledeco-demande-retenue", String(Date.now() - 1)]]) }).window.styleDecoAudienceFiltre;
+  assert.ok(expiree("event", { url: "https://styleetdeco.fr/merci.html", referrer: "" }), "un repère expiré ne masque rien");
 });

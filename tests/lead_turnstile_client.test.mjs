@@ -6,8 +6,8 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const SOURCE = new URL("../sitesite-template/assets/js/lead-form.js", import.meta.url);
-const loadModule = (ads, hostname = "styleetdeco.fr") => {
-  const window = { StyleDecoAds: ads, location: { hostname } };
+const loadModule = (ads, hostname = "styleetdeco.fr", session = new Map()) => {
+  const window = { StyleDecoAds: ads, location: { hostname }, sessionStorage: { getItem: (k) => session.get(k) ?? null, setItem: (k, v) => session.set(k, v), removeItem: (k) => session.delete(k) } };
   vm.runInNewContext(readFileSync(SOURCE, "utf8"), { window, crypto: globalThis.crypto, AbortSignal });
   return window.StyleDecoLeadForm;
 };
@@ -94,4 +94,15 @@ test("la clé de site de TEST n'est jamais utilisée sur le domaine de productio
   for (const host of ["styleetdeco.fr", "www.styleetdeco.fr", "exemple.test", "localhost", "deploy-preview-1--autre.netlify.app.pirate.example"]) {
     assert.notEqual(turnstileSiteKey(host), "1x00000000000000000000AA", host);
   }
+});
+
+test("demande retenue : un repère de session est posé pour que la page de confirmation ne soit pas comptée par Umami ; une demande normale l'efface", async () => {
+  const session = new Map();
+  const { bindLeadForm } = loadModule({ registerQuote() {} }, "styleetdeco.fr", session);
+  const form = makeForm(fields);
+  bindLeadForm(form, deps(async () => new Response(JSON.stringify({ ok: true, kind: "devis", next: "/merci.html", held: true }), { status: 200 }), fakeGuard(["JETON-F-0123456789"]))); await form.submit();
+  assert.ok(Number(session.get("styledeco-demande-retenue")) > Date.now());
+  const form2 = makeForm(fields);
+  bindLeadForm(form2, deps(async () => new Response(JSON.stringify({ ok: true, kind: "devis", next: "/merci.html" }), { status: 200 }), fakeGuard(["JETON-G-0123456789"]))); await form2.submit();
+  assert.equal(session.has("styledeco-demande-retenue"), false);
 });

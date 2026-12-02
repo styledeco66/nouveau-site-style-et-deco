@@ -8,6 +8,9 @@
   const HOSTS = ["styleetdeco.fr", "www.styleetdeco.fr"];
   const FILTER_NAME = "styleDecoAudienceFiltre";
   const AD_CLICK_IDS = ["gclid", "gbraid", "wbraid"];
+  // Demande transmise mais mise en quarantaine par le serveur (voir lead-form.js) : sa page de confirmation n'est PAS comptée comme « devis / rappel envoyé ».
+  const HELD_KEY = "styledeco-demande-retenue";
+  const CONFIRMATION_PATH = /^\/merci(?:-rappel)?(?:\.html)?\/?$/;
   const KEPT_PARAMS = ["utm_source", "utm_medium", "utm_campaign"];
   // Numéros français uniquement : le téléphone de l'hébergeur (mentions légales) n'est pas un appel à l'entreprise.
   const PHONE_LINKS = 'a.js-appel, a[href^="tel:+33"], a[href^="tel:0"]';
@@ -50,8 +53,16 @@
 
   // Retire des adresses tout ce qui pourrait désigner une personne (identifiant de clic, paramètres libres).
   // Une arrivée par une annonce reste reconnaissable : elle est notée « google / cpc ».
+  const heldRequest = () => {
+    try {
+      const value = Number(window.sessionStorage.getItem(HELD_KEY));
+      return Number.isFinite(value) && value > Date.now();
+    } catch (_) { return false; }
+  };
   window[FILTER_NAME] = (type, payload) => {
     if (!payload) return payload;
+    // Retourner une valeur vide annule l'envoi de l'événement : la confirmation d'une demande retenue n'est pas une demande validée.
+    if (CONFIRMATION_PATH.test(window.location.pathname) && heldRequest()) return null;
     const clean = { ...payload };
     if (typeof clean.url === "string") {
       const url = new URL(clean.url, window.location.origin);
