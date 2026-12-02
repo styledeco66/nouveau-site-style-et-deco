@@ -10,6 +10,8 @@
   const PHOTO_SIZES = [[1600, 0.75], [1280, 0.65], [960, 0.6]];
   const PHOTO_TIMEOUT_MS = 60000; // un envoi de photos peut être long sur un réseau mobile
   const PHOTOS_LOST_KEY = "styledeco-photos-perdues";
+  const HELD_KEY = "styledeco-demande-retenue"; // lu par audience.js : une demande retenue en quarantaine n'est pas comptée comme envoyée
+  const HELD_DURATION_MS = 10 * 60 * 1000;
   const PHONE_TEXT = "06 50 75 62 42";
   const PHONE_HREF = "tel:+33650756242";
   const ERROR_MESSAGE =
@@ -355,6 +357,10 @@
           } catch (error) { /* la mesure ne doit jamais bloquer la confirmation */ }
         }
         if (photosLost) markPhotosLost(photosLost);
+        try {
+          if (delivered.held) window.sessionStorage.setItem(HELD_KEY, String(Date.now() + HELD_DURATION_MS));
+          else window.sessionStorage.removeItem(HELD_KEY);
+        } catch (error) { /* stockage désactivé : la demande part quand même */ }
         redirect(delivered.next);
         return;
       }
