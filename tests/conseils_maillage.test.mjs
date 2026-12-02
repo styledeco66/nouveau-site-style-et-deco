@@ -22,8 +22,8 @@ test("Perpignan : la question sur le ratissage est visible, balisée à l'identi
   assert.ok(q, "question balisée");
   assert.equal(q.acceptedAnswer.text, m[1].replace(/<[^>]+>/g, ""));
   assert.match(m[1], /^Le ratissage est recommandé lorsque les murs présentent des irrégularités, des défauts de surface ou nécessitent une préparation approfondie avant peinture\. Il consiste à appliquer un enduit sur l'ensemble du support afin d'obtenir une surface plus régulière et homogène\. Sa nécessité dépend de l'état des murs et du niveau de finition recherché\. Nous déterminons la préparation adaptée lors de l'étude de votre projet\./);
-  assert.equal(faq.mainEntity.length, 8);
-  assert.equal([...html.matchAll(/<details\b/g)].length, 8);
+  assert.equal(faq.mainEntity.length, 9);
+  assert.equal([...html.matchAll(/<details\b/g)].length, 9);
 });
 
 test("accueil : la réponse sur les finitions renvoie vers la maison de standing de Perpignan, sans nouvelle question", () => {
@@ -48,4 +48,50 @@ test("Perpignan : le déroulement d'un ravalement d'immeuble reprend uniquement 
     assert.ok(m[1].includes(fait), `fait absent de la réponse : ${fait}`);
   }
   assert.doesNotMatch(m[1], /garantie|prix|€|délai de \d|jours|semaines/i, "aucun engagement ni chiffre ajouté");
+});
+
+const texte = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+test("Perpignan : la réponse sur le papier peint est visible, balisée à l'identique, fondée sur des chantiers publiés et sans engagement", () => {
+  const html = read("perpignan.html");
+  const question = "Posez-vous et déposez-vous du papier peint ?";
+  const m = html.match(new RegExp(`<details><summary>${question.replace("?", "\\?")}</summary><p>([\\s\\S]*?)</p></details>`));
+  assert.ok(m, "question visible");
+  const blocs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((b) => JSON.parse(b[1]));
+  const q = blocs.find((b) => b["@type"] === "FAQPage").mainEntity.find((e) => e.name === question);
+  assert.ok(q, "question balisée");
+  assert.equal(q.acceptedAnswer.text, m[1].replace(/<[^>]+>/g, ""));
+  assert.match(m[1], /<a class="lien" href="\/realisations\/peinture-interieure-maison-standing-perpignan\/">les papiers peints panoramiques d'une maison de 300 m² à Perpignan<\/a> étape par étape\.$/);
+  const maison = texte(read("realisations/peinture-interieure-maison-standing-perpignan/index.html"));
+  const piece = texte(read("realisations/peinture-piece-de-vie-saint-cyprien/index.html"));
+  assert.ok(maison.includes("papiers peints panoramiques"));
+  for (const fait of ["impression", "ratissé"]) assert.ok(piece.includes(fait), `fait non documenté sur le chantier de Saint-Cyprien : ${fait}`);
+  assert.ok(texte(read("en-bref/index.html")).includes("Pose et dépose de papier peint"), "pose et dépose confirmées dans la fiche de synthèse");
+  assert.doesNotMatch(m[1], /garantie|prix|€|délai de \d|jours|semaines/i, "aucun engagement ni chiffre ajouté");
+});
+
+test("Perpignan : les cartes de prestation renvoient vers les chantiers qui les illustrent (Saint-Nazaire, Estagel, papiers peints)", () => {
+  const html = read("perpignan.html");
+  for (const [href, ancre] of [
+    ["/realisations/peinture-express-local-commercial-saint-nazaire/", "remise en peinture express d'un local commercial à Saint-Nazaire"],
+    ["/realisations/pose-sol-maison-estagel/", "ragréage et pose de sol dans une maison à Estagel"],
+    ["/realisations/peinture-interieure-maison-standing-perpignan/", "maison de standing de 300 m² à Perpignan"],
+  ]) {
+    assert.ok(html.includes(`<a class="lien" href="${href}">${ancre}</a>`), `lien manquant : ${ancre}`);
+    assert.ok(existsSync(cible(href)), href);
+  }
+  assert.match(html, /<p>Dépose et pose de papier peint, y compris de papiers peints panoramiques\.<\/p>/);
+});
+
+test("page façade et fiches : liens de rééquilibrage vers la galerie, le chantier et les réponses de la page Perpignan", () => {
+  const facade = read("facade-saint-cyprien/index.html");
+  assert.ok(facade.includes('<a class="lien" href="/realisations/ravalement-facade-immeuble-perpignan/">notre chantier de ravalement à Perpignan</a>'));
+  assert.ok(facade.includes('<a class="lien" href="/realisations/">toutes nos réalisations</a>'));
+  assert.ok(facade.includes('<a class="lien" href="/perpignan.html#faq-perpignan">peintre à Perpignan</a>'));
+  assert.match(read("perpignan.html"), /<section class="sec" id="faq-perpignan"/);
+  for (const [fiche, ancre] of [
+    ["realisations/ravalement-facade-immeuble-perpignan/index.html", "comment se déroule le ravalement d'un immeuble"],
+    ["realisations/peinture-interieure-maison-standing-perpignan/index.html", "nos réponses à Perpignan"],
+    ["realisations/peinture-piece-de-vie-saint-cyprien/index.html", "notre réponse sur le ratissage"],
+  ]) assert.ok(read(fiche).includes(`<a class="lien" href="/perpignan.html#faq-perpignan">${ancre}</a>`), `${fiche} : ${ancre}`);
 });
