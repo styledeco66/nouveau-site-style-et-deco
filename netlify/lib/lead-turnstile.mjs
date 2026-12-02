@@ -70,7 +70,8 @@ export const verifyTurnstile = async ({
   if (!response) return { result: "missing" };
   if (!secret) return { result: "unavailable", code: "no_secret" };
   if (!preview && isTestSecret(secret)) return { result: "unavailable", code: "test_secret_in_production" };
-  if (!claimToken(response, nowMs)) return { result: "rejected", code: "duplicate_local" };
+  // Aperçus : la clé de test renvoie TOUJOURS le même jeton factice, qu'on ne peut donc pas traiter comme à usage unique.
+  if (!preview && !claimToken(response, nowMs)) return { result: "rejected", code: "duplicate_local" };
   try {
     const answer = await fetchImpl(TURNSTILE_VERIFY_URL, {
       method: "POST",

@@ -203,3 +203,13 @@ t("evaluateTurnstile : mode vide = off en production, enforce en aperçu ; valeu
   assert.equal((await evaluateTurnstile({ env: { LEAD_TURNSTILE_MODE: "x" }, preview: false, token: "", fetchImpl: makeFetch().fetchImpl, log: noop })).mode, "invalid");
   assert.equal((await evaluateTurnstile({ env: {}, preview: true, token: "", fetchImpl: makeFetch().fetchImpl, log: noop })).mode, "enforce");
 });
+
+t("aperçu : le jeton factice de la clé de test (toujours le même) peut être présenté plusieurs fois ; en production le même jeton ne passe qu'une fois", async () => {
+  for (let i = 0; i < 3; i++) {
+    const ok = await run({ ...devis, submission_id: `ts-test-2${i}-abcdefgh`, turnstile_token: "XXXX.DUMMY.TOKEN.XXXX" }, { origin: PREVIEW, deploy: { context: "deploy-preview" }, cloudflare: { reponse: { success: true, hostname: "example.com" } } });
+    assert.equal(ok.response.status, 200, `essai ${i + 1}`);
+  }
+  const un = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce });
+  const deux = await run({ ...devis, submission_id: "ts-test-2z-abcdefgh", turnstile_token: TOKEN }, { env: enforce });
+  assert.equal(un.response.status, 200); assert.equal(deux.response.status, 403);
+});
