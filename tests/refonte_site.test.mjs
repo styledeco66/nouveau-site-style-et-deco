@@ -95,7 +95,7 @@ test("sécurité : aucune ressource externe dans les pages ni script incorporé,
   const headers = read("_headers");
   const csp = headers.match(/Content-Security-Policy: (.+)/)[1];
   assert.match(csp, /^default-src 'self';/);
-  assert.match(csp, /; script-src 'self' https:\/\/\*\.clarity\.ms https:\/\/www\.googletagmanager\.com https:\/\/www\.googleadservices\.com https:\/\/www\.google\.com https:\/\/www\.gstatic\.com https:\/\/cloud\.umami\.is;/);
+  assert.match(csp, /; script-src 'self' https:\/\/\*\.clarity\.ms https:\/\/www\.googletagmanager\.com https:\/\/www\.googleadservices\.com https:\/\/www\.google\.com https:\/\/www\.gstatic\.com https:\/\/cloud\.umami\.is https:\/\/challenges\.cloudflare\.com;/);
   assert.match(csp, /; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none';/);
 });
 

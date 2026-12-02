@@ -27,8 +27,8 @@
   const VISIT_DURATION = 30 * 60 * 1000;
   // Même liste que _headers sans Clarity, appliquée seulement au document en cours.
   const REVOCATION_POLICY = [
-    "script-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://www.gstatic.com https://cloud.umami.is",
-    "connect-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.fr https://ad.doubleclick.net https://gateway.umami.is",
+    "script-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://www.gstatic.com https://cloud.umami.is https://challenges.cloudflare.com",
+    "connect-src 'self' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.fr https://ad.doubleclick.net https://gateway.umami.is https://challenges.cloudflare.com",
   ].join("; ");
 
   const page = new URL(window.location.href);

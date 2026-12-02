@@ -5,6 +5,7 @@ import { config, handleLead } from "../netlify/functions/lead.mjs";
 
 // Configuration et prospects factices ; seule l'adresse de blocage correspond à la règle du serveur.
 const ENV = {
+  LEAD_TURNSTILE_MODE: "off", // ces tests ne portent pas sur l'anti-robot (voir lead_turnstile.test.mjs)
   RESEND_API_KEY: "re_test_fake_key",
   LEAD_TO_EMAIL: "destinataire@example.test",
   LEAD_FROM_EMAIL: "Site <no-reply@example.test>",
@@ -594,7 +595,8 @@ test("blocage technique : données invalides → refus, aucun e-mail", async () 
 test("quarantaine : un message publicitaire manifeste n'est JAMAIS refusé ni supprimé, mais envoyé à l'adresse de quarantaine", async () => {
   const { response, fetchImpl } = await run(jsonRequest(validDevis({ details: SPAM_TEXT, name: "Jean", city: "Paris" })), { env: ENV_Q });
   assert.equal(response.status, 200, "le visiteur voit un succès normal : aucun critère divulgué");
-  assert.deepEqual(await response.json(), { ok: true, kind: "devis", next: "/merci.html" });
+  // Le visiteur voit la même confirmation, mais la demande est « held » : le navigateur ne la compte pas comme conversion validée.
+  assert.deepEqual(await response.json(), { ok: true, kind: "devis", next: "/merci.html", held: true });
   assert.equal(fetchImpl.calls.length, 1);
   const body = fetchImpl.calls[0].body;
   assert.deepEqual(body.to, ["tri+verif@example.test"]);

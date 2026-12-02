@@ -1244,3 +1244,7 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
   .tuiles .tuile:nth-child(3) .tuile__corps{background:linear-gradient(to bottom,rgba(0,0,0,0.0) 0px,rgba(0,0,0,0.071) 30px,rgba(0,0,0,0.226) 60px,rgba(0,0,0,0.381) 90px,rgba(0,0,0,0.452) 120px,rgba(0,0,0,0.452) 160px,rgba(0,0,0,0.49) 100%)}
   .tuiles .tuile:nth-child(4) .tuile__corps{background:linear-gradient(to bottom,rgba(0,0,0,0.0) 0px,rgba(0,0,0,0.072) 30px,rgba(0,0,0,0.232) 60px,rgba(0,0,0,0.392) 90px,rgba(0,0,0,0.464) 120px,rgba(0,0,0,0.464) 160px,rgba(0,0,0,0.434) 100%)}
 }
+
+/* Contrôle anti-robot des formulaires : invisible tant qu'aucune vérification n'est nécessaire */
+.turnstile-slot{margin:8px 0 0}
+.turnstile-slot:empty{margin:0}

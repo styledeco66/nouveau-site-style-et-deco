@@ -10,10 +10,100 @@
   const PHOTO_SIZES = [[1600, 0.75], [1280, 0.65], [960, 0.6]];
   const PHOTO_TIMEOUT_MS = 60000; // un envoi de photos peut être long sur un réseau mobile
   const PHOTOS_LOST_KEY = "styledeco-photos-perdues";
+  const HELD_KEY = "styledeco-demande-retenue"; // lu par audience.js : une demande retenue en quarantaine n'est pas comptée comme envoyée
+  const HELD_DURATION_MS = 10 * 60 * 1000;
   const PHONE_TEXT = "06 50 75 62 42";
   const PHONE_HREF = "tel:+33650756242";
   const ERROR_MESSAGE =
     "Votre demande n’a pas pu être envoyée. Réessayez dans quelques minutes ou appelez le 06 50 75 62 42.";
+
+  // Protection anti-robot (Cloudflare Turnstile, version gratuite) : chargée seulement quand le visiteur commence à remplir un formulaire,
+  // invisible sauf si une vérification est nécessaire. La vérification qui compte se fait côté serveur (voir netlify/lib/lead-turnstile.mjs).
+  const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  const TURNSTILE_PROD_SITEKEY = ""; // clé PUBLIQUE du widget de production : vide tant que le widget Cloudflare n'est pas créé (aucun effet)
+  const TURNSTILE_TEST_SITEKEY = "1x00000000000000000000AA"; // clé de test publiée par Cloudflare : réussit toujours (aperçus Netlify)
+  const TURNSTILE_ACTION = "formulaire-site";
+  const TURNSTILE_WAIT_MS = 8000;
+  const ROBOT_MESSAGE =
+    "Nous n’avons pas pu vérifier votre demande automatiquement. Appelez le 06 50 75 62 42 ou écrivez à style.deco66@gmail.com.";
+  const GEO_MESSAGE =
+    "Les demandes en ligne sont réservées à la France et à l’Espagne. Appelez le 06 50 75 62 42 ou écrivez à style.deco66@gmail.com.";
+  const REJECTED = { robot_check_missing: ROBOT_MESSAGE, robot_check_failed: ROBOT_MESSAGE, geo_blocked: GEO_MESSAGE };
+
+  const turnstileSiteKey = (hostname) => {
+    if (/^deploy-preview-\d+--[a-z0-9-]+\.netlify\.app$/.test(hostname)) return TURNSTILE_TEST_SITEKEY;
+    if (hostname === "styleetdeco.fr" || hostname === "www.styleetdeco.fr") return TURNSTILE_PROD_SITEKEY;
+    return "";
+  };
+
+  let turnstileLoading = null;
+  const loadTurnstile = () => {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (!turnstileLoading) {
+      turnstileLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = TURNSTILE_SCRIPT;
+        script.async = true;
+        script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile")));
+        script.onerror = () => reject(new Error("turnstile"));
+        document.head.append(script);
+      }).catch((error) => { turnstileLoading = null; throw error; });
+    }
+    return turnstileLoading;
+  };
+
+  // Garde d'un formulaire : token() rend le jeton courant (ou "" si le service est inaccessible : le serveur décide), refresh() en obtient un
+  // nouveau (un jeton ne sert qu'une fois). Sans clé de site (production tant que le widget n'est pas créé, ou autre domaine) : inactif.
+  const createGuard = (form) => {
+    const key = typeof window !== "undefined" && window.location && window.location.hostname ? turnstileSiteKey(window.location.hostname) : "";
+    if (!key) return { active: false, token: async () => "", refresh: async () => "", reset: () => {} };
+    let widgetId = null;
+    let starting = null;
+    let loadFailed = false;
+    const waiters = [];
+    const settle = (value) => { form.dataset.robotToken = value; waiters.splice(0).forEach((resolve) => resolve(value)); };
+    const start = () => {
+      if (!starting) {
+        starting = loadTurnstile().then((api) => {
+          const slot = document.createElement("div");
+          slot.className = "turnstile-slot";
+          const submit = form.querySelector('[type="submit"]');
+          if (submit && submit.parentNode) submit.parentNode.insertBefore(slot, submit); else form.append(slot);
+          widgetId = api.render(slot, {
+            sitekey: key,
+            // Action déclarée à Cloudflare, vérifiée par le serveur. Une seule valeur pour tous les formulaires : le visiteur peut passer du
+            // mode rappel au mode devis après l'affichage du contrôle, l'action ne doit donc pas dépendre du mode.
+            action: TURNSTILE_ACTION,
+            appearance: "interaction-only",
+            language: "fr",
+            callback: (value) => settle(value),
+            "expired-callback": () => { delete form.dataset.robotToken; },
+            "error-callback": () => settle(""),
+          });
+        }).catch(() => { starting = null; loadFailed = true; settle(""); });
+      }
+      return starting;
+    };
+    form.addEventListener("focusin", start, { once: true });
+    const wait = (ms) => new Promise((resolve) => {
+      waiters.push(resolve);
+      setTimeout(() => resolve(""), ms);
+    });
+    return {
+      active: true,
+      token: async () => {
+        if (form.dataset.robotToken) return form.dataset.robotToken;
+        if (!loadFailed) await start();
+        if (loadFailed) return ""; // service inaccessible : on n'attend pas, le serveur décide
+        return form.dataset.robotToken || wait(TURNSTILE_WAIT_MS);
+      },
+      reset: () => {
+        delete form.dataset.robotToken;
+        if (widgetId !== null && window.turnstile) { try { window.turnstile.reset(widgetId); } catch (error) { /* widget déjà retiré */ } }
+      },
+      refresh: async function () { this.reset(); return wait(TURNSTILE_WAIT_MS); },
+    };
+  };
 
   const newSubmissionId = () => {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
@@ -39,13 +129,18 @@
         credentials: "same-origin",
         signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined,
       });
-      if (!response.ok) return null;
+      if (!response.ok) {
+        let code = "";
+        try { code = String((await response.json()).error || ""); } catch (error) { /* corps absent */ }
+        return Object.prototype.hasOwnProperty.call(REJECTED, code) ? { rejected: code } : null;
+      }
       const result = await response.json();
       if (!result || result.ok !== true) return null;
       return {
         kind: result.kind,
         next: typeof result.next === "string" && SUCCESS_PATTERN.test(result.next) ? result.next : SUCCESS_URL,
         photosLost: Number(result.photosLost) || 0,
+        held: result.held === true,
       };
     } catch (error) {
       return null;
@@ -208,6 +303,7 @@
     const markPhotosLost = deps.markPhotosLost || ((count) => {
       try { window.sessionStorage.setItem(PHOTOS_LOST_KEY, String(count)); } catch (error) { /* stockage désactivé */ }
     });
+    const guard = deps.guard || createGuard(form);
     let sending = false;
 
     form.addEventListener("submit", async (event) => {
@@ -232,36 +328,46 @@
         form.dataset.submissionId = newSubmissionId();
         form.dataset.submissionFingerprint = fingerprint;
       }
-      const request = { ...fields, submission_id: form.dataset.submissionId };
+      // Jeton anti-robot (vide si la protection est inactive ou inaccessible : le serveur décide). Un jeton ne sert qu'une fois.
+      const robotToken = await guard.token();
+      const request = { ...fields, submission_id: form.dataset.submissionId, ...(robotToken ? { turnstile_token: robotToken } : {}) };
       let delivered = chosen.length
         ? await deliver(fetchImpl, { ...request, photos: chosen.map((photo) => photo.data) }, PHOTO_TIMEOUT_MS)
         : await deliver(fetchImpl, request);
-      let photosLost = delivered ? delivered.photosLost : 0;
-      // La demande ne doit jamais se perdre à cause d'une photo : nouvel essai sans elles, en le signalant.
+      let photosLost = delivered && !delivered.rejected ? delivered.photosLost : 0;
+      // La demande ne doit jamais se perdre à cause d'une photo : nouvel essai sans elles, en le signalant (avec un nouveau jeton).
       if (!delivered && chosen.length) {
-        delivered = await deliver(fetchImpl, { ...request, photos_lost: chosen.length });
-        if (delivered) photosLost = chosen.length;
+        const freshToken = await guard.refresh();
+        delivered = await deliver(fetchImpl, { ...request, ...(freshToken ? { turnstile_token: freshToken } : { turnstile_token: undefined }), photos_lost: chosen.length });
+        if (delivered && !delivered.rejected) photosLost = chosen.length;
       }
 
-      if (delivered) {
+      if (delivered && !delivered.rejected) {
         const priority = fields.lead_priority === "RAPPEL_30_MIN" ? "RAPPEL_30_MIN" : "STANDARD";
-        pushEvent({
+        // Demande transmise mais mise en quarantaine par le serveur (vérification indisponible ou suspecte) : le visiteur voit la même
+        // confirmation, mais rien n'est compté comme demande commerciale validée (ni événement, ni conversion publicitaire).
+        if (!delivered.held) pushEvent({
           event: priority === "RAPPEL_30_MIN" ? "form_submit_callback" : "form_submit_devis",
           lead_priority: priority
         });
-        if (delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
+        if (!delivered.held && delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
           window.StyleDecoAds?.registerQuote(form.dataset.submissionId);
           try {
             window.StyleDecoChatGPTAds?.registerQuote(form.dataset.submissionId);
           } catch (error) { /* la mesure ne doit jamais bloquer la confirmation */ }
         }
         if (photosLost) markPhotosLost(photosLost);
+        try {
+          if (delivered.held) window.sessionStorage.setItem(HELD_KEY, String(Date.now() + HELD_DURATION_MS));
+          else window.sessionStorage.removeItem(HELD_KEY);
+        } catch (error) { /* stockage désactivé : la demande part quand même */ }
         redirect(delivered.next);
         return;
       }
 
+      guard.reset();
       window.StyleDecoAudience?.sendFailed(form);
-      setStatus(status, ERROR_MESSAGE);
+      setStatus(status, delivered && delivered.rejected ? REJECTED[delivered.rejected] : ERROR_MESSAGE);
       if (submit) {
         submit.disabled = false;
         submit.removeAttribute("aria-busy");
@@ -270,7 +376,7 @@
     });
   };
 
-  window.StyleDecoLeadForm = { ERROR_MESSAGE, bindLeadForm };
+  window.StyleDecoLeadForm = { ERROR_MESSAGE, ROBOT_MESSAGE, GEO_MESSAGE, bindLeadForm, turnstileSiteKey };
 
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", () => {

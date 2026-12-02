@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { handleLead } from "../netlify/functions/lead.mjs";
 
 const NOW = () => new Date("2026-12-03T10:00:00+01:00");
-const ENV = { RESEND_API_KEY: "re_test_cle_factice", LEAD_TO_EMAIL: "pro@example.test", LEAD_FROM_EMAIL: "Style <devis@example.test>", LEAD_CLIENT_CONFIRMATIONS: "on", LEAD_SCHEDULED_REMINDERS: "on" };
+const ENV = { LEAD_TURNSTILE_MODE: "off", RESEND_API_KEY: "re_test_cle_factice", LEAD_TO_EMAIL: "pro@example.test", LEAD_FROM_EMAIL: "Style <devis@example.test>", LEAD_CLIENT_CONFIRMATIONS: "on", LEAD_SCHEDULED_REMINDERS: "on" };
 const PREVIEW = "https://deploy-preview-77--iridescent-twilight-cce7df.netlify.app";
 const request = (body, origin = PREVIEW) => new Request(`${origin}/.netlify/functions/lead`, { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify(body) });
 const devis = { "form-name": "lead_contact", submission_id: "demo-apercu-0001-abcd", name: "Marie Exemple-Durand", phone: "06 12 34 56 78", email: "marie.exemple@example.com", city: "Perpignan", details: "Bonjour,\nsalon-séjour de 38 m²\n\n- murs et plafonds", lead_priority: "STANDARD", "bot-field": "" };
@@ -30,7 +30,7 @@ test("aperçu : un rappel valide répond comme un succès, sans envoi ni rappel 
 
 test("aperçu : sans aucune clé d'envoi, le parcours fonctionne quand même (clés jamais lues)", async () => {
   const s = spy();
-  const r = await handleLead(request(devis), { env: {}, fetchImpl: s.fetchImpl, now: NOW, deploy: { context: "deploy-preview" }, sleep: async () => {} });
+  const r = await handleLead(request(devis), { env: { LEAD_TURNSTILE_MODE: "off" }, fetchImpl: s.fetchImpl, now: NOW, deploy: { context: "deploy-preview" }, sleep: async () => {} });
   assert.equal(r.status, 200); assert.equal(s.calls.length, 0);
 });
 

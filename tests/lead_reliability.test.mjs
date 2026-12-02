@@ -7,6 +7,7 @@ import hours from "../sitesite-template/assets/js/business-hours.js";
 // Fiabilité des envois (lot 2, corrections) : conflits d'idempotence Resend, simultanéité, lenteurs, context.waitUntil,
 // activation strictement en production. FAUX Resend uniquement : aucun e-mail réel.
 const ENV = {
+  LEAD_TURNSTILE_MODE: "off", // ces tests ne portent pas sur l'anti-robot (voir lead_turnstile.test.mjs)
   RESEND_API_KEY: "re_test_fake_key",
   LEAD_TO_EMAIL: "dirigeant@example.test",
   LEAD_FROM_EMAIL: "Style & Déco <no-reply@example.test>",

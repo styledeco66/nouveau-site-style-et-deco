@@ -150,6 +150,7 @@ class LeadFormMarkupTests(unittest.TestCase):
             "https://www.google.fr",
             "https://ad.doubleclick.net",
             "https://gateway.umami.is",
+            "https://challenges.cloudflare.com",
         })
         self.assertEqual({name for name, origins in directives.items() if "https://*.clarity.ms" in origins}, {
             "connect-src", "script-src",
