@@ -107,6 +107,9 @@ test("sameAs : le profil Google reste en premier, suivi des seuls profils vérif
     "https://www.pagesjaunes.fr/pros/65555328",
     "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
     "https://www.manikalo.fr/pros/style-deco/",
+    "https://www.facebook.com/style.deco66/",
+    "https://www.instagram.com/styleetdeco66/",
+    "https://www.tiktok.com/@lerefletdevosenvies",
   ]);
   assert.equal(node.hasMap, google);
   assert.ok(read("index.html").includes(`href="${google}"`));
@@ -150,6 +153,7 @@ test("les prestations balisées sont exactement les prestations confirmées et s
     "Rénovation après dégât des eaux",
     "Parquets et revêtements de sol",
     "Sols souples et revêtements LVT",
+    "Pose et dépose de papier peint",
   ]);
   const home = visibleText(read("index.html"));
   for (const phrase of ["Peinture intérieure", "Peinture extérieure", "Enduits décoratifs", "Parquet & revêtements de sol", "enduits projetés mécaniquement", "bandes et joints de plaques de plâtre", "rénovation de façades", "dégât des eaux", "revêtements LVT"]) {

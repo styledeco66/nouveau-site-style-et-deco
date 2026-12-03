@@ -297,6 +297,12 @@
          "itemOffered": {
           "@id": "https://styleetdeco.fr/#service-sols-souples-lvt"
          }
+        },
+        {
+         "@type": "Offer",
+         "itemOffered": {
+          "@id": "https://styleetdeco.fr/#service-papier-peint"
+         }
         }
        ],
        "name": "Prestations de Style & Déco"
@@ -321,7 +327,10 @@
        "https://www.tourisme-saint-cyprien.com/commerce-service/style-deco/",
        "https://www.pagesjaunes.fr/pros/65555328",
        "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
-       "https://www.manikalo.fr/pros/style-deco/"
+       "https://www.manikalo.fr/pros/style-deco/",
+       "https://www.facebook.com/style.deco66/",
+       "https://www.instagram.com/styleetdeco66/",
+       "https://www.tiktok.com/@lerefletdevosenvies"
       ],
       "telephone": "+33650756242",
       "url": "https://styleetdeco.fr/"
@@ -422,6 +431,15 @@
        "@id": "https://styleetdeco.fr/#business"
       },
       "serviceType": "Sols souples et revêtements LVT"
+     },
+     {
+      "@id": "https://styleetdeco.fr/#service-papier-peint",
+      "@type": "Service",
+      "name": "Pose et dépose de papier peint",
+      "provider": {
+       "@id": "https://styleetdeco.fr/#business"
+      },
+      "serviceType": "Pose et dépose de papier peint"
      }
     ]
    },
