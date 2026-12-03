@@ -21,6 +21,8 @@ const PUBLIC_PAGES = {
   "ravalement-facade-perpignan/index.html": `${ORIGIN}/ravalement-facade-perpignan/`,
   "en-bref/index.html": `${ORIGIN}/en-bref/`,
 };
+// Lot E02-L1 (décision du dirigeant, 03/12/2026) : page réservée aux annonces, non indexée et hors sitemap.
+const ANNONCES_SEULEMENT = ["peinture-interieure-perpignan/index.html"];
 const OTHER_PAGES = ["merci.html", "merci-rappel.html", "lead-rate-limited.html", "legal/mentions-legales.html", "legal/politique-confidentialite.html"];
 
 const read = (file) => readFileSync(path.join(SITE, file), "utf8");
@@ -191,8 +193,8 @@ test("les FAQ balisées reprennent mot pour mot le texte visible de la page", ()
   }
 });
 
-test("aucune page publique n'est bloquée à l'indexation ; seule la page de confirmation reste noindex", () => {
-  for (const file of Object.keys(PUBLIC_PAGES)) {
+test("aucune page publique n'est bloquée à l'indexation, sauf la page réservée aux annonces ; la page de confirmation reste noindex", () => {
+  for (const file of Object.keys(PUBLIC_PAGES).filter((f) => !ANNONCES_SEULEMENT.includes(f))) {
     const html = read(file);
     assert.match(html, /<meta name="robots" content="index,follow,max-image-preview:large" \/>/, file);
     assert.doesNotMatch(html, /noindex/i, file);
@@ -208,7 +210,10 @@ test("aucune page publique n'est bloquée à l'indexation ; seule la page de con
 test("le sitemap liste exactement les URL canoniques publiques et indexables", () => {
   const sitemap = read("sitemap.xml");
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  for (const url of Object.values(PUBLIC_PAGES)) assert.ok(locs.includes(url), url);
+  for (const [file, url] of Object.entries(PUBLIC_PAGES)) {
+    if (ANNONCES_SEULEMENT.includes(file)) assert.ok(!locs.includes(url), `${url} : page réservée aux annonces hors sitemap`);
+    else assert.ok(locs.includes(url), url);
+  }
   assert.ok(!locs.some((loc) => /\/merci(-rappel)?\.html/.test(loc)));
   for (const loc of locs) {
     const file = loc.replace(ORIGIN, "").replace(/\/$/, "/index.html").replace(/^\//, "") || "index.html";

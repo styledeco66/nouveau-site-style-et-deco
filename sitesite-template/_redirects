@@ -2,6 +2,10 @@ https://www.styleetdeco.fr/* https://styleetdeco.fr/:splat 301!
 
 /realisations /realisations/ 301
 /realisations/facade-eclatante-perpignan/ /realisations/ravalement-facade-immeuble-perpignan/ 301
+/r%C3%A9alisations /realisations/ 301
+/r%C3%A9alisations/* /realisations/:splat 301
+/realisations/enduit-marmorino/ /realisations/peinture-interieure-maison-standing-perpignan/ 301
+/realisations/enduit-marmorino /realisations/peinture-interieure-maison-standing-perpignan/ 301
 /perpignan /perpignan.html 301!
 /mentions-legales/ /legal/mentions-legales.html 301
 /politique-confidentialite/ /legal/politique-confidentialite.html 301
