@@ -24,9 +24,10 @@ test("carte « Peinture extérieure et façades » de /perpignan.html : lien ver
   assert.equal((html.match(/<a href="\/facade-saint-cyprien\/">Façades<\/a>/g) || []).length, 2);
 });
 
-test("fiche chantier de l'immeuble : le lien « ravalement de façade » mène à la page Perpignan", () => {
+test("fiche chantier de l'immeuble : le lien « ravalement de façade à Perpignan » mène à la page Perpignan", () => {
   const html = read("realisations/ravalement-facade-immeuble-perpignan/index.html");
-  assert.match(html, /<a class="lien" href="\/ravalement-facade-perpignan\/">ravalement de façade<\/a>/);
+  // Ancre précisée par le lot E04-L1 (ville ajoutée).
+  assert.match(html, /<a class="lien" href="\/ravalement-facade-perpignan\/">ravalement de façade à Perpignan<\/a>/);
   assert.doesNotMatch(html, /href="\/facade-saint-cyprien\/">ravalement de façade<\/a>/);
 });
 
