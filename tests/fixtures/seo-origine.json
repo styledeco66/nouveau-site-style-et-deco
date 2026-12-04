@@ -801,7 +801,7 @@
       "breadcrumb": {
        "@id": "https://styleetdeco.fr/realisations/#breadcrumb"
       },
-      "description": "Chantiers de ravalement de façade et de peinture réalisés par Style & Déco à Perpignan et dans les Pyrénées-Orientales : photographies et déroulé des travaux.",
+      "description": "Chantiers de peinture, de ravalement de façade et de pose de sol à Perpignan et dans les Pyrénées-Orientales : photos et déroulé des travaux.",
       "inLanguage": "fr-FR",
       "isPartOf": {
        "@id": "https://styleetdeco.fr/#website"
@@ -847,7 +847,7 @@
         }
        ]
       },
-      "name": "Nos réalisations de peinture et de ravalement de façade | Style & Déco",
+      "name": "Réalisations : peinture, ravalement de façade et sols | Style & Déco",
       "url": "https://styleetdeco.fr/realisations/"
      },
      {
@@ -872,24 +872,24 @@
    }
   ],
   "meta": {
-   "description": "Chantiers de ravalement de façade et de peinture réalisés par Style & Déco à Perpignan et dans les Pyrénées-Orientales : photographies et déroulé des travaux.",
-   "og:description": "Chantiers de ravalement de façade et de peinture réalisés par Style & Déco à Perpignan et dans les Pyrénées-Orientales : photographies et déroulé des travaux.",
+   "description": "Chantiers de peinture, de ravalement de façade et de pose de sol à Perpignan et dans les Pyrénées-Orientales : photos et déroulé des travaux.",
+   "og:description": "Chantiers de peinture, de ravalement de façade et de pose de sol à Perpignan et dans les Pyrénées-Orientales : photos et déroulé des travaux.",
    "og:image": "https://styleetdeco.fr/assets/images/realisations/ravalement-facade-perpignan/resultat-ensemble-1600.webp",
    "og:image:alt": "Immeuble résidentiel de trois niveaux à Perpignan après ravalement : façades beige clair, bande grise percée de deux hublots et balcons à garde-corps blancs",
    "og:image:height": "1200",
    "og:image:width": "1600",
    "og:locale": "fr_FR",
    "og:site_name": "Style & Déco",
-   "og:title": "Nos réalisations de peinture et de ravalement de façade | Style & Déco",
+   "og:title": "Réalisations : peinture, ravalement de façade et sols | Style & Déco",
    "og:type": "website",
    "og:url": "https://styleetdeco.fr/realisations/",
    "robots": "index,follow,max-image-preview:large",
    "twitter:card": "summary_large_image",
-   "twitter:description": "Chantiers de ravalement de façade et de peinture réalisés par Style & Déco à Perpignan et dans les Pyrénées-Orientales : photographies et déroulé des travaux.",
+   "twitter:description": "Chantiers de peinture, de ravalement de façade et de pose de sol à Perpignan et dans les Pyrénées-Orientales : photos et déroulé des travaux.",
    "twitter:image": "https://styleetdeco.fr/assets/images/realisations/ravalement-facade-perpignan/resultat-ensemble-1600.webp",
-   "twitter:title": "Nos réalisations de peinture et de ravalement de façade | Style & Déco"
+   "twitter:title": "Réalisations : peinture, ravalement de façade et sols | Style & Déco"
   },
-  "title": "Nos réalisations de peinture et de ravalement de façade | Style & Déco"
+  "title": "Réalisations : peinture, ravalement de façade et sols | Style & Déco"
  },
  "realisations/peinture-interieure-maison-standing-perpignan/index.html": {
   "canonical": "https://styleetdeco.fr/realisations/peinture-interieure-maison-standing-perpignan/",
