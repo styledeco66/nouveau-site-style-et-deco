@@ -83,11 +83,13 @@ test("Perpignan : les cartes de prestation renvoient vers les chantiers qui les 
   assert.match(html, /<p>Dépose et pose de papier peint, y compris de papiers peints panoramiques\.<\/p>/);
 });
 
-test("page façade et fiches : liens de rééquilibrage vers la galerie, le chantier et les réponses de la page Perpignan", () => {
+test("page façade et fiches : liens de rééquilibrage vers la galerie, le chantier, la page ravalement Perpignan et les réponses de la page Perpignan", () => {
   const facade = read("facade-saint-cyprien/index.html");
   assert.ok(facade.includes('<a class="lien" href="/realisations/ravalement-facade-immeuble-perpignan/">notre chantier de ravalement à Perpignan</a>'));
   assert.ok(facade.includes('<a class="lien" href="/realisations/">toutes nos réalisations</a>'));
-  assert.ok(facade.includes('<a class="lien" href="/perpignan.html#faq-perpignan">peintre à Perpignan</a>'));
+  // Lot E04-L1 : la page façade renvoie vers la page ravalement Perpignan (et non plus vers la FAQ de Perpignan).
+  assert.ok(facade.includes('<a class="lien" href="/ravalement-facade-perpignan/">ravalement de façade à Perpignan</a>'));
+  assert.ok(!facade.includes('href="/perpignan.html#faq-perpignan"'));
   assert.match(read("perpignan.html"), /<section class="sec" id="faq-perpignan"/);
   for (const [fiche, ancre] of [
     ["realisations/ravalement-facade-immeuble-perpignan/index.html", "comment se déroule le ravalement d'un immeuble"],
