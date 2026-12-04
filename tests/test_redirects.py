@@ -22,5 +22,18 @@ class PerpignanCanonicalRedirectTests(unittest.TestCase):
         )
 
 
+class FormerContactRedirectTests(unittest.TestCase):
+    def test_former_contact_page_redirects_permanently_to_home_contact_section(self):
+        rules = REDIRECTS.read_text(encoding="utf-8").splitlines()
+        self.assertIn("/contact/ /#contact 301", rules)
+        home = (REDIRECTS.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="contact"', home)
+
+    def test_former_project_pages_without_equivalent_stay_404(self):
+        sources = [r.split()[0] for r in REDIRECTS.read_text(encoding="utf-8").splitlines() if r.strip() and not r.startswith("#")]
+        self.assertNotIn("/realisations/rodes/", sources)
+        self.assertNotIn("/realisations/reagreage-fibre-special/", sources)
+
+
 if __name__ == "__main__":
     unittest.main()
