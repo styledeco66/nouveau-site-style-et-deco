@@ -1,7 +1,7 @@
 // Lot E04-L2 (préparation validée par le dirigeant le 04/12/2026) : quatre passages de /perpignan.html.
 // Uniquement du texte et des liens, dans des éléments existants : titre, description, H1, H2 et design inchangés.
 // 1. Introduction : « Entreprise de peinture basée à Saint-Cyprien, Style & Déco intervient à Perpignan… ».
-// 2. Section plafond : la maison de 300 m² habitables est introduite comme « un autre chantier à Perpignan ».
+// 2. Section plafond : « Sur un autre chantier à Perpignan, nous avons ratissé tous les plafonds d'une maison de 300 m² habitables… » (formulation du 04/12).
 // 3. Carte « Peinture intérieure » : le chantier de Perpignan en premier, celui de Saint-Nazaire ensuite.
 // 4. FAQ prix : conseil pour comparer les devis, identique dans le texte visible et dans le balisage FAQPage.
 //    La phrase « Notre devis détaille ces postes » reste à confirmer et n'est pas publiée.
@@ -32,7 +32,7 @@ test("changement 2 : section plafond, la maison de 300 m² est présentée comme
   const section = html.match(/<section[^>]*aria-labelledby="titre-plafond"[\s\S]*?<\/section>/);
   assert.ok(section, "section plafond");
   assert.ok(section[0].includes(
-    `<p>Exemple d'une réalisation : la pièce est entièrement protégée avant la mise en peinture du plafond. Sur un autre chantier à Perpignan, une maison de 300 m² habitables, nous avons <a class="lien" href="${MAISON}">ratissé l'ensemble des plafonds, puis appliqué une impression et une peinture blanche mate</a>.</p>`
+    `<p>Exemple d'une réalisation : la pièce est entièrement protégée avant la mise en peinture du plafond. Sur un autre chantier à Perpignan, nous avons <a class="lien" href="${MAISON}">ratissé tous les plafonds d'une maison de 300 m² habitables</a>, puis appliqué un primaire et une peinture blanche mate.</p>`
   ));
 });
 
