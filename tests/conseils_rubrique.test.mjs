@@ -51,14 +51,15 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   const principal = html.match(/<main[\s\S]*<\/main>/)[0];
   const t = texte(principal);
   // Les durées, températures et nombres de couches ne viennent que des fiches des fabricants (attribués) ; la ville du chantier, la surface et la durée du chantier restent inconnues.
-  const sansFournisseur = t.replace(/Comptoir de l’Ours – CPP Lopez, (à )?Perpignan/g, "");
+  const sansFournisseur = t.replace(/CPP Lopez — Perpignan/g, "");
   assert.doesNotMatch(sansFournisseur, /DTU|€|\bm²|\bm2\b|Perpignan|Saint-Cyprien/i, "ville, surface : inconnues, non écrites (hors fournisseur)");
   assert.doesNotMatch(t, /\b(nous|avons)\b[^.]*\b(deux|trois|\d+) couches\b/i, "aucun nombre de couches attribué à notre chantier");
   assert.doesNotMatch(t, /Toupret|Farrow|Ball|Rafale/, "plus de références Toupret, Farrow & Ball ni Rafale");
   assert.match(t, /HALOPRIM/);
   assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Autocollant retiré, peinture arrachée/, "titre court et direct");
   assert.match(principal, /Après le retrait de l’enseigne[\s\S]*Après réparation et peinture/, "avant/après dans l'ouverture");
-  assert.match(t, /Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
+  assert.match(t, /Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat\./);
+  assert.equal((t.match(/CPP Lopez/g) || []).length, 1, "le fournisseur n'est mentionné qu'une fois");
   assert.match(t, /Produits utilisés et documentation/);
   // Règle rédactionnelle : explications dans le récit, produits et documentation regroupés à la fin, après l'appel à l'action.
   const corps = principal.slice(0, principal.indexOf('id="documentation"'));
@@ -103,4 +104,18 @@ test("direction graphique commune : feuille conseils.css, mention discrète, tit
   }
   for (const f of GUIDES) assert.ok((read(f).match(/<h2[^>]*>[^<]*<span class="acc-h">/g) || []).length >= 3, `${f} : accents orange dans les sous-titres`);
   assert.doesNotMatch(texte(read(GUIDES[1]).match(/<h1[\s\S]*?<\/h1>/)[0]), /—/, "titre du guide autocollant sans tiret long");
+});
+
+test("documentation : tableau Usage / Produit / Documentation sur les deux guides, liens avec nom accessible", () => {
+  for (const f of GUIDES) {
+    const html = read(f);
+    const bloc = html.match(/<div class="guide-docs"[\s\S]*?<\/table>/)[0];
+    assert.match(bloc, /<th[^>]*>Usage<\/th><th[^>]*>Produit<\/th><th[^>]*>Documentation<\/th>/, `${f} : trois colonnes`);
+    const liens = [...bloc.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
+    assert.ok(liens.length >= 2, `${f} : liens de documentation`);
+    for (const a of liens) assert.match(a, /aria-label="[^"]+"/, `${f} : nom accessible ${a}`);
+    assert.ok(html.indexOf('class="guide-docs"') > html.indexOf('class="conclusion"'), `${f} : documentation après l'appel à l'action`);
+    assert.equal((html.match(/Publié le/g) || []).length, 1, `${f} : date unique`);
+  }
+  assert.equal((read(GUIDES[1]).match(/<tr role="row"><td/g) || []).length, 4, "enduit, impression, finition, fournisseur");
 });

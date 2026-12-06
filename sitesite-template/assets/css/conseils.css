@@ -54,8 +54,43 @@
 .lien--fleche::after{content:" →" / "";color:var(--orange-fonce);font-weight:800}
 .guide-sec--nuit .lien--fleche::after{color:var(--orange)}
 
+/* Harmonisation des guides : mêmes titres, même largeur de lecture, mêmes espacements */
+main .entete-page{padding-block:44px 56px}
+main .guide-col h2,main .guide-split h2,main .guide-titre{margin:0 0 16px;font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.12;text-wrap:balance}
+main .guide-split h2{margin-bottom:0}
+main .guide-col p,main .guide-texte p{margin:0 0 18px;font-size:18px;line-height:1.6;color:var(--ardoise)}
+main .guide-col p:last-child,main .guide-texte p:last-child{margin-bottom:0}
+main .guide-texte{max-width:720px}
+main .wrap.guide-split{grid-template-columns:minmax(0,300px) minmax(0,720px)}
+.avant-apres figcaption{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:1.4}
+.avant-apres figcaption::before{content:"";flex:none;width:18px;height:3px;border-radius:2px;background:var(--orange)}
+
+/* Produits utilisés et documentation : tableau à trois colonnes (Usage, Produit, Documentation) */
+.guide-docs{max-width:960px;margin:52px 0 0;padding-top:32px;border-top:1px solid var(--trait)}
+.guide-docs h2{margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--nuit)}
+.guide-docs__intro{margin:0 0 22px;max-width:62ch;font-size:16px;line-height:1.55;color:var(--ardoise)}
+.guide-docs table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.guide-docs th{padding:0 18px 10px 0;border-bottom:1px solid var(--trait);text-align:left;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ardoise)}
+.guide-docs td{padding:15px 18px 15px 0;border-bottom:1px solid var(--trait);vertical-align:baseline;color:var(--ardoise)}
+.guide-docs td:first-child{width:23%;font-weight:600;color:var(--nuit)}
+.guide-docs td:nth-child(2){width:32%;font-weight:700;color:var(--nuit)}
+.guide-docs a{font-weight:500;color:var(--nuit);text-decoration:underline;text-decoration-color:rgba(242,97,29,.6);text-decoration-thickness:1px;text-underline-offset:4px;border-radius:3px}
+.guide-docs a:hover{color:var(--orange-fonce);text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.guide-docs a:focus-visible{outline:3px solid var(--nuit);outline-offset:3px}
+.guide-docs .doc-sep{margin:0 .5em;color:#9AA6BA}
+.guide-docs .doc-date{margin-left:.5em;font-size:13px;color:#6B778C}
+
 @media (max-width:640px){
   .guide-h1{font-size:27px}
   .guide-intro{font-size:16px;line-height:1.5}
   .guide-intro--accroche{font-size:18px}
+  .guide-docs{margin-top:40px;padding-top:26px}
+  .guide-docs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .guide-docs table,.guide-docs tbody,.guide-docs tr,.guide-docs td{display:block;width:auto}
+  .guide-docs tr{padding:15px 0;border-bottom:1px solid var(--trait)}
+  .guide-docs tr:first-child{padding-top:0}
+  .guide-docs td{padding:0;border:0}
+  .guide-docs td:first-child,.guide-docs td:nth-child(2){width:auto}
+  .guide-docs td:first-child{margin-bottom:2px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ardoise)}
+  .guide-docs td:nth-child(2){margin-bottom:5px;font-size:17px}
 }
