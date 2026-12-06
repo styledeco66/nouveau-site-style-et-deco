@@ -38,6 +38,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://styleetdeco.fr/conseils/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://styleetdeco.fr/conseils/traces-plafond-peinture/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
@@ -49,6 +55,20 @@
     <image:image>
       <image:loc>https://styleetdeco.fr/assets/images/peinture-plafond-perpignan-avant-1280.webp</image:loc>
       <image:title>Pièce vide à Perpignan protégée avant la peinture du plafond</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://styleetdeco.fr/conseils/peinture-arrachee-autocollant-mur/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/autocollant-decollement-1280.webp</image:loc>
+      <image:title>Mur après le retrait d’une enseigne autocollante : peinture arrachée par endroits</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/autocollant-resultat-1-1280.webp</image:loc>
+      <image:title>Pièce terminée : murs remis en peinture</image:title>
     </image:image>
   </url>
   <url>
