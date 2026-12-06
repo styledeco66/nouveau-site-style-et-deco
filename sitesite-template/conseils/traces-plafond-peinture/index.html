@@ -89,6 +89,8 @@
 .guide-facteurs div{border-top:2px solid var(--trait);padding:16px 0 20px}
 .guide-facteurs dt{font-weight:800;color:var(--nuit);font-size:19px}
 .guide-facteurs dd{margin:6px 0 0;color:var(--ardoise);font-size:16px}
+.guide-facteurs--trois{grid-template-columns:minmax(0,1fr)}
+.guide-facteurs--trois dd{font-size:17px;line-height:1.55}
 .guide-reponse{margin:0 0 28px;padding:4px 0 4px 24px;border-left:5px solid var(--orange);font-size:clamp(21px,2.1vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--nuit)}
 .guide-verifs{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
 .guide-verifs li{display:flex;gap:12px;align-items:flex-start;font-size:18px;color:var(--ardoise)}
@@ -98,14 +100,14 @@
 .guide-recit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
 .guide-recit p{margin:0 0 18px;font-size:18px;color:var(--brume)}
 .guide-recit strong{color:#fff}
-.guide-jours{display:grid;gap:28px}
-.guide-jour h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#fff}
-.guide-jour p{margin:0;font-size:17px;color:var(--brume)}
-.guide-jour ul{list-style:none;margin:10px 0 0;padding:0}
-.guide-jour li{padding:12px 0;border-top:1px solid rgba(255,255,255,.16);color:var(--brume)}
+.guide-recit--lecture{display:block;max-width:720px;margin-top:56px}
+.guide-jour{margin-top:40px}
+.guide-recit--lecture .guide-jour:first-child{margin-top:0}
+.guide-jour h3{margin:0 0 12px;font-size:22px;font-weight:800;line-height:1.2;color:#fff}
+.guide-recit--lecture .guide-jour p{margin:0 0 16px;font-size:18px;line-height:1.6;color:var(--brume)}
+.guide-recit--lecture .guide-jour p:last-child{margin-bottom:0}
 .guide-resultat{margin:48px 0 0;font-size:clamp(19px,1.9vw,23px);font-weight:700;line-height:1.4;color:#fff;max-width:60ch}
 .guide-resultat span{color:var(--orange)}
-.guide-suite{margin:20px 0 0;font-size:18px;color:var(--brume)}
 .guide-fin{padding-block:72px 56px}
 @media (min-width:721px){
   .flottant .btn{width:58px;padding:0;gap:0;font-size:0;border-radius:999px;justify-content:center;transition:width .25s ease,padding .25s ease}
@@ -192,36 +194,35 @@
 
   <section class="guide-sec" aria-labelledby="lumiere">
     <div class="wrap guide-split">
-      <h2 id="lumiere">Pourquoi la <span class="acc-h">lumière</span> révèle les traces</h2>
+      <h2 id="lumiere">Trois défauts que la <span class="acc-h">lumière</span> révèle</h2>
       <div class="guide-texte">
-        <p>Une <strong>lumière arrivant de côté</strong> (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles.</p>
-        <p>La moindre différence de relief ou d’aspect crée alors une ombre ou un reflet. Les mêmes marques passent souvent inaperçues en pleine lumière.</p>
+        <p>Un plafond qui « marque » n’a pas toujours un seul défaut. Sur le chantier que nous racontons plus bas, nous en avons relevé trois. Ils n’ont pas le même effet sur l’œil, et il vaut mieux les distinguer.</p>
+        <dl class="guide-facteurs guide-facteurs--trois">
+          <div><dt>Les traces de rouleau</dt><dd>Ce sont les passes du rouleau qui restent lisibles : un changement de sens, une reprise là où la peinture avait déjà commencé à sécher. On les voit comme des bandes ou des zones légèrement différentes.</dd></div>
+          <div><dt>Les différences de brillance</dt><dd>Un même blanc ne renvoie pas toujours la lumière de la même façon d’une zone à l’autre. Vue de côté, une partie du plafond paraît plus brillante, une autre plus mate.</dd></div>
+          <div><dt>Les surépaisseurs</dt><dd>Ce sont de petits reliefs, par exemple l’arête laissée par le bord d’un rouleau. Sur ce plafond, nous les sentions aussi au toucher. De côté, même un relief très fin porte une petite ombre qui le fait ressortir.</dd></div>
+        </dl>
+        <p>Ces trois défauts se voient surtout quand <strong>la lumière arrive de côté</strong> : baie vitrée, soleil bas en fin de journée, lampe posée au sol. Les reliefs portent alors une ombre, les zones brillantes un reflet, et les passes de rouleau se lisent d’un coup.</p>
+        <p>En pleine lumière, de face, les mêmes marques passent souvent inaperçues. Un plafond qui paraissait correct à midi peut donc marquer en fin de journée.</p>
       </div>
     </div>
   </section>
 
-  <section class="guide-sec guide-sec--pierre" aria-labelledby="pourquoi-retouche">
+  <section class="guide-sec guide-sec--pierre" aria-labelledby="retouche">
     <div class="wrap guide-split">
-      <h2 id="pourquoi-retouche">Pourquoi une <span class="acc-h">retouche</span> peut rester visible</h2>
+      <h2 id="retouche">La <span class="acc-h">retouche</span>&nbsp;: ses limites et votre choix</h2>
       <div class="guide-texte">
-        <p>Même une retouche blanche sur un plafond blanc demande des précautions : <strong>tous les blancs ne sont pas identiques</strong>. Quatre éléments jouent sur le résultat.</p>
+        <p>Quand les défauts sont localisés, on pense d’abord à une retouche. Elle est possible, et nous la faisons si vous la demandez. Mais une zone repeinte dans un plafond déjà peint doit ressembler à l’ancienne sur quatre points. <strong>Tous les blancs ne sont pas identiques</strong>.</p>
         <dl class="guide-facteurs">
           <div><dt>La teinte</dt><dd>Deux blancs qui semblent identiques peuvent se distinguer une fois secs.</dd></div>
           <div><dt>L’aspect</dt><dd>Mat, velours ou satiné : la peinture ne renvoie pas la lumière de la même façon. C’est la brillance.</dd></div>
           <div><dt>La texture</dt><dd>Le relief laissé par l’outil et par la préparation.</dd></div>
           <div><dt>Le vieillissement</dt><dd>Une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</dd></div>
         </dl>
-        <p class="guide-chapo-bas" style="margin-top:28px">D’après notre expérience, <strong>une retouche parfaitement invisible reste très rare</strong>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="guide-sec" aria-labelledby="choisir">
-    <div class="wrap guide-split">
-      <h2 id="choisir">Comment choisir la <span class="acc-h">reprise adaptée</span></h2>
-      <div class="guide-texte">
-        <p class="guide-reponse">Nous pouvons faire une retouche si vous le demandez. Après examen du support, nous conseillons dans la plupart des cas <span class="mot-or">une reprise complète</span> : repeindre tout le plafond de la pièce, d’un mur à l’autre.</p>
-        <p>Avant une retouche, nous vous expliquons ses limites et le risque que la reprise reste visible. Vous choisissez ensuite en connaissance de cause.</p>
+        <p style="margin-top:24px">Chacun de ces écarts est faible, mais la lumière de côté les additionne. Une zone retouchée peut sembler correcte de face, puis se dessiner comme une tache, avec un contour, quand la lumière change.</p>
+        <p class="guide-reponse">Pour un rendu homogène, nous conseillons en général <span class="mot-or">de repeindre tout le plafond de la pièce</span>, d’un mur à l’autre.</p>
+        <p>La reprise complète supprime le problème du raccord : il n’y a plus de limite à l’intérieur de la surface, la peinture s’arrête aux angles, là où l’œil attend un changement.</p>
+        <p>Le choix vous revient. Avant une retouche, nous vous expliquons ses limites et le risque qu’elle reste visible. Vous décidez ensuite en connaissance de cause, et nous faisons ce que vous avez choisi.</p>
         <p>Pour vous faire une idée avant de décider :</p>
         <ul class="guide-verifs">
           <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>regardez la zone sous plusieurs angles, avec une lampe tenue presque à plat ;</span></li>
@@ -234,7 +235,7 @@
 
   <section class="guide-sec guide-sec--nuit" aria-labelledby="exemple">
     <div class="wrap">
-      <h2 class="guide-titre" id="exemple">Un exemple : <span class="acc-h">un plafond de 45&nbsp;m² à Perpignan</span></h2>
+      <h2 class="guide-titre" id="exemple">Un exemple&nbsp;: <span class="acc-h">un plafond de 45&nbsp;m² à Perpignan</span></h2>
       <p class="guide-note">Ce récit est celui d’un chantier précis, pas une règle valable partout.</p>
       <div class="avant-apres">
         <figure>
@@ -248,33 +249,32 @@
           <figcaption>Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
         </figure>
       </div>
-      <div class="guide-recit">
-        <div>
-          <p>Le plafond faisait <strong>environ 45&nbsp;m²</strong>, dans une pièce vide. Il avait déjà été peint et nous sommes intervenus pour le rafraîchir.</p>
-          <p>Nous y avons constaté de nombreuses traces de rouleau, des différences de brillance, quelques surépaisseurs laissées par les bords du rouleau, perceptibles au toucher, et des trous à reprendre.</p>
-          <p>Pour éviter des raccords de retouches visibles, nous avons retenu une reprise complète, à la demande du client et selon notre diagnostic.</p>
+      <div class="guide-recit guide-recit--lecture">
+        <div class="guide-jour">
+          <h3>Ce que nous avons trouvé</h3>
+          <p>Le plafond faisait <strong>environ 45&nbsp;m²</strong>, dans une pièce vide. Il avait déjà été peint : nous sommes intervenus pour le rafraîchir.</p>
+          <p>À l’examen, nous avons relevé de nombreuses traces de rouleau, des différences de brillance, quelques surépaisseurs laissées par les bords du rouleau, perceptibles au toucher, et des trous à reprendre. Les trois défauts étaient réunis sur le même plafond. Le client souhaitait un plafond propre : nous avons retenu une reprise complète, à sa demande et selon notre diagnostic.</p>
         </div>
-        <div class="guide-jours">
-          <div class="guide-jour">
-            <h3>Premier jour</h3>
-            <ul>
-              <li>Protection complète des sols et de la totalité des murs.</li>
-              <li>Reprises ponctuelles à l’enduit de rebouchage.</li>
-              <li>Contrôle des défauts à la lampe rasante.</li>
-            </ul>
-          </div>
-          <div class="guide-jour">
-            <h3>Second jour</h3>
-            <ul>
-              <li>Ponçage de l’ensemble du plafond.</li>
-              <li>Première couche de peinture le matin, deuxième couche l’après-midi.</li>
-              <li>Retrait des protections et nettoyage après la dernière couche.</li>
-            </ul>
-          </div>
+        <div class="guide-jour">
+          <h3>Premier jour&nbsp;: protéger, reboucher, contrôler</h3>
+          <p>Nous avons commencé par protéger entièrement les sols et la totalité des murs de la pièce. Le travail porte sur le plafond, mais la peinture, surtout quand elle est projetée, peut se déposer plus bas : la protection couvre donc les murs en entier, pas seulement leur haut.</p>
+          <p>Nous avons ensuite repris les trous et les défauts un par un à l’enduit de rebouchage. Reboucher avant de peindre évite qu’un creux ressorte sous la nouvelle peinture.</p>
+          <p>Nous avons enfin contrôlé le plafond à la lampe rasante. En l’éclairant de côté, on reproduit l’effet de la lumière d’une baie vitrée : on repère les défauts avant la peinture, quand il est encore simple de les corriger.</p>
+        </div>
+        <div class="guide-jour">
+          <h3>Le choix de l’airless</h3>
+          <p>Nous avons appliqué la peinture à l’airless, un matériel qui projette la peinture sous pression. Nous l’avons retenu sur ce chantier pour chercher un rendu homogène et limiter les marques d’application.</p>
+          <p>La contrepartie, c’est la projection : de fines gouttelettes peuvent retomber au-delà de la zone visée. C’est pourquoi la protection complète de la pièce, posée la veille, va avec cette méthode.</p>
+          <p>La finition est une peinture mate. Le mat renvoie peu la lumière : il atténue les différences de brillance, ce qui aide à garder un plafond uniforme.</p>
+        </div>
+        <div class="guide-jour">
+          <h3>Second jour&nbsp;: poncer, puis deux couches</h3>
+          <p>La journée a commencé par le ponçage de l’ensemble du plafond, reprises à l’enduit comprises. Il rend la surface plus lisse et prépare le support à recevoir la peinture.</p>
+          <p>Nous avons ensuite appliqué une première couche le matin, puis une seconde l’après-midi. Après la dernière couche, nous avons retiré les protections et nettoyé la pièce.</p>
+          <p>Deux jours, c’est la durée observée sur ce chantier : 45&nbsp;m², pièce vide, plafond déjà peint. Ce n’est pas un délai valable pour tous les plafonds, un autre peut demander plus ou moins de temps.</p>
         </div>
       </div>
-      <p class="guide-resultat">Nous avons appliqué deux couches de peinture mate Halosilane de HB, à l’airless. <span>À la fin, nous avons jugé le résultat uniforme et sans traces.</span></p>
-      <p class="guide-suite">Un plafond comparable chez vous ? <a class="lien-clair lien--fleche" href="/perpignan.html#contact">Demandez un devis</a>.</p>
+      <p class="guide-resultat">Après la reprise complète, le plafond présentait <span>un aspect uniforme</span>, sans les traces observées avant notre intervention.</p>
     </div>
   </section>
 
@@ -282,7 +282,7 @@
     <div class="wrap">
       <div class="conclusion">
         <div>
-          <h2>Un plafond qui marque chez vous ?</h2>
+          <h2>Un plafond qui marque chez vous&nbsp;?</h2>
           <p>Décrivez-nous la pièce et envoyez une photo prise de côté, avec une lampe si possible. Nous vous dirons si une retouche peut suffire ou si une reprise complète est plus sûre.</p>
           <p class="petit-texte" style="margin-top:16px">Pour en savoir plus sur nos travaux de <a class="lien" href="/perpignan.html">peinture des murs et plafonds à Perpignan</a>, ou voir un <a class="lien" href="/realisations/peinture-interieure-maison-standing-perpignan/">chantier complet à Perpignan</a>. Autre cas de reprise : <a class="lien lien--fleche" href="/conseils/peinture-arrachee-autocollant-mur/">peinture arrachée après le retrait d’un autocollant</a>.</p>
         </div>
@@ -293,11 +293,11 @@
       </div>
       <div class="guide-docs" aria-labelledby="documentation">
         <h2 id="documentation">Produits utilisés et documentation</h2>
-        <p class="guide-docs__intro">Pour ce chantier, nous avons utilisé la peinture mate HALOSILANE de HB.</p>
+        <p class="guide-docs__intro">Pour ce chantier, nous avons utilisé la peinture mate HALOSILANE de HB, appliquée en deux couches à l’airless.</p>
         <table role="table">
           <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Usage</th><th role="columnheader" scope="col">Produit</th><th role="columnheader" scope="col">Documentation</th></tr></thead>
           <tbody role="rowgroup">
-            <tr role="row"><td role="cell">Finition</td><td role="cell">HALOSILANE HB</td><td role="cell"><a href="https://www.comptoirdelours.fr/products/halosilane" rel="noopener noreferrer" target="_blank" aria-label="Page du produit HALOSILANE HB">Produit</a><span class="doc-sep" aria-hidden="true">·</span><a href="https://www.comptoirdelours.fr/pages/fiches-techniques" rel="noopener noreferrer" target="_blank" aria-label="Fiche technique HALOSILANE HB, dans la liste des fiches techniques du Comptoir de l’Ours">Fiche technique</a></td></tr>
+            <tr role="row"><td role="cell">Finition</td><td role="cell">HALOSILANE HB</td><td role="cell"><a href="https://www.comptoirdelours.fr/products/halosilane" rel="noopener noreferrer" target="_blank" aria-label="Page du produit HALOSILANE HB">Produit</a><span class="doc-sep" aria-hidden="true">·</span><a href="https://comptoirdelours.fr/cdn/shop/files/FT_HALOSILANE_2024.pdf" rel="noopener noreferrer" target="_blank" aria-label="Fiche technique HALOSILANE HB">Fiche technique</a><span class="doc-date">sept. 2024</span></td></tr>
           </tbody>
         </table>
       </div>
