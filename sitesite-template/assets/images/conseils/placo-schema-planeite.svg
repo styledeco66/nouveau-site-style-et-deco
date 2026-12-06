@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" role="img" aria-labelledby="t d" font-family="Plus Jakarta Sans, Arial, Helvetica, sans-serif">
-  <title id="t">Schéma du contrôle de planéité d’un parement en plaques de plâtre</title>
-  <desc id="d">En haut, une règle de 2 mètres posée sur la surface : le creux sous la règle ne doit pas dépasser 5 millimètres. En bas, un réglet de 20 centimètres posé sur un joint : le creux ne doit pas dépasser 1 millimètre. Les écarts sont exagérés.</desc>
+  <title id="t">Schéma hors échelle du contrôle de planéité d’un parement en plaques de plâtre</title>
+  <desc id="d">En haut, une règle de 2 mètres posée sur la surface : l’espace mesuré sous la règle ne doit pas dépasser 5 millimètres. En bas, un réglet de 20 centimètres posé sur un joint entre deux plaques : l’espace mesuré ne doit pas dépasser 1 millimètre, et il ne doit pas y avoir de changement de plan entre les plaques. Schéma hors échelle.</desc>
   <rect width="720" height="530" fill="#FFFFFF"/>
   <g stroke-linejoin="round" stroke-linecap="round">
     <path d="M20 140 L80 140 C230 140 300 170 360 170 C420 170 490 140 640 140 L700 140 L700 200 L20 200 Z" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
     <rect x="80" y="126" width="560" height="12" rx="2" fill="#5C6678" stroke="#2E3A4F" stroke-width="2"/>
     <g stroke="#F2611D" stroke-width="3" fill="none"><line x1="360" y1="140" x2="360" y2="170"/><line x1="346" y1="140" x2="374" y2="140"/><line x1="346" y1="170" x2="374" y2="170"/></g>
     <path d="M20 390 L320 390 C336 390 342 402 360 402 C378 402 384 390 400 390 L700 390 L700 450 L20 450 Z" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <line x1="360" y1="402" x2="360" y2="450" stroke="#7D725C" stroke-width="2.5" stroke-dasharray="6 5"/>
     <rect x="320" y="376" width="80" height="12" rx="2" fill="#5C6678" stroke="#2E3A4F" stroke-width="2"/>
     <g stroke="#F2611D" stroke-width="3" fill="none"><line x1="360" y1="390" x2="360" y2="402"/><line x1="348" y1="390" x2="372" y2="390"/><line x1="348" y1="402" x2="372" y2="402"/></g>
   </g>
@@ -17,8 +18,9 @@
     <text x="392" y="438" fill="#B8440D">1 mm au maximum</text>
   </g>
   <g fill="#0B2341" font-size="25" font-weight="500">
-    <text x="20" y="84">Règle de 2 m posée sur la surface</text>
+    <text x="20" y="84">Espace mesuré sous une règle de 2 m</text>
     <text x="20" y="334">Réglet de 20 cm posé sur un joint</text>
+    <text x="20" y="484">Pas de changement de plan entre les plaques</text>
   </g>
-  <text x="360" y="508" text-anchor="middle" fill="#4A5568" font-size="21">Schéma de principe : les écarts sont exagérés</text>
+  <text x="360" y="516" text-anchor="middle" fill="#4A5568" font-size="21">Schéma hors échelle</text>
 </svg>
