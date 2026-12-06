@@ -83,3 +83,20 @@ test("guide plafond : plus de norme DTU ni de précision « sans sous-couche » 
   const t = texte(read(GUIDES[0]).match(/<main[\s\S]*<\/main>/)[0]);
   assert.doesNotMatch(t, /DTU|sous-couche|Sources/);
 });
+
+test("direction graphique commune : feuille conseils.css, mention discrète, titre sur deux lignes avec une expression en orange", () => {
+  const css = read("assets/css/conseils.css");
+  assert.match(css, /\.guide-mention\b/);
+  assert.match(css, /\.guide-h1 \.acc\{color:var\(--orange\)\}/, "expression orange du titre, contraste 4,9:1 sur bleu nuit");
+  assert.doesNotMatch(css, /border-radius:999px/, "aucune capsule ni pastille");
+  for (const f of ["conseils/index.html", ...GUIDES]) {
+    const html = read(f);
+    assert.match(html, /<link rel="stylesheet" href="(?:\.\.\/)+assets\/css\/conseils\.css\?v=[0-9a-f]{10}" \/>/, `${f} : feuille commune versionnée`);
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${f} : un seul H1`);
+    assert.match(html, /<h1 class="d guide-h1"[^>]*>(?:(?!<\/h1>)[\s\S])*<span class="acc">/, `${f} : une expression du titre en orange`);
+    assert.match(html, /<p class="guide-mention/, `${f} : mention « Guide conseil » discrète`);
+    assert.doesNotMatch(html, /guide-kicker/, `${f} : plus de pastille`);
+  }
+  for (const f of GUIDES) assert.ok((read(f).match(/<h2[^>]*>[^<]*<span class="acc-h">/g) || []).length >= 3, `${f} : accents orange dans les sous-titres`);
+  assert.doesNotMatch(texte(read(GUIDES[1]).match(/<h1[\s\S]*?<\/h1>/)[0]), /—/, "titre du guide autocollant sans tiret long");
+});

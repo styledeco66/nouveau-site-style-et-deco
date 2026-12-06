@@ -67,6 +67,7 @@
 
   <link rel="preload" href="../../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
+<link rel="stylesheet" href="../../assets/css/conseils.css?v=91fcf64b75" />
 <style>
 /* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
 .guide-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
@@ -74,7 +75,6 @@
 .guide-hero figure{margin:0}
 .guide-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .guide-hero figcaption{margin-top:12px;font-size:14px;color:var(--brume)}
-.guide-kicker{display:inline-block;margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--or);color:var(--nuit)}
 .guide-sec{padding-block:72px}
 .guide-sec--pierre{background:var(--pierre)}
 .guide-sec--nuit{background:var(--nuit);color:#fff}
@@ -176,9 +176,10 @@
       <ol class="fil" aria-label="Fil d'Ariane"><li><a href="/">Accueil</a></li><li><a href="/conseils/">Conseils</a></li><li aria-current="page">Traces sur un plafond après peinture</li></ol>
       <div class="guide-hero">
         <div>
-          <p class="guide-kicker">Guide conseil</p>
-          <h1 class="d" id="titre-page">Traces sur un plafond après peinture&nbsp;: retouche ou reprise complète&nbsp;?</h1>
-          <p class="entete-page__intro">Une retouche localisée est possible, mais d’après notre expérience, elle reste rarement invisible. Pour un rendu homogène, nous conseillons en général de repeindre tout le plafond de la pièce.</p>
+          <p class="guide-mention">Guide conseil</p>
+          <h1 class="d guide-h1" id="titre-page"><span>Traces sur un plafond après peinture&nbsp;:</span> <span class="acc">retouche ou reprise complète&nbsp;?</span></h1>
+          <p class="entete-page__intro guide-intro guide-intro--accroche">Une retouche localisée est possible, mais d’après notre expérience, <strong>elle reste rarement invisible</strong>.</p>
+          <p class="entete-page__intro guide-intro" style="margin-top:12px">Pour un rendu homogène, nous conseillons en général de <strong>repeindre tout le plafond de la pièce</strong>.</p>
           <p class="petit-texte" style="margin-top:22px;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
         </div>
         <figure>
@@ -191,9 +192,9 @@
 
   <section class="guide-sec" aria-labelledby="lumiere">
     <div class="wrap guide-split">
-      <h2 id="lumiere">Pourquoi la lumière révèle les traces</h2>
+      <h2 id="lumiere">Pourquoi la <span class="acc-h">lumière</span> révèle les traces</h2>
       <div class="guide-texte">
-        <p>Une lumière arrivant de côté (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles.</p>
+        <p>Une <strong>lumière arrivant de côté</strong> (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles.</p>
         <p>La moindre différence de relief ou d’aspect crée alors une ombre ou un reflet. Les mêmes marques passent souvent inaperçues en pleine lumière.</p>
       </div>
     </div>
@@ -201,25 +202,25 @@
 
   <section class="guide-sec guide-sec--pierre" aria-labelledby="pourquoi-retouche">
     <div class="wrap guide-split">
-      <h2 id="pourquoi-retouche">Pourquoi une retouche peut rester visible</h2>
+      <h2 id="pourquoi-retouche">Pourquoi une <span class="acc-h">retouche</span> peut rester visible</h2>
       <div class="guide-texte">
-        <p>Même une retouche blanche sur un plafond blanc demande des précautions : tous les blancs ne sont pas identiques. Quatre éléments jouent sur le résultat.</p>
+        <p>Même une retouche blanche sur un plafond blanc demande des précautions : <strong>tous les blancs ne sont pas identiques</strong>. Quatre éléments jouent sur le résultat.</p>
         <dl class="guide-facteurs">
           <div><dt>La teinte</dt><dd>Deux blancs qui semblent identiques peuvent se distinguer une fois secs.</dd></div>
           <div><dt>L’aspect</dt><dd>Mat, velours ou satiné : la peinture ne renvoie pas la lumière de la même façon. C’est la brillance.</dd></div>
           <div><dt>La texture</dt><dd>Le relief laissé par l’outil et par la préparation.</dd></div>
           <div><dt>Le vieillissement</dt><dd>Une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</dd></div>
         </dl>
-        <p style="margin-top:28px">D’après notre expérience, une retouche parfaitement invisible reste très rare.</p>
+        <p class="guide-chapo-bas" style="margin-top:28px">D’après notre expérience, <strong>une retouche parfaitement invisible reste très rare</strong>.</p>
       </div>
     </div>
   </section>
 
   <section class="guide-sec" aria-labelledby="choisir">
     <div class="wrap guide-split">
-      <h2 id="choisir">Comment choisir la reprise adaptée</h2>
+      <h2 id="choisir">Comment choisir la <span class="acc-h">reprise adaptée</span></h2>
       <div class="guide-texte">
-        <p class="guide-reponse">Nous pouvons faire une retouche si vous le demandez. Après examen du support, nous conseillons dans la plupart des cas une reprise complète : repeindre tout le plafond de la pièce, d’un mur à l’autre.</p>
+        <p class="guide-reponse">Nous pouvons faire une retouche si vous le demandez. Après examen du support, nous conseillons dans la plupart des cas <span class="mot-or">une reprise complète</span> : repeindre tout le plafond de la pièce, d’un mur à l’autre.</p>
         <p>Avant une retouche, nous vous expliquons ses limites et le risque que la reprise reste visible. Vous choisissez ensuite en connaissance de cause.</p>
         <p>Pour vous faire une idée avant de décider :</p>
         <ul class="guide-verifs">
@@ -233,7 +234,7 @@
 
   <section class="guide-sec guide-sec--nuit" aria-labelledby="exemple">
     <div class="wrap">
-      <h2 class="guide-titre" id="exemple">Un exemple : un plafond de 45&nbsp;m² à Perpignan</h2>
+      <h2 class="guide-titre" id="exemple">Un exemple : <span class="acc-h">un plafond de 45&nbsp;m² à Perpignan</span></h2>
       <p class="guide-note">Ce récit est celui d’un chantier précis, pas une règle valable partout.</p>
       <div class="avant-apres">
         <figure>
@@ -273,7 +274,7 @@
         </div>
       </div>
       <p class="guide-resultat">Nous avons appliqué deux couches de peinture mate Halosilane de HB, à l’airless. <span>À la fin, nous avons jugé le résultat uniforme et sans traces.</span></p>
-      <p class="guide-suite">Un plafond comparable chez vous ? <a class="lien-clair" href="/perpignan.html#contact">Demandez un devis</a>.</p>
+      <p class="guide-suite">Un plafond comparable chez vous ? <a class="lien-clair lien--fleche" href="/perpignan.html#contact">Demandez un devis</a>.</p>
     </div>
   </section>
 
@@ -283,7 +284,7 @@
         <div>
           <h2>Un plafond qui marque chez vous ?</h2>
           <p>Décrivez-nous la pièce et envoyez une photo prise de côté, avec une lampe si possible. Nous vous dirons si une retouche peut suffire ou si une reprise complète est plus sûre.</p>
-          <p class="petit-texte" style="margin-top:16px">Pour en savoir plus sur nos travaux de <a class="lien" href="/perpignan.html">peinture des murs et plafonds à Perpignan</a>, ou voir un <a class="lien" href="/realisations/peinture-interieure-maison-standing-perpignan/">chantier complet à Perpignan</a>. Autre cas de reprise : <a class="lien" href="/conseils/peinture-arrachee-autocollant-mur/">peinture arrachée après le retrait d’un autocollant</a>.</p>
+          <p class="petit-texte" style="margin-top:16px">Pour en savoir plus sur nos travaux de <a class="lien" href="/perpignan.html">peinture des murs et plafonds à Perpignan</a>, ou voir un <a class="lien" href="/realisations/peinture-interieure-maison-standing-perpignan/">chantier complet à Perpignan</a>. Autre cas de reprise : <a class="lien lien--fleche" href="/conseils/peinture-arrachee-autocollant-mur/">peinture arrachée après le retrait d’un autocollant</a>.</p>
         </div>
         <div class="conclusion__actions">
           <a class="btn btn--nuit" href="/perpignan.html#contact">Demander un devis</a>

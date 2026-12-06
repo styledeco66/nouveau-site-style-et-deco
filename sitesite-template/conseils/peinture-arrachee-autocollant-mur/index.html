@@ -31,7 +31,7 @@
       {
         "@type": "Article",
         "@id": "https://styleetdeco.fr/conseils/peinture-arrachee-autocollant-mur/#article",
-        "headline": "Autocollant retiré, peinture arrachée — comment réparer le mur ?",
+        "headline": "Autocollant retiré, peinture arrachée : comment réparer le mur ?",
         "description": "Peinture arrachée par un autocollant : que vérifier, jusqu’où reprendre à l’enduit, à quoi sert l’impression et pourquoi repeindre tout le mur. Le retour d’expérience d’un artisan peintre.",
         "inLanguage": "fr-FR",
         "datePublished": "2026-12-06",
@@ -51,7 +51,7 @@
         "@type": "WebPage",
         "@id": "https://styleetdeco.fr/conseils/peinture-arrachee-autocollant-mur/#webpage",
         "url": "https://styleetdeco.fr/conseils/peinture-arrachee-autocollant-mur/",
-        "name": "Autocollant retiré, peinture arrachée — comment réparer le mur ?",
+        "name": "Autocollant retiré, peinture arrachée : comment réparer le mur ?",
         "description": "Peinture arrachée par un autocollant : que vérifier, jusqu’où reprendre à l’enduit, à quoi sert l’impression et pourquoi repeindre tout le mur. Le retour d’expérience d’un artisan peintre.",
         "inLanguage": "fr-FR",
         "isPartOf": { "@id": "https://styleetdeco.fr/#website" },
@@ -72,6 +72,7 @@
   </script>
   <link rel="preload" href="../../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
+<link rel="stylesheet" href="../../assets/css/conseils.css?v=91fcf64b75" />
 <style>
 /* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
 .guide-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
@@ -79,7 +80,6 @@
 .guide-hero figure{margin:0}
 .guide-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .guide-hero figcaption{margin-top:12px;font-size:14px;color:var(--brume)}
-.guide-kicker{display:inline-block;margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--or);color:var(--nuit)}
 .guide-sec{padding-block:72px}
 .guide-sec--pierre{background:var(--pierre)}
 .guide-sec--nuit{background:var(--nuit);color:#fff}
@@ -127,11 +127,8 @@
 @media (max-width:640px){
   .guide-facteurs{grid-template-columns:minmax(0,1fr)}
 }
-.guide-mention{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
 .guide-hero--avap{grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
 .guide-hero--avap .guide-hero__texte{max-width:780px}
-.guide-hero--avap h1{font-size:clamp(28px,3.4vw,44px);text-wrap:balance}
-.guide-hero--avap .entete-page__intro{font-size:18px}
 .guide-avap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .guide-avap figure{margin:0}
 .guide-avap img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -169,8 +166,6 @@
   .guide-duo-photos{grid-template-columns:minmax(0,1fr)}
   .guide-avap{grid-template-columns:minmax(0,1fr);gap:18px}
   .guide-hero--avap{gap:22px}
-  .guide-hero--avap h1{font-size:27px}
-  .guide-hero--avap .entete-page__intro{font-size:16px;line-height:1.5}
 }
 </style>
 </head>
@@ -227,8 +222,9 @@
       <div class="guide-hero guide-hero--avap">
         <div class="guide-hero__texte">
           <p class="guide-mention">Guide conseil</p>
-          <h1 class="d" id="titre-page">Autocollant retiré, peinture arrachée — comment réparer le mur&nbsp;?</h1>
-          <p class="entete-page__intro">L’enseigne a été retirée, mais une partie de la peinture est venue avec. Sur ce mur, la fenêtre voisine révélait chaque irrégularité. Voici comment nous avons préparé la zone abîmée, puis repeint le mur pour retrouver un ensemble homogène.</p>
+          <h1 class="d guide-h1" id="titre-page"><span>Autocollant retiré, peinture arrachée</span> <span class="acc">Comment réparer le mur&nbsp;?</span></h1>
+          <p class="entete-page__intro guide-intro guide-intro--accroche">L’enseigne a été retirée, mais <strong>une partie de la peinture est venue avec</strong>. Sur ce mur, la fenêtre voisine révélait chaque irrégularité.</p>
+          <p class="entete-page__intro guide-intro" style="margin-top:12px">Voici comment nous avons préparé la zone abîmée, puis repeint le mur pour retrouver <strong>un ensemble homogène</strong>.</p>
         </div>
         <div class="guide-avap">
           <figure>
@@ -249,8 +245,8 @@
     <article>
 
       <section class="guide-col" aria-labelledby="examiner">
-        <h2 id="examiner">Que faut-il examiner avant de réparer&nbsp;?</h2>
-        <p>Avant d’ouvrir un pot d’enduit, on regarde le mur de près. Les fabricants des produits que nous avons employés posent les mêmes conditions : un support propre, sec et sans substance qui nuirait à l’adhérence (fiche de HALOPRIM), et pas de fond humide pour l’enduit (fiche de SEMIN). Quatre vérifications permettent de le savoir. Les gestes qui en découlent dépendent de l’état du support et des fiches techniques des produits employés.</p>
+        <h2 id="examiner">Que faut-il <span class="acc-h">examiner</span> avant de réparer&nbsp;?</h2>
+        <p>Avant d’ouvrir un pot d’enduit, <strong>on regarde le mur de près</strong>. Les fabricants des produits que nous avons employés posent les mêmes conditions : un support propre, sec et sans substance qui nuirait à l’adhérence (fiche de HALOPRIM), et pas de fond humide pour l’enduit (fiche de SEMIN). Quatre vérifications permettent de le savoir. Les gestes qui en découlent dépendent de l’état du support et des fiches techniques des produits employés.</p>
         <ul>
           <li><strong>La peinture autour des arrachements.</strong> Grattez-la avec un outil adapté : ce qui se détache n’aurait pas tenu sous une nouvelle couche. La fiche de HALOPRIM demande ainsi de décaper les anciennes peintures non adhérentes, et de poncer celles qui sont satinées ou brillantes.</li>
           <li><strong>Le support mis à nu.</strong> Si la pointe d’un tournevis s’y enfonce facilement, ou si la main blanchit quand on frotte, le mur est tendre ou farinant. Il peut alors se consolider avec un produit prévu pour cela, dont la fiche technique précise les supports et les conditions d’emploi.</li>
@@ -260,32 +256,32 @@
       </section>
 
       <section class="guide-col" aria-labelledby="contour">
-        <h2 id="contour">Pourquoi le contour des arrachements peut rester visible sous une nouvelle couche</h2>
-        <p>Un arrachement laisse un petit bord : la peinture restée en place est plus épaisse que le fond mis à nu, et une peinture neuve ne comble pas toujours cette différence.</p>
+        <h2 id="contour">Pourquoi le contour des arrachements peut <span class="acc-h">rester visible</span> sous une nouvelle couche</h2>
+        <p class="guide-chapo">Un arrachement laisse un petit bord : la peinture restée en place est plus épaisse que le fond mis à nu, et une peinture neuve ne comble pas toujours cette différence.</p>
         <p>Il y a aussi l’absorption. Le fond mis à nu, ou rebouché, boit la peinture autrement que l’ancienne peinture voisine. Même avec le même pot, la zone réparée peut alors sortir avec une teinte et une brillance un peu différentes.</p>
-        <p>La lumière fait le reste. Une lumière naturelle qui arrive de côté, comme celle d’une fenêtre, souligne le moindre relief et les écarts de brillance, même avec une peinture mate. Sur ce mur, la fenêtre toute proche rendait les différences de relief particulièrement visibles.</p>
+        <p><strong>La lumière fait le reste.</strong> Une lumière naturelle qui arrive de côté, comme celle d’une fenêtre, souligne le moindre relief et les écarts de brillance, même avec une peinture mate. Sur ce mur, la fenêtre toute proche rendait les différences de relief particulièrement visibles.</p>
       </section>
 
       <section class="guide-col" aria-labelledby="etendue">
-        <h2 id="etendue">Comment décider de l’étendue de la reprise à l’enduit&nbsp;?</h2>
-        <p>Sur ce mur, les arrachements étaient répartis dans la zone de l’ancienne enseigne. Nous avons choisi de reprendre cette zone plus largement à l’enduit pour retrouver une surface régulière.</p>
+        <h2 id="etendue">Comment décider de <span class="acc-h">l’étendue de la reprise</span> à l’enduit&nbsp;?</h2>
+        <p class="guide-chapo">Sur ce mur, les arrachements étaient répartis dans la zone de l’ancienne enseigne. Nous avons choisi de reprendre cette zone plus largement à l’enduit pour retrouver une surface régulière.</p>
       </section>
       <figure class="guide-fig">
         <img width="1280" height="960" src="../../assets/images/conseils/autocollant-enduit-1280.webp" alt="Mur avec une grande zone reprise à l’enduit, de teinte beige, près d’une fenêtre à châssis blanc" loading="lazy" />
         <figcaption>La zone reprise à l’enduit déborde largement des endroits arrachés.</figcaption>
       </figure>
       <div class="guide-col" style="margin-top:28px">
-        <p>Reboucher chaque arrachement séparément aurait donné plusieurs petites réparations dispersées, chacune avec ses bords, donc autant d’endroits où la lumière de la fenêtre aurait pu les révéler. Une seule zone plus large se lisse d’un seul tenant.</p>
+        <p>Reboucher chaque arrachement séparément aurait donné plusieurs petites réparations dispersées, chacune avec ses bords, donc autant d’endroits où la lumière de la fenêtre aurait pu les révéler. <strong>Une seule zone plus large se lisse d’un seul tenant.</strong></p>
         <p>Sur un autre mur, deux questions aident à décider. Les arrachements sont-ils regroupés ou dispersés ? La lumière frappe-t-elle le mur de côté ? Plus ils sont dispersés et plus la lumière est rasante, plus il vaut la peine de reprendre large. Un petit manque isolé, dans un endroit peu éclairé, peut se réparer seul.</p>
         <p>L’enduit utilisé est un <strong>SEMIN 2 en 1 G&amp;L</strong>, un enduit de garnissage et de lissage en pâte prête à l’emploi. D’après sa fiche technique, SEMIN le destine à l’intérieur, notamment sur plâtre, plaques de plâtre, béton et supports peints, avec une épaisseur de film de 0 à 4 mm. Le séchage prend de 6 à 12 heures selon la température, l’hygrométrie et l’aération de la pièce, et le fabricant demande de ne pas l’appliquer sous 8 °C, sur un fond humide ou sur un fond surchauffé. Il faut donc attendre que l’enduit soit sec avant d’aller plus loin.</p>
       </div>
 
       <div class="guide-cote">
         <section class="guide-col" aria-labelledby="impression">
-          <h2 id="impression">À quoi sert l’impression sur une zone enduite&nbsp;?</h2>
+          <h2 id="impression">À quoi sert <span class="acc-h">l’impression</span> sur une zone enduite&nbsp;?</h2>
           <p>Un enduit, comme un fond mis à nu, peut absorber la peinture plus vite que l’ancienne peinture voisine. La zone réparée risque alors de ressortir en teinte et en brillance.</p>
           <p>Nous avons appliqué sur ce mur une <strong>HALOPRIM</strong>, de la marque HB. Sa fiche technique la décrit comme une peinture d’impression opacifiante, à base de copolymères acryliques et vinyliques en phase aqueuse, d’aspect mat, pour l’intérieur, en neuf ou en rénovation. Le fabricant demande de l’appliquer en une couche sur un fond préparé : sans dilution sur une ancienne peinture préparée, avec une dilution à l’eau limitée à 5 % sur un fond absorbant. Elle se recouvre après 5 à 8 heures, entre 7 et 30 °C et sous 75 % d’humidité.</p>
-          <p>Une impression ne remplace ni l’enduit, ni la peinture de finition. Son utilité dépend du support et de la peinture choisie : GORI présente d’ailleurs sa peinture Top Mat comme utilisable à la fois en impression et en finition. La fiche technique de chaque produit indique si une impression est nécessaire.</p>
+          <p><strong>Une impression ne remplace ni l’enduit, ni la peinture de finition.</strong> Son utilité dépend du support et de la peinture choisie : GORI présente d’ailleurs sa peinture Top Mat comme utilisable à la fois en impression et en finition. La fiche technique de chaque produit indique si une impression est nécessaire.</p>
           <p>Sur la photo, c’est le primaire que l’on voit, avant la peinture de finition.</p>
         </section>
         <figure>
@@ -295,14 +291,14 @@
       </div>
 
       <section class="guide-col" aria-labelledby="mur-entier">
-        <h2 id="mur-entier">Pourquoi repeindre tout le mur&nbsp;?</h2>
-        <p>Réparer une partie du mur puis peindre le mur entier peut sembler étonnant. Sur ce chantier, nous avons choisi de repeindre le mur d’un bord à l’autre.</p>
-        <p>Une couche appliquée seulement sur la zone réparée peut laisser un raccord : l’outil, le lot de peinture ou la température au moment de l’application suffisent à changer légèrement la brillance. Repeindre le mur entier place ce raccord sur des limites naturelles, comme les angles, le plafond ou les plinthes, plutôt qu’au milieu du mur.</p>
+        <h2 id="mur-entier">Pourquoi repeindre <span class="acc-h">tout le mur</span>&nbsp;?</h2>
+        <p class="guide-chapo">Réparer une partie du mur puis peindre le mur entier peut sembler étonnant. Sur ce chantier, nous avons choisi de repeindre le mur d’un bord à l’autre.</p>
+        <p>Une couche appliquée seulement sur la zone réparée peut laisser un raccord : l’outil, le lot de peinture ou la température au moment de l’application suffisent à changer légèrement la brillance. <strong>Repeindre le mur entier place ce raccord sur des limites naturelles</strong>, comme les angles, le plafond ou les plinthes, plutôt qu’au milieu du mur.</p>
         <p>La peinture de finition est une <strong>GORI Top Mat</strong>. GORI la présente comme une peinture acrylique mate profonde pour murs et plafonds intérieurs, dont la brillance reste inférieure à 1 % sous 85°. La fiche technique la dit recouvrable après 4 heures, ou « mouillé sur mouillé », et demande de l’appliquer au-dessus de 8 °C, sous 70 % d’humidité relative. Sur plâtre ou sur ancienne peinture adhérente, GORI indique deux couches de Top Mat : c’est la recommandation du fabricant, pas le détail de notre chantier.</p>
       </section>
 
       <section class="guide-col" aria-labelledby="termine">
-        <h2 id="termine">Le mur terminé</h2>
+        <h2 id="termine">Le mur <span class="acc-h">terminé</span></h2>
         <p>Le mur est entièrement remis en peinture. Sur la vue d’ensemble comme sur la photo d’ouverture, le contour de l’ancienne enseigne n’apparaît plus.</p>
       </section>
       <figure class="guide-fig">
@@ -311,7 +307,7 @@
       </figure>
 
       <section class="guide-col" aria-labelledby="produits">
-        <h2 id="produits">Quels produits avons-nous utilisés&nbsp;?</h2>
+        <h2 id="produits">Quels <span class="acc-h">produits</span> avons-nous utilisés&nbsp;?</h2>
         <p>Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression HALOPRIM et une peinture de finition GORI Top Mat. Nous nous fournissons auprès de <a class="lien" href="https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez" rel="noopener noreferrer" target="_blank">Comptoir de l’Ours – CPP Lopez, à Perpignan</a>.</p>
         <p>Les caractéristiques citées dans ce guide viennent des fiches des fabricants, listées en bas de page. Elles décrivent les produits, pas notre chantier : seuls les gestes racontés sur ce mur sont les nôtres.</p>
       </section>
@@ -323,8 +319,8 @@
     <div class="wrap">
       <div style="max-width:960px;margin:0 auto">
       <div class="guide-col" style="margin-top:0">
-        <h2 id="zone-reparee">Peut-on repeindre uniquement la zone réparée&nbsp;?</h2>
-        <p>C’est possible, après avoir expliqué au client le risque de raccord visible. Sur ce chantier, nous avons préparé la partie abîmée, puis repeint le mur entier pour rechercher un rendu homogène. <a class="lien" href="/conseils/traces-plafond-peinture/">Notre guide sur les traces au plafond</a> explique plus largement les limites des retouches.</p>
+        <h2 id="zone-reparee">Peut-on repeindre uniquement <span class="acc-h">la zone réparée</span>&nbsp;?</h2>
+        <p><strong>C’est possible, après avoir expliqué au client le risque de raccord visible.</strong> Sur ce chantier, nous avons préparé la partie abîmée, puis repeint le mur entier pour rechercher un rendu homogène. <a class="lien lien--fleche" href="/conseils/traces-plafond-peinture/">Notre guide sur les traces au plafond</a> explique plus largement les limites des retouches.</p>
       </div>
       </div>
     </div>
