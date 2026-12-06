@@ -55,13 +55,16 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   assert.doesNotMatch(sansFournisseur, /DTU|€|\bm²|\bm2\b|Perpignan|Saint-Cyprien/i, "ville, surface : inconnues, non écrites (hors fournisseur)");
   assert.doesNotMatch(t, /\b(nous|avons)\b[^.]*\b(deux|trois|\d+) couches\b/i, "aucun nombre de couches attribué à notre chantier");
   assert.match(t, /c’est la recommandation du fabricant, pas le détail de notre chantier/, "le nombre de couches reste attribué au fabricant");
-  assert.doesNotMatch(t, /Toupret|Farrow|Ball/, "plus de références Toupret ni Farrow & Ball");
-  assert.match(t, /Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression Rafale et une peinture de finition GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
+  assert.doesNotMatch(t, /Toupret|Farrow|Ball|Rafale/, "plus de références Toupret, Farrow & Ball ni Rafale");
+  assert.match(t, /HALOPRIM/);
+  assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Autocollant retiré, peinture arrachée/, "titre court et direct");
+  assert.match(principal, /Après le retrait de l’enseigne[\s\S]*Après réparation et peinture/, "avant/après dans l'ouverture");
+  assert.match(t, /Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression HALOPRIM et une peinture de finition GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
   assert.match(t, /Sources et produits utilisés/);
   for (const href of [
     "https://www.semin.com/produits/peinture/degrossisseur/degrossissant-pr%C3%AAt-lemploi/semin-2-en-1-gl",
-    "https://www.comptoirdelours.fr/products/rafale-impression",
-    "https://comptoirdelours.fr/cdn/shop/files/FT_RAFALE_IMPRESSION_2024.pdf",
+    "https://www.comptoirdelours.fr/products/haloprim-impression-opacifiante-a-base-de-copolymeres-acryliques-et-vinyliques-en-phase-aqueuse",
+    "https://www.comptoirdelours.fr/cdn/shop/files/FT_HALOPRIM_2024_10098578-6e5d-4689-b29c-27b1f71e6a30.pdf",
     "http://gori.fr/goristyle-top-mat",
     "https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez",
   ]) assert.ok(principal.includes(`href="${href}"`), href);
