@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 960 450" role="img" aria-labelledby="t d" font-family="Plus Jakarta Sans, Arial, Helvetica, sans-serif">
+  <title id="t">Schéma en coupe d’un joint entre deux plaques de plâtre et d’une tête de vis</title>
+  <desc id="d">À gauche, deux plaques à bords amincis. Une bande à joint est noyée dans l’enduit, recouverte de plusieurs passes qui débordent de 20 à 50 millimètres au-delà de la zone amincie. À droite, une tête de vis enfoncée dans la plaque et recouverte d’enduit.</desc>
+  <rect x="0" y="0" width="960" height="540" fill="#FFFFFF"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="30,290 240,290 326,308 326,360 30,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <polygon points="334,308 420,290 630,290 630,360 334,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <path d="M170 290 Q380 262 590 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <path d="M205 290 Q380 270 555 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <polygon points="240,290 326,308 334,308 420,290" fill="#F1F1EC" stroke="#0B2341" stroke-width="2"/>
+    <polyline points="240,290 326,308 334,308 420,290" fill="none" stroke="#F2611D" stroke-width="5"/>
+    <g stroke="#0B2341" stroke-width="2" fill="none">
+      <line x1="170" y1="238" x2="240" y2="238"/><line x1="170" y1="226" x2="170" y2="250"/><line x1="240" y1="226" x2="240" y2="250"/>
+      <line x1="420" y1="238" x2="490" y2="238"/><line x1="420" y1="226" x2="420" y2="250"/><line x1="490" y1="226" x2="490" y2="250"/>
+      <polyline points="380,266 380,150"/>
+      <polyline points="130,325 130,410"/>
+      <polyline points="420,300 470,400 520,400"/>
+    </g>
+    <g fill="#0B2341"><polygon points="170,238 180,233 180,243"/><polygon points="240,238 230,233 230,243"/><polygon points="420,238 430,233 430,243"/><polygon points="490,238 480,233 480,243"/></g>
+    <circle cx="380" cy="270" r="5" fill="#0B2341"/><circle cx="130" cy="325" r="5" fill="#0B2341"/><circle cx="420" cy="300" r="5" fill="#F2611D"/>
+    <polygon points="690,290 770,290 782,300 838,300 850,290 930,290 930,360 690,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <rect x="690" y="360" width="240" height="26" fill="#B7BDC7" stroke="#5C6678" stroke-width="2.5"/>
+    <rect x="790" y="300" width="40" height="9" rx="3" fill="#2E3A4F"/>
+    <line x1="810" y1="309" x2="810" y2="376" stroke="#2E3A4F" stroke-width="6"/>
+    <path d="M768 290 Q810 276 852 290 L850 290 L838 300 L782 300 L770 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <polyline points="810,285 810,226 810,196" fill="none" stroke="#0B2341" stroke-width="2"/>
+    <circle cx="810" cy="285" r="5" fill="#0B2341"/>
+  </g>
+  <g fill="#0B2341" font-size="23" font-weight="700">
+    <text x="170" y="214">20 à 50 mm</text><text x="420" y="214">20 à 50 mm</text>
+    <text x="380" y="132" text-anchor="middle">Plusieurs passes d’enduit</text>
+    <text x="130" y="444" text-anchor="middle">Plaque de plâtre</text>
+    <text x="530" y="408">Bande à joint, noyée dans l’enduit</text>
+    <text x="810" y="154" text-anchor="middle">Tête de vis enfoncée,</text><text x="810" y="182" text-anchor="middle" font-weight="700">reprise à l’enduit</text>
+  </g>
+  <g fill="#0B2341" font-size="21" font-weight="500">
+    <text x="130" y="472" text-anchor="middle">à bords amincis</text>
+    <text x="810" y="196" text-anchor="middle" dy="-0"> </text>
+  </g>
+  <text x="480" y="516" text-anchor="middle" fill="#4A5568" font-size="18">Coupe schématique, hors échelle</text>
+</svg>
