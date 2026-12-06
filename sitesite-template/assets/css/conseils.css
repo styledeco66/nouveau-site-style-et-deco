@@ -62,6 +62,7 @@ main .guide-col p,main .guide-texte p{margin:0 0 18px;font-size:18px;line-height
 main .guide-col p:last-child,main .guide-texte p:last-child{margin-bottom:0}
 main .guide-texte{max-width:720px}
 main .wrap.guide-split{grid-template-columns:minmax(0,300px) minmax(0,720px)}
+@media (max-width:1000px){main .wrap.guide-split{grid-template-columns:minmax(0,1fr)}}
 .avant-apres figcaption{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:1.4}
 .avant-apres figcaption::before{content:"";flex:none;width:18px;height:3px;border-radius:2px;background:var(--orange)}
 
