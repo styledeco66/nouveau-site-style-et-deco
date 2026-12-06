@@ -68,18 +68,19 @@
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
 <style>
 /* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
-.guide-hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:48px;align-items:center}
-.guide-hero h1{font-size:clamp(32px,3.7vw,48px);max-width:none}
+.guide-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.guide-hero h1{font-size:clamp(30px,3.1vw,42px);max-width:none}
 .guide-hero figure{margin:0}
 .guide-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .guide-hero figcaption{margin-top:12px;font-size:14px;color:var(--brume)}
 .guide-kicker{display:inline-block;margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--or);color:var(--nuit)}
-.guide-sec{padding-block:96px}
+.guide-sec{padding-block:72px}
 .guide-sec--pierre{background:var(--pierre)}
 .guide-sec--nuit{background:var(--nuit);color:#fff}
-.guide-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
-.guide-split h2,.guide-titre{margin:0;font-size:clamp(28px,3.3vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
-.guide-texte{max-width:640px}
+.guide-split{display:grid;grid-template-columns:minmax(0,300px) minmax(0,680px);gap:56px;justify-content:start;align-items:start}
+.guide-split h2{margin:0;font-size:clamp(26px,2.5vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.12;text-wrap:balance}
+.guide-titre{margin:0;font-size:clamp(28px,3.3vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.guide-texte{max-width:680px}
 .guide-texte p{margin:0 0 20px;font-size:18px;color:var(--ardoise)}
 .guide-texte p:last-child{margin-bottom:0}
 .guide-texte strong{color:var(--nuit)}
@@ -104,14 +105,18 @@
 .guide-resultat{margin:48px 0 0;font-size:clamp(19px,1.9vw,23px);font-weight:700;line-height:1.4;color:#fff;max-width:60ch}
 .guide-resultat span{color:var(--orange)}
 .guide-suite{margin:20px 0 0;font-size:18px;color:var(--brume)}
-.guide-fin{padding-block:96px 72px}
+.guide-fin{padding-block:72px 56px}
+@media (min-width:721px){
+  .flottant .btn{width:58px;padding:0;gap:0;font-size:0;border-radius:999px;justify-content:center;transition:width .25s ease,padding .25s ease}
+  .flottant .btn:hover,.flottant .btn:focus-visible{width:auto;padding:0 22px;gap:10px;font-size:16px}
+}
 @media (max-width:1000px){
   .guide-hero,.guide-split,.guide-recit{grid-template-columns:minmax(0,1fr)}
   .guide-hero{gap:36px}
-  .guide-split{gap:24px}
+  .guide-split{gap:20px}
   .guide-recit{gap:36px;margin-top:40px}
-  .guide-sec{padding-block:64px}
-  .guide-fin{padding-block:64px 56px}
+  .guide-sec{padding-block:52px}
+  .guide-fin{padding-block:52px 48px}
 }
 @media (max-width:640px){
   .guide-facteurs{grid-template-columns:minmax(0,1fr)}
@@ -183,9 +188,9 @@
     </div>
   </section>
 
-  <section class="guide-sec" aria-labelledby="pourquoi-traces">
+  <section class="guide-sec" aria-labelledby="lumiere">
     <div class="wrap guide-split">
-      <h2 id="pourquoi-traces">Pourquoi les traces apparaissent</h2>
+      <h2 id="lumiere">Pourquoi la lumière révèle les traces</h2>
       <div class="guide-texte">
         <p>Une lumière arrivant de côté (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles.</p>
         <p>La moindre différence de relief ou d’aspect crée alors une ombre ou un reflet. Les mêmes marques passent souvent inaperçues en pleine lumière.</p>
@@ -301,7 +306,7 @@
   </div>
 </footer>
 
-<div class="flottant js-flottant"><button class="btn btn--orange js-ouvrir-rappel" type="button"><svg width="20" height="20"><use href="#i-tel"/></svg>Être rappelé <span class="js-promesse">sous 30 min</span></button></div>
+<div class="flottant js-flottant"><button class="btn btn--orange js-ouvrir-rappel" type="button" aria-label="Être rappelé"><svg width="20" height="20"><use href="#i-tel"/></svg>Être rappelé <span class="js-promesse">sous 30 min</span></button></div>
 <div class="barre-mobile js-barre-mobile">
   <a class="btn btn--orange js-appel" href="tel:+33650756242"><svg width="18" height="18"><use href="#i-tel"/></svg>Appeler</a>
   <button class="btn btn--rappel js-ouvrir-rappel" type="button">Être rappelé</button>
