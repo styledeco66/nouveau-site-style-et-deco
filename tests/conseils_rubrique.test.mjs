@@ -56,7 +56,7 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   assert.doesNotMatch(t, /\b(nous|avons)\b[^.]*\b(deux|trois|\d+) couches\b/i, "aucun nombre de couches attribué à notre chantier");
   assert.doesNotMatch(t, /Toupret|Farrow|Ball|Rafale/, "plus de références Toupret, Farrow & Ball ni Rafale");
   assert.match(t, /HALOPRIM/);
-  assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Autocollant retiré, peinture arrachée/, "titre court et direct");
+  assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Peinture arrachée sur un mur/, "titre court et direct");
   assert.match(principal, /Après le retrait de l’enseigne[\s\S]*Après réparation et peinture/, "avant/après dans l'ouverture");
   assert.match(t, /Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat\./);
   assert.equal((t.match(/CPP Lopez/g) || []).length, 1, "le fournisseur n'est mentionné qu'une fois");
