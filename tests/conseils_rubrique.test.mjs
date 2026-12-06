@@ -144,7 +144,7 @@ test("guide placo neuf : réponse directe, questions du client, photos réelles 
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ["titre-page", "controles", "joints", "niveau", "impression", "protection", "pret"]);
   const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(imgs, ["placo-chantier-vue-1280.webp", "placo-chantier-chambre-1280.webp", "placo-chantier-joints-960.webp", "placo-chantier-murs-1280.webp", "placo-chantier-plafond-1280.webp", "placo-chantier-protection-960.webp"]);
+  assert.deepEqual(imgs, ["placo-chantier-vue-1280.webp", "placo-chantier-chambre-1280.webp", "placo-chantier-joints-960.webp", "placo-chantier-plafond-1280.webp", "placo-chantier-protection-960.webp"]);
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
   assert.ok(!/Illustration provisoire|placo-illustration/.test(html), "plus d’illustration provisoire");
   assert.equal((main.match(/<figcaption>/g) || []).length, imgs.length, "chaque photo a une légende");
