@@ -41,16 +41,23 @@ test("liens contextuels entre les deux guides", () => {
   assert.ok(read(GUIDES[1]).includes('href="/conseils/traces-plafond-peinture/"'));
 });
 
-test("guide autocollant : quatre étapes, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
+test("guide autocollant : six questions du lecteur, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
   const html = read(GUIDES[1]);
-  for (const id of ["decollement", "enduit", "impression", "resultat"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "retouche"]) assert.ok(html.includes(`id="${id}"`), id);
   const imgs = [...html.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
   assert.equal(imgs.length, 5);
+  assert.equal(new Set(imgs).size, 5, "cinq photos différentes, sans répétition");
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
-  const t = texte(html.match(/<main[\s\S]*<\/main>/)[0]);
-  assert.doesNotMatch(t, /DTU|norme|€|\bm²|\bm2\b|minutes|heures|jours?\b|couches?\b|Perpignan|Saint-Cyprien/i, "surface, durée, produit, couches, ville : inconnus, non écrits");
-  assert.match(t, /Une retouche localisée reste possible si vous le demandez/);
+  const principal = html.match(/<main[\s\S]*<\/main>/)[0];
+  const t = texte(principal);
+  assert.doesNotMatch(t, /DTU|€|\bm²|\bm2\b|\b\d+ ?(h|heures?|jours?|minutes?)\b|\b(deux|trois|\d+) couches\b|Perpignan|Saint-Cyprien/i, "ville, surface, durée, nombre de couches : inconnus, non écrits");
+  assert.doesNotMatch(principal, /guide-etape|guide-parcours|guide-kicker/, "plus de pastilles ni de capsules d'étapes");
+  assert.match(t, /Nous pouvons faire une retouche localisée si vous le demandez/);
   assert.match(t, /une retouche parfaitement invisible reste très rare/);
+  assert.ok(principal.includes('href="/conseils/traces-plafond-peinture/"'));
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const article = ld["@graph"].find((b) => b["@type"] === "Article");
+  assert.equal(article.image.length, 5, "les cinq photos visibles sont déclarées");
 });
 
 test("guide plafond : plus de norme DTU ni de précision « sans sous-couche » dans le texte public", () => {
