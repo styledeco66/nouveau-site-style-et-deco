@@ -29,8 +29,7 @@
 .guide-intro--accroche{font-size:clamp(19px,1.9vw,22px);line-height:1.5;color:#fff}
 .guide-intro--accroche strong{color:var(--or)}
 
-/* Sous-titres : filet orange au-dessus, une expression en orange */
-.guide-col h2::before,.guide-split h2::before,.guide-titre::before{content:"";display:block;width:44px;height:4px;margin-bottom:14px;border-radius:2px;background:var(--orange)}
+/* Sous-titres : une expression en orange (pas de filet au-dessus) */
 .acc-h{color:var(--orange-fonce)}
 .guide-sec--nuit .acc-h,.entete-page .acc-h{color:var(--orange)}
 
@@ -59,5 +58,4 @@
   .guide-h1{font-size:27px}
   .guide-intro{font-size:16px;line-height:1.5}
   .guide-intro--accroche{font-size:18px}
-  .guide-col h2::before,.guide-split h2::before,.guide-titre::before{width:36px;margin-bottom:12px}
 }

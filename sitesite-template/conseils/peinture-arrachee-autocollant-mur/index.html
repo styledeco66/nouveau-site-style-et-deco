@@ -72,7 +72,7 @@
   </script>
   <link rel="preload" href="../../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
-<link rel="stylesheet" href="../../assets/css/conseils.css?v=91fcf64b75" />
+<link rel="stylesheet" href="../../assets/css/conseils.css?v=689021f991" />
 <style>
 /* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
 .guide-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
@@ -127,6 +127,7 @@
 @media (max-width:640px){
   .guide-facteurs{grid-template-columns:minmax(0,1fr)}
 }
+.guide-h1--court .acc{white-space:nowrap}
 .guide-hero--avap{grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
 .guide-hero--avap .guide-hero__texte{max-width:780px}
 .guide-avap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -154,8 +155,10 @@
 .guide-duo-photos figure{margin:0}
 .guide-final{padding-block:52px 0}
 .guide-sec--retouche{padding-block:56px;margin-top:56px}
-.guide-src{max-width:720px;margin:36px auto 0;font-size:14px;color:var(--ardoise)}
-.guide-src ul{margin:8px 0 0;padding-left:18px}
+.guide-docs{max-width:720px;margin:44px auto 0;padding-top:28px;border-top:1px solid var(--trait)}
+.guide-docs h2{margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--nuit)}
+.guide-docs p{margin:0 0 12px;font-size:16px;line-height:1.55;color:var(--ardoise)}
+.guide-docs ul{margin:0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--ardoise)}
 @media (max-width:900px){
   .guide-cote{grid-template-columns:minmax(0,1fr);gap:28px}
   .guide-cote figure{max-width:340px}
@@ -163,6 +166,7 @@
   .guide-col{margin-top:40px}
 }
 @media (max-width:640px){
+  .guide-h1--court{font-size:clamp(22px,6vw,27px)}
   .guide-duo-photos{grid-template-columns:minmax(0,1fr)}
   .guide-avap{grid-template-columns:minmax(0,1fr);gap:18px}
   .guide-hero--avap{gap:22px}
@@ -222,7 +226,7 @@
       <div class="guide-hero guide-hero--avap">
         <div class="guide-hero__texte">
           <p class="guide-mention">Guide conseil</p>
-          <h1 class="d guide-h1" id="titre-page"><span>Autocollant retiré, peinture arrachée</span> <span class="acc">Comment réparer le mur&nbsp;?</span></h1>
+          <h1 class="d guide-h1 guide-h1--court" id="titre-page"><span>Autocollant retiré, peinture arrachée</span> <span class="acc">Comment réparer le mur&nbsp;?</span></h1>
           <p class="entete-page__intro guide-intro guide-intro--accroche">L’enseigne a été retirée, mais <strong>une partie de la peinture est venue avec</strong>. Sur ce mur, la fenêtre voisine révélait chaque irrégularité.</p>
           <p class="entete-page__intro guide-intro" style="margin-top:12px">Voici comment nous avons préparé la zone abîmée, puis repeint le mur pour retrouver <strong>un ensemble homogène</strong>.</p>
         </div>
@@ -246,10 +250,10 @@
 
       <section class="guide-col" aria-labelledby="examiner">
         <h2 id="examiner">Que faut-il <span class="acc-h">examiner</span> avant de réparer&nbsp;?</h2>
-        <p>Avant d’ouvrir un pot d’enduit, <strong>on regarde le mur de près</strong>. Les fabricants des produits que nous avons employés posent les mêmes conditions : un support propre, sec et sans substance qui nuirait à l’adhérence (fiche de HALOPRIM), et pas de fond humide pour l’enduit (fiche de SEMIN). Quatre vérifications permettent de le savoir. Les gestes qui en découlent dépendent de l’état du support et des fiches techniques des produits employés.</p>
+        <p>Avant de réparer, il faut regarder ce qui a été abîmé et vérifier <strong>l’état du mur autour</strong>. La peinture tient-elle encore ? Le fond est-il solide et sec ? Les arrachements ont-ils laissé des creux ou des bords en relief ? Ces observations permettent de choisir la préparation adaptée.</p>
         <ul>
-          <li><strong>La peinture autour des arrachements.</strong> Grattez-la avec un outil adapté : ce qui se détache n’aurait pas tenu sous une nouvelle couche. La fiche de HALOPRIM demande ainsi de décaper les anciennes peintures non adhérentes, et de poncer celles qui sont satinées ou brillantes.</li>
-          <li><strong>Le support mis à nu.</strong> Si la pointe d’un tournevis s’y enfonce facilement, ou si la main blanchit quand on frotte, le mur est tendre ou farinant. Il peut alors se consolider avec un produit prévu pour cela, dont la fiche technique précise les supports et les conditions d’emploi.</li>
+          <li><strong>La peinture autour des arrachements.</strong> Grattez-la avec un outil adapté : ce qui se détache n’aurait pas tenu sous une nouvelle couche.</li>
+          <li><strong>Le support mis à nu.</strong> Un fond qui s’effrite, ou qui laisse de la poudre sur la main quand on le frotte, est tendre ou farinant. Sa préparation doit alors être adaptée avant d’enduire.</li>
           <li><strong>L’humidité.</strong> Une trace d’humidité ou de moisissure se règle à la source avant tout le reste.</li>
           <li><strong>Le relief.</strong> Regardez le mur de côté, avec une lampe tenue presque à plat, puis passez la main : une surépaisseur perceptible au toucher peut rester visible après peinture, notamment sous une lumière de côté.</li>
         </ul>
@@ -258,8 +262,7 @@
       <section class="guide-col" aria-labelledby="contour">
         <h2 id="contour">Pourquoi le contour des arrachements peut <span class="acc-h">rester visible</span> sous une nouvelle couche</h2>
         <p class="guide-chapo">Un arrachement laisse un petit bord : la peinture restée en place est plus épaisse que le fond mis à nu, et une peinture neuve ne comble pas toujours cette différence.</p>
-        <p>Il y a aussi l’absorption. Le fond mis à nu, ou rebouché, boit la peinture autrement que l’ancienne peinture voisine. Même avec le même pot, la zone réparée peut alors sortir avec une teinte et une brillance un peu différentes.</p>
-        <p><strong>La lumière fait le reste.</strong> Une lumière naturelle qui arrive de côté, comme celle d’une fenêtre, souligne le moindre relief et les écarts de brillance, même avec une peinture mate. Sur ce mur, la fenêtre toute proche rendait les différences de relief particulièrement visibles.</p>
+        <p><strong>La lumière fait le reste.</strong> Une lumière naturelle qui arrive de côté, comme celle d’une fenêtre, souligne le moindre relief et les écarts de brillance, même avec une peinture mate.</p>
       </section>
 
       <section class="guide-col" aria-labelledby="etendue">
@@ -271,18 +274,17 @@
         <figcaption>La zone reprise à l’enduit déborde largement des endroits arrachés.</figcaption>
       </figure>
       <div class="guide-col" style="margin-top:28px">
-        <p>Reboucher chaque arrachement séparément aurait donné plusieurs petites réparations dispersées, chacune avec ses bords, donc autant d’endroits où la lumière de la fenêtre aurait pu les révéler. <strong>Une seule zone plus large se lisse d’un seul tenant.</strong></p>
+        <p>Reboucher chaque arrachement séparément aurait donné plusieurs petites réparations dispersées, chacune avec ses bords, donc autant d’endroits où la lumière aurait pu les révéler. <strong>Une seule zone plus large se lisse d’un seul tenant.</strong></p>
+        <p>Sur ce chantier, cette reprise élargie nous a permis de travailler la régularité de la surface sur toute la zone abîmée. L’enduit doit ensuite être suffisamment sec avant de poursuivre la préparation et la mise en peinture.</p>
         <p>Sur un autre mur, deux questions aident à décider. Les arrachements sont-ils regroupés ou dispersés ? La lumière frappe-t-elle le mur de côté ? Plus ils sont dispersés et plus la lumière est rasante, plus il vaut la peine de reprendre large. Un petit manque isolé, dans un endroit peu éclairé, peut se réparer seul.</p>
-        <p>L’enduit utilisé est un <strong>SEMIN 2 en 1 G&amp;L</strong>, un enduit de garnissage et de lissage en pâte prête à l’emploi. D’après sa fiche technique, SEMIN le destine à l’intérieur, notamment sur plâtre, plaques de plâtre, béton et supports peints, avec une épaisseur de film de 0 à 4 mm. Le séchage prend de 6 à 12 heures selon la température, l’hygrométrie et l’aération de la pièce, et le fabricant demande de ne pas l’appliquer sous 8 °C, sur un fond humide ou sur un fond surchauffé. Il faut donc attendre que l’enduit soit sec avant d’aller plus loin.</p>
       </div>
 
       <div class="guide-cote">
         <section class="guide-col" aria-labelledby="impression">
           <h2 id="impression">À quoi sert <span class="acc-h">l’impression</span> sur une zone enduite&nbsp;?</h2>
-          <p>Un enduit, comme un fond mis à nu, peut absorber la peinture plus vite que l’ancienne peinture voisine. La zone réparée risque alors de ressortir en teinte et en brillance.</p>
-          <p>Nous avons appliqué sur ce mur une <strong>HALOPRIM</strong>, de la marque HB. Sa fiche technique la décrit comme une peinture d’impression opacifiante, à base de copolymères acryliques et vinyliques en phase aqueuse, d’aspect mat, pour l’intérieur, en neuf ou en rénovation. Le fabricant demande de l’appliquer en une couche sur un fond préparé : sans dilution sur une ancienne peinture préparée, avec une dilution à l’eau limitée à 5 % sur un fond absorbant. Elle se recouvre après 5 à 8 heures, entre 7 et 30 °C et sous 75 % d’humidité.</p>
-          <p><strong>Une impression ne remplace ni l’enduit, ni la peinture de finition.</strong> Son utilité dépend du support et de la peinture choisie : GORI présente d’ailleurs sa peinture Top Mat comme utilisable à la fois en impression et en finition. La fiche technique de chaque produit indique si une impression est nécessaire.</p>
-          <p>Sur la photo, c’est le primaire que l’on voit, avant la peinture de finition.</p>
+          <p>Une zone enduite peut absorber la peinture différemment du reste du mur. Cette différence risque de se retrouver dans l’aspect de la finition.</p>
+          <p>Sur ce chantier, nous avons appliqué une impression après la préparation. Elle permet de <strong>régulariser l’absorption du fond</strong> avant la peinture. Les creux et les surépaisseurs doivent être traités pendant la préparation.</p>
+          <p>La photo montre cette étape intermédiaire, avant la finition.</p>
         </section>
         <figure>
           <img width="960" height="1280" src="../../assets/images/conseils/autocollant-impression-960.webp" alt="Mur après l’application de l’impression, avec une fenêtre sur la droite et une protection au sol" loading="lazy" />
@@ -292,25 +294,18 @@
 
       <section class="guide-col" aria-labelledby="mur-entier">
         <h2 id="mur-entier">Pourquoi repeindre <span class="acc-h">tout le mur</span>&nbsp;?</h2>
-        <p class="guide-chapo">Réparer une partie du mur puis peindre le mur entier peut sembler étonnant. Sur ce chantier, nous avons choisi de repeindre le mur d’un bord à l’autre.</p>
-        <p>Une couche appliquée seulement sur la zone réparée peut laisser un raccord : l’outil, le lot de peinture ou la température au moment de l’application suffisent à changer légèrement la brillance. <strong>Repeindre le mur entier place ce raccord sur des limites naturelles</strong>, comme les angles, le plafond ou les plinthes, plutôt qu’au milieu du mur.</p>
-        <p>La peinture de finition est une <strong>GORI Top Mat</strong>. GORI la présente comme une peinture acrylique mate profonde pour murs et plafonds intérieurs, dont la brillance reste inférieure à 1 % sous 85°. La fiche technique la dit recouvrable après 4 heures, ou « mouillé sur mouillé », et demande de l’appliquer au-dessus de 8 °C, sous 70 % d’humidité relative. Sur plâtre ou sur ancienne peinture adhérente, GORI indique deux couches de Top Mat : c’est la recommandation du fabricant, pas le détail de notre chantier.</p>
+        <p class="guide-chapo">Après avoir réparé la zone abîmée, nous avons repeint le mur entier, d’un bord à l’autre.</p>
+        <p>Une application limitée à la réparation peut laisser une différence de teinte, de texture ou de brillance avec la peinture existante. <strong>Reprendre tout le mur permet de rechercher une finition homogène</strong>, avec des limites situées aux angles de la pièce.</p>
       </section>
 
       <section class="guide-col" aria-labelledby="termine">
         <h2 id="termine">Le mur <span class="acc-h">terminé</span></h2>
-        <p>Le mur est entièrement remis en peinture. Sur la vue d’ensemble comme sur la photo d’ouverture, le contour de l’ancienne enseigne n’apparaît plus.</p>
+        <p>Sur la vue d’ensemble comme sur la photo d’ouverture, le contour de l’ancienne enseigne n’apparaît plus.</p>
       </section>
       <figure class="guide-fig">
         <img width="1280" height="960" src="../../assets/images/conseils/autocollant-resultat-1-1280.webp" alt="Pièce terminée : murs blancs, carrelage gris, fenêtre au fond et mobilier" loading="lazy" />
         <figcaption>La pièce terminée, vue depuis la porte.</figcaption>
       </figure>
-
-      <section class="guide-col" aria-labelledby="produits">
-        <h2 id="produits">Quels <span class="acc-h">produits</span> avons-nous utilisés&nbsp;?</h2>
-        <p>Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression HALOPRIM et une peinture de finition GORI Top Mat. Nous nous fournissons auprès de <a class="lien" href="https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez" rel="noopener noreferrer" target="_blank">Comptoir de l’Ours – CPP Lopez, à Perpignan</a>.</p>
-        <p>Les caractéristiques citées dans ce guide viennent des fiches des fabricants, listées en bas de page. Elles décrivent les produits, pas notre chantier : seuls les gestes racontés sur ce mur sont les nôtres.</p>
-      </section>
 
     </article>
   </div>
@@ -339,13 +334,13 @@
           <a class="btn btn--orange js-appel" href="tel:+33650756242"><svg width="20" height="20"><use href="#i-tel"/></svg>Appeler maintenant</a>
         </div>
       </div>
-      <p class="petit-texte" style="margin-top:28px"><em>Nicolas Pluchart, artisan peintre — Style &amp; Déco. Publié le 6 décembre 2026.</em></p>
-      <div class="guide-src" style="margin-top:20px">
-        <p style="margin:0;font-weight:700;color:var(--nuit)">Sources et produits utilisés</p>
+      <div class="guide-docs" aria-labelledby="documentation">
+        <h2 id="documentation">Produits utilisés et documentation</h2>
+        <p>Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat. Nous nous fournissons auprès de <a class="lien" href="https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez" rel="noopener noreferrer" target="_blank">Comptoir de l’Ours – CPP Lopez, à Perpignan</a>.</p>
         <ul>
           <li>Enduit SEMIN 2 en 1 G&amp;L : <a class="lien" href="https://www.semin.com/produits/peinture/degrossisseur/degrossissant-pr%C3%AAt-lemploi/semin-2-en-1-gl" rel="noopener noreferrer" target="_blank">page du produit sur semin.com</a> · <a class="lien" href="https://www.semin.com/modules/custom/import_product/fichiers/924550_ft_airless_2en1_g_l%5B1.pdf" rel="noopener noreferrer" target="_blank">fiche technique (septembre 2024)</a></li>
-          <li>Impression HALOPRIM (HB) : <a class="lien" href="https://www.comptoirdelours.fr/products/haloprim-impression-opacifiante-a-base-de-copolymeres-acryliques-et-vinyliques-en-phase-aqueuse" rel="noopener noreferrer" target="_blank">page du produit sur comptoirdelours.fr</a> · <a class="lien" href="https://www.comptoirdelours.fr/cdn/shop/files/FT_HALOPRIM_2024_10098578-6e5d-4689-b29c-27b1f71e6a30.pdf" rel="noopener noreferrer" target="_blank">fiche technique (septembre 2024)</a></li>
-          <li>Peinture de finition GORI Top Mat : <a class="lien" href="http://gori.fr/goristyle-top-mat" rel="noopener noreferrer" target="_blank">page du produit sur gori.fr</a> · <a class="lien" href="http://gori.fr/sites/default/files/fiche_produit/FT%20TOP%20MAT%2004%202025.pdf" rel="noopener noreferrer" target="_blank">fiche technique (avril 2025)</a></li>
+          <li>Impression HALOPRIM HB : <a class="lien" href="https://www.comptoirdelours.fr/products/haloprim-impression-opacifiante-a-base-de-copolymeres-acryliques-et-vinyliques-en-phase-aqueuse" rel="noopener noreferrer" target="_blank">page du produit sur comptoirdelours.fr</a> · <a class="lien" href="https://www.comptoirdelours.fr/cdn/shop/files/FT_HALOPRIM_2024_10098578-6e5d-4689-b29c-27b1f71e6a30.pdf" rel="noopener noreferrer" target="_blank">fiche technique (septembre 2024)</a></li>
+          <li>Peinture GORI Top Mat : <a class="lien" href="http://gori.fr/goristyle-top-mat" rel="noopener noreferrer" target="_blank">page du produit sur gori.fr</a> · <a class="lien" href="http://gori.fr/sites/default/files/fiche_produit/FT%20TOP%20MAT%2004%202025.pdf" rel="noopener noreferrer" target="_blank">fiche technique (avril 2025)</a></li>
           <li>Fournisseur : <a class="lien" href="https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez" rel="noopener noreferrer" target="_blank">Comptoir de l’Ours – CPP Lopez, Perpignan</a></li>
         </ul>
       </div>

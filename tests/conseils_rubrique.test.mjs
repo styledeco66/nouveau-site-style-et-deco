@@ -43,7 +43,7 @@ test("liens contextuels entre les deux guides", () => {
 
 test("guide autocollant : six questions du lecteur, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
   const html = read(GUIDES[1]);
-  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "produits", "zone-reparee"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "zone-reparee", "documentation"]) assert.ok(html.includes(`id="${id}"`), id);
   const imgs = [...html.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
   assert.equal(imgs.length, 5);
   assert.equal(new Set(imgs).size, 5, "cinq photos différentes, sans répétition");
@@ -54,13 +54,17 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   const sansFournisseur = t.replace(/Comptoir de l’Ours – CPP Lopez, (à )?Perpignan/g, "");
   assert.doesNotMatch(sansFournisseur, /DTU|€|\bm²|\bm2\b|Perpignan|Saint-Cyprien/i, "ville, surface : inconnues, non écrites (hors fournisseur)");
   assert.doesNotMatch(t, /\b(nous|avons)\b[^.]*\b(deux|trois|\d+) couches\b/i, "aucun nombre de couches attribué à notre chantier");
-  assert.match(t, /c’est la recommandation du fabricant, pas le détail de notre chantier/, "le nombre de couches reste attribué au fabricant");
   assert.doesNotMatch(t, /Toupret|Farrow|Ball|Rafale/, "plus de références Toupret, Farrow & Ball ni Rafale");
   assert.match(t, /HALOPRIM/);
   assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Autocollant retiré, peinture arrachée/, "titre court et direct");
   assert.match(principal, /Après le retrait de l’enseigne[\s\S]*Après réparation et peinture/, "avant/après dans l'ouverture");
-  assert.match(t, /Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression HALOPRIM et une peinture de finition GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
-  assert.match(t, /Sources et produits utilisés/);
+  assert.match(t, /Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
+  assert.match(t, /Produits utilisés et documentation/);
+  // Règle rédactionnelle : explications dans le récit, produits et documentation regroupés à la fin, après l'appel à l'action.
+  const corps = principal.slice(0, principal.indexOf('id="documentation"'));
+  assert.ok(corps.includes("Un mur abîmé chez vous"), "la documentation vient après l'appel à l'action");
+  assert.doesNotMatch(texte(corps), /fabricant|fiche technique|fiches techniques|SEMIN|HALOPRIM|GORI|tournevis|mouillé sur mouillé/i, "aucune référence produit ni fabricant dans le récit");
+  assert.equal((principal.match(/Publié le/g) || []).length, 1, "signature et date à un seul emplacement");
   for (const href of [
     "https://www.semin.com/produits/peinture/degrossisseur/degrossissant-pr%C3%AAt-lemploi/semin-2-en-1-gl",
     "https://www.comptoirdelours.fr/products/haloprim-impression-opacifiante-a-base-de-copolymeres-acryliques-et-vinyliques-en-phase-aqueuse",
@@ -93,7 +97,7 @@ test("direction graphique commune : feuille conseils.css, mention discrète, tit
     const html = read(f);
     assert.match(html, /<link rel="stylesheet" href="(?:\.\.\/)+assets\/css\/conseils\.css\?v=[0-9a-f]{10}" \/>/, `${f} : feuille commune versionnée`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${f} : un seul H1`);
-    assert.match(html, /<h1 class="d guide-h1"[^>]*>(?:(?!<\/h1>)[\s\S])*<span class="acc">/, `${f} : une expression du titre en orange`);
+    assert.match(html, /<h1 class="d guide-h1[^"]*"[^>]*>(?:(?!<\/h1>)[\s\S])*<span class="acc">/, `${f} : une expression du titre en orange`);
     assert.match(html, /<p class="guide-mention/, `${f} : mention « Guide conseil » discrète`);
     assert.doesNotMatch(html, /guide-kicker/, `${f} : plus de pastille`);
   }
