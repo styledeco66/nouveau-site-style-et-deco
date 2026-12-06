@@ -1,41 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 960 450" role="img" aria-labelledby="t d" font-family="Plus Jakarta Sans, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="t d" font-family="Plus Jakarta Sans, Arial, Helvetica, sans-serif">
   <title id="t">Schéma en coupe d’un joint entre deux plaques de plâtre et d’une tête de vis</title>
-  <desc id="d">À gauche, deux plaques à bords amincis. Une bande à joint est noyée dans l’enduit, recouverte de plusieurs passes qui débordent de 20 à 50 millimètres au-delà de la zone amincie. À droite, une tête de vis enfoncée dans la plaque et recouverte d’enduit.</desc>
-  <rect x="0" y="0" width="960" height="540" fill="#FFFFFF"/>
+  <desc id="d">En haut, deux plaques à bords amincis. Une bande à joint est noyée dans l’enduit, recouverte de plusieurs passes qui débordent de 20 à 50 millimètres au-delà de la zone amincie. En bas, une tête de vis enfoncée dans la plaque et recouverte d’enduit.</desc>
+  <rect width="720" height="720" fill="#FFFFFF"/>
   <g stroke-linejoin="round" stroke-linecap="round">
-    <polygon points="30,290 240,290 326,308 326,360 30,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
-    <polygon points="334,308 420,290 630,290 630,360 334,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
-    <path d="M170 290 Q380 262 590 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
-    <path d="M205 290 Q380 270 555 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
-    <polygon points="240,290 326,308 334,308 420,290" fill="#F1F1EC" stroke="#0B2341" stroke-width="2"/>
-    <polyline points="240,290 326,308 334,308 420,290" fill="none" stroke="#F2611D" stroke-width="5"/>
+    <polygon points="20,250 265,250 356,266 356,310 20,310" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <polygon points="364,266 455,250 700,250 700,310 364,310" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <path d="M185 250 Q360 222 535 250 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <path d="M225 250 Q360 232 495 250 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <polygon points="265,250 356,266 364,266 455,250" fill="#F1F1EC" stroke="#0B2341" stroke-width="2"/>
+    <polyline points="265,250 356,266 364,266 455,250" fill="none" stroke="#F2611D" stroke-width="5"/>
     <g stroke="#0B2341" stroke-width="2" fill="none">
-      <line x1="170" y1="238" x2="240" y2="238"/><line x1="170" y1="226" x2="170" y2="250"/><line x1="240" y1="226" x2="240" y2="250"/>
-      <line x1="420" y1="238" x2="490" y2="238"/><line x1="420" y1="226" x2="420" y2="250"/><line x1="490" y1="226" x2="490" y2="250"/>
-      <polyline points="380,266 380,150"/>
-      <polyline points="130,325 130,410"/>
-      <polyline points="420,300 470,400 520,400"/>
+      <line x1="185" y1="168" x2="265" y2="168"/><line x1="185" y1="156" x2="185" y2="180"/><line x1="265" y1="156" x2="265" y2="180"/>
+      <line x1="455" y1="168" x2="535" y2="168"/><line x1="455" y1="156" x2="455" y2="180"/><line x1="535" y1="156" x2="535" y2="180"/>
+      <polyline points="360,78 360,236"/>
+      <polyline points="110,290 110,350"/>
+      <polyline points="440,262 480,352"/>
     </g>
-    <g fill="#0B2341"><polygon points="170,238 180,233 180,243"/><polygon points="240,238 230,233 230,243"/><polygon points="420,238 430,233 430,243"/><polygon points="490,238 480,233 480,243"/></g>
-    <circle cx="380" cy="270" r="5" fill="#0B2341"/><circle cx="130" cy="325" r="5" fill="#0B2341"/><circle cx="420" cy="300" r="5" fill="#F2611D"/>
-    <polygon points="690,290 770,290 782,300 838,300 850,290 930,290 930,360 690,360" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
-    <rect x="690" y="360" width="240" height="26" fill="#B7BDC7" stroke="#5C6678" stroke-width="2.5"/>
-    <rect x="790" y="300" width="40" height="9" rx="3" fill="#2E3A4F"/>
-    <line x1="810" y1="309" x2="810" y2="376" stroke="#2E3A4F" stroke-width="6"/>
-    <path d="M768 290 Q810 276 852 290 L850 290 L838 300 L782 300 L770 290 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
-    <polyline points="810,285 810,226 810,196" fill="none" stroke="#0B2341" stroke-width="2"/>
-    <circle cx="810" cy="285" r="5" fill="#0B2341"/>
+    <g fill="#0B2341"><polygon points="185,168 196,162 196,174"/><polygon points="265,168 254,162 254,174"/><polygon points="455,168 466,162 466,174"/><polygon points="535,168 524,162 524,174"/></g>
+    <circle cx="360" cy="240" r="5" fill="#0B2341"/><circle cx="110" cy="290" r="5" fill="#0B2341"/><circle cx="440" cy="262" r="5" fill="#F2611D"/>
+    <line x1="20" y1="436" x2="700" y2="436" stroke="#D5DAE2" stroke-width="2"/>
+    <polygon points="20,580 505,580 517,592 543,592 555,580 700,580 700,640 20,640" fill="#E6DECE" stroke="#7D725C" stroke-width="2.5"/>
+    <rect x="20" y="640" width="680" height="28" fill="#B7BDC7" stroke="#5C6678" stroke-width="2.5"/>
+    <rect x="507" y="592" width="46" height="10" rx="3" fill="#2E3A4F"/>
+    <line x1="530" y1="602" x2="530" y2="660" stroke="#2E3A4F" stroke-width="7"/>
+    <path d="M498 580 Q530 562 562 580 L555 580 L543 592 L517 592 L505 580 Z" fill="#FFFFFF" stroke="#0B2341" stroke-width="2"/>
+    <polyline points="530,514 530,566" fill="none" stroke="#0B2341" stroke-width="2"/>
+    <circle cx="530" cy="568" r="5" fill="#0B2341"/>
   </g>
-  <g fill="#0B2341" font-size="23" font-weight="700">
-    <text x="170" y="214">20 à 50 mm</text><text x="420" y="214">20 à 50 mm</text>
-    <text x="380" y="132" text-anchor="middle">Plusieurs passes d’enduit</text>
-    <text x="130" y="444" text-anchor="middle">Plaque de plâtre</text>
-    <text x="530" y="408">Bande à joint, noyée dans l’enduit</text>
-    <text x="810" y="154" text-anchor="middle">Tête de vis enfoncée,</text><text x="810" y="182" text-anchor="middle" font-weight="700">reprise à l’enduit</text>
+  <g fill="#0B2341" font-size="27" font-weight="700">
+    <text x="360" y="58" text-anchor="middle">Plusieurs passes d’enduit</text>
+    <text x="225" y="142" text-anchor="middle">20 à 50 mm</text><text x="495" y="142" text-anchor="middle">20 à 50 mm</text>
+    <text x="110" y="384" text-anchor="middle">Plaque de plâtre</text>
+    <text x="700" y="384" text-anchor="end">Bande à joint,</text>
+    <text x="530" y="480" text-anchor="middle">Tête de vis enfoncée,</text>
   </g>
-  <g fill="#0B2341" font-size="21" font-weight="500">
-    <text x="130" y="472" text-anchor="middle">à bords amincis</text>
-    <text x="810" y="196" text-anchor="middle" dy="-0"> </text>
+  <g fill="#0B2341" font-size="25" font-weight="500">
+    <text x="110" y="414" text-anchor="middle">à bords amincis</text>
+    <text x="700" y="414" text-anchor="end">noyée dans l’enduit</text>
   </g>
-  <text x="480" y="516" text-anchor="middle" fill="#4A5568" font-size="18">Coupe schématique, hors échelle</text>
+  <text x="530" y="510" text-anchor="middle" fill="#0B2341" font-size="27" font-weight="700">reprise à l’enduit</text>
+  <text x="360" y="705" text-anchor="middle" fill="#4A5568" font-size="21">Coupe schématique, hors échelle</text>
 </svg>
