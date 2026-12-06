@@ -43,7 +43,7 @@ test("liens contextuels entre les deux guides", () => {
 
 test("guide autocollant : six questions du lecteur, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
   const html = read(GUIDES[1]);
-  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "retouche"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "zone-reparee"]) assert.ok(html.includes(`id="${id}"`), id);
   const imgs = [...html.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
   assert.equal(imgs.length, 5);
   assert.equal(new Set(imgs).size, 5, "cinq photos différentes, sans répétition");
@@ -52,8 +52,9 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   const t = texte(principal);
   assert.doesNotMatch(t, /DTU|€|\bm²|\bm2\b|\b\d+ ?(h|heures?|jours?|minutes?)\b|\b(deux|trois|\d+) couches\b|Perpignan|Saint-Cyprien/i, "ville, surface, durée, nombre de couches : inconnus, non écrits");
   assert.doesNotMatch(principal, /guide-etape|guide-parcours|guide-kicker/, "plus de pastilles ni de capsules d'étapes");
-  assert.match(t, /Nous pouvons faire une retouche localisée si vous le demandez/);
-  assert.match(t, /une retouche parfaitement invisible reste très rare/);
+  assert.match(t, /Peut-on repeindre uniquement la zone réparée ?/);
+  assert.match(t, /C’est possible, après avoir expliqué au client le risque de raccord visible/);
+  assert.doesNotMatch(t, /15°|invisible reste très rare|doit être continue/, "formulations retirées du guide autocollant");
   assert.ok(principal.includes('href="/conseils/traces-plafond-peinture/"'));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const article = ld["@graph"].find((b) => b["@type"] === "Article");
