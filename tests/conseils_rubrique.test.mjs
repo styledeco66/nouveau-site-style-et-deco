@@ -12,7 +12,7 @@ const pages = (dir = "") => readdirSync(join(ROOT, dir)).flatMap((n) => {
   if (n === "node_modules" || n === "assets") return [];
   return statSync(join(ROOT, rel)).isDirectory() ? pages(rel) : rel.endsWith(".html") ? [rel] : [];
 });
-const GUIDES = ["conseils/traces-plafond-peinture/index.html", "conseils/peinture-arrachee-autocollant-mur/index.html"];
+const GUIDES = ["conseils/traces-plafond-peinture/index.html", "conseils/peinture-arrachee-autocollant-mur/index.html", "conseils/placo-neuf-avant-peinture/index.html"];
 const texte = (html) => html.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("pied de page : toute page qui en a un contient le lien « Conseils » vers /conseils/ (pied de référence : accueil)", () => {
@@ -21,7 +21,7 @@ test("pied de page : toute page qui en a un contient le lien « Conseils » vers
   for (const f of avecPied) assert.ok(read(f).includes('<span><a href="/conseils/">Conseils</a></span>'), `${f} : lien Conseils absent du pied de page`);
 });
 
-test("/conseils/ liste les deux guides et chaque guide a un fil d'Ariane Accueil, Conseils (lien), guide, balisé à l'identique", () => {
+test("/conseils/ liste les guides et chaque guide a un fil d'Ariane Accueil, Conseils (lien), guide, balisé à l'identique", () => {
   const index = read("conseils/index.html");
   for (const g of GUIDES) {
     const url = "/" + g.replace("index.html", "");
@@ -106,11 +106,11 @@ test("direction graphique commune : feuille conseils.css, mention discrète, tit
   assert.doesNotMatch(texte(read(GUIDES[1]).match(/<h1[\s\S]*?<\/h1>/)[0]), /—/, "titre du guide autocollant sans tiret long");
 });
 
-test("documentation : tableau Usage / Produit / Documentation sur les deux guides, liens avec nom accessible", () => {
+test("documentation : tableau Usage / Produit ou Document / Documentation sur les guides, liens avec nom accessible", () => {
   for (const f of GUIDES) {
     const html = read(f);
     const bloc = html.match(/<div class="guide-docs"[\s\S]*?<\/table>/)[0];
-    assert.match(bloc, /<th[^>]*>Usage<\/th><th[^>]*>Produit<\/th><th[^>]*>Documentation<\/th>/, `${f} : trois colonnes`);
+    assert.match(bloc, /<th[^>]*>Usage<\/th><th[^>]*>(?:Produit|Document)<\/th><th[^>]*>Documentation<\/th>/, `${f} : trois colonnes`);
     const liens = [...bloc.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
     assert.ok(liens.length >= 2, `${f} : liens de documentation`);
     for (const a of liens) assert.match(a, /aria-label="[^"]+"/, `${f} : nom accessible ${a}`);
@@ -136,4 +136,24 @@ test("guide plafond : trois défauts, préparation, airless, deux jours, une seu
   assert.ok(main.includes('href="https://comptoirdelours.fr/cdn/shop/files/FT_HALOSILANE_2024.pdf"'), "lien direct de la fiche technique");
   assert.ok(!main.includes("/pages/fiches-techniques"), "plus de lien générique");
   assert.ok(main.indexOf('class="conclusion"') < main.indexOf('class="guide-docs"'));
+});
+
+test("guide placo neuf : réponse directe, questions du client, illustrations provisoires signalées, documentation officielle en fin de page, un seul bloc de devis", () => {
+  const html = read(GUIDES[2]);
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ["titre-page", "controles", "joints", "niveau", "impression", "pret"]);
+  const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(imgs.length, 2);
+  for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
+  assert.equal((main.match(/Illustration provisoire — à remplacer avant publication/g) || []).length, imgs.length, "chaque illustration est signalée");
+  const t = texte(main.slice(0, main.indexOf('class="guide-docs"')));
+  assert.ok(!/DTU|GYPSO|THEOLAUR|CAPEB|FFB/.test(t), "documents et fabricants seulement en fin de page");
+  assert.equal((main.match(/Demander un devis/g) || []).length, 1);
+  const docs = main.slice(main.indexOf('class="guide-docs"'));
+  assert.equal((docs.match(/<tr role="row"><td/g) || []).length, 4);
+  for (const u of ["ffbatiment.fr/actualites-batiment/actualite-bam/supports-neufs-peinture-interieure-fiche-criteres-acceptation", "GuideInterface-mpi-mpd-2023-bat.pdf", "303_Plaquiste_peintre_qui_doit", "fiche-technique-sous-couche-gypso.pdf", "fiche-technique-peinture-impression-sous-couche-interieure-theodore-peintures.pdf"]) assert.ok(docs.includes(u), u);
+  assert.ok(main.includes('href="/conseils/traces-plafond-peinture/"'));
+  assert.ok(read(GUIDES[0]).includes('href="/conseils/placo-neuf-avant-peinture/"'), "le guide plafond renvoie vers le placo");
+  assert.ok(read("sitemap.xml").includes("https://styleetdeco.fr/conseils/placo-neuf-avant-peinture/"));
 });
