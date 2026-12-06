@@ -17,11 +17,11 @@ test("identité : le nom précède « entrepreneur individuel » sur les pages l
   }
 });
 
-test("sitemap : 15 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
+test("sitemap : 16 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
   const xml = read("sitemap.xml");
   const entrees = [...xml.matchAll(/<loc>(https:\/\/styleetdeco\.fr\/[^<]*)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
-  assert.equal(entrees.length, 15);
-  assert.equal(new Set(entrees.map((e) => e[1])).size, 15, "adresses uniques");
+  assert.equal(entrees.length, 16);
+  assert.equal(new Set(entrees.map((e) => e[1])).size, 16, "adresses uniques");
   for (const [, url, date] of entrees) {
     assert.match(date, /^2026-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, `${url} : date`);
   }

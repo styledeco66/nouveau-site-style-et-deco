@@ -107,6 +107,8 @@ test("sameAs : le profil Google reste en premier, suivi des seuls profils vérif
     "https://www.pagesjaunes.fr/pros/65555328",
     "https://www.choisir-mon-artisan.fr/artisans/nicolas-pluchart-saint-cyprien",
     "https://www.manikalo.fr/pros/style-deco/",
+    "https://www.houzz.fr/professionnels/peintre-et-poseur-de-revetements-muraux/style-et-deco-pfvwfr-pf~508883836",
+    "https://travauxsereins.fr/artisans/style-et-deco",
     "https://www.facebook.com/style.deco66/",
     "https://www.instagram.com/styleetdeco66/",
     "https://www.tiktok.com/@lerefletdevosenvies",
