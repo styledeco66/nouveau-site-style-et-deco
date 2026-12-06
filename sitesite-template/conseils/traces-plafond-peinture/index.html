@@ -66,6 +66,64 @@
 
   <link rel="preload" href="../../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
+<style>
+/* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
+.guide-hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:48px;align-items:center}
+.guide-hero h1{font-size:clamp(32px,3.7vw,48px);max-width:none}
+.guide-hero figure{margin:0}
+.guide-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.guide-hero figcaption{margin-top:12px;font-size:14px;color:var(--brume)}
+.guide-sec{padding-block:88px}
+.guide-sec--pierre{background:var(--pierre)}
+.guide-sec--nuit{background:var(--nuit);color:#fff}
+.guide-tete{max-width:760px;margin:0 0 40px}
+.guide-tete h2{margin:0;font-size:clamp(28px,3.3vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.guide-tete p{margin:16px 0 0;font-size:18px;color:var(--ardoise);max-width:62ch}
+.guide-sec--nuit .guide-tete p{color:var(--brume)}
+.guide-comp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.guide-opt{border-radius:18px;padding:32px;display:flex;flex-direction:column;gap:20px;background:var(--pierre)}
+.guide-opt--blanc{background:var(--blanc)}
+.guide-opt--conseil{background:var(--nuit);color:#fff}
+.guide-opt__tag{align-self:flex-start;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:var(--blanc);color:var(--nuit);box-shadow:inset 0 0 0 1.5px var(--trait)}
+.guide-opt--conseil .guide-opt__tag{background:var(--or);color:var(--nuit);box-shadow:none}
+.guide-opt h3{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.guide-opt dl{margin:0;display:grid;gap:18px}
+.guide-opt dt{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--nuit)}
+.guide-opt dd{margin:4px 0 0;color:var(--ardoise)}
+.guide-opt--conseil dt{color:var(--or)}
+.guide-opt--conseil dd{color:var(--brume)}
+.guide-opt p{margin:0;color:var(--ardoise)}
+.guide-opt p+p{margin-top:-6px}
+.guide-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.guide-duo .guide-tete{margin:0}
+.guide-recit{max-width:760px;margin:40px 0 0}
+.guide-recit p{margin:0 0 16px;color:var(--brume);font-size:18px}
+.guide-recit strong{color:#fff}
+.guide-jours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px;counter-reset:g}
+.guide-jour{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px}
+.guide-jour h3{margin:0 0 18px;font-size:22px;font-weight:800;color:#fff}
+.guide-jour ol{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.guide-jour li{counter-increment:g;display:flex;gap:14px;align-items:flex-start;color:var(--brume)}
+.guide-jour li::before{content:counter(g);flex:none;width:28px;height:28px;border-radius:50%;background:var(--orange);color:var(--nuit-fonce);font-weight:800;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.guide-resultat{margin:36px 0 0;font-size:19px;font-weight:700;color:#fff;max-width:62ch}
+.guide-resultat span{color:var(--orange)}
+.guide-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;background:var(--orange-pale);border-radius:18px;padding:28px 32px}
+.guide-cta p{margin:0;font-size:19px;font-weight:700;color:var(--nuit);max-width:46ch}
+.guide-cta__actions{display:flex;flex-wrap:wrap;gap:12px}
+.guide-fin{padding-block:0 88px}
+@media (max-width:1000px){
+  .guide-hero,.guide-duo,.guide-comp,.guide-jours{grid-template-columns:minmax(0,1fr)}
+  .guide-hero{gap:36px}
+  .guide-duo{gap:32px}
+  .guide-sec{padding-block:64px}
+}
+@media (max-width:640px){
+  .guide-opt{padding:24px}
+  .guide-jour{padding:22px}
+  .guide-cta{padding:24px}
+  .guide-cta__actions,.guide-cta__actions .btn{width:100%}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -113,61 +171,169 @@
 
 <main id="haut">
   <div class="lecture js-lecture" aria-hidden="true"></div>
+
   <section class="entete-page" aria-labelledby="titre-page">
     <div class="wrap">
       <ol class="fil" aria-label="Fil d'Ariane"><li><a href="/">Accueil</a></li><li aria-current="page">Traces sur un plafond après peinture</li></ol>
-      <h1 class="d" id="titre-page" style="max-width:30ch">Traces sur un plafond après peinture&nbsp;: retouche ou reprise complète&nbsp;?</h1>
-      <p class="entete-page__intro"><strong>La réponse en bref.</strong> Une retouche localisée est possible, mais d’après notre expérience, une retouche parfaitement invisible reste très rare. Pour obtenir un rendu homogène, nous recommandons en général une reprise complète : repeindre tout le plafond de la pièce, d’un mur à l’autre, après avoir examiné le support. Si vous préférez tout de même une retouche, c’est votre choix : nous vous expliquons avant ce que l’on peut en attendre.</p>
-      <p class="petit-texte" style="margin-top:18px;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
+      <div class="guide-hero">
+        <div>
+          <h1 class="d" id="titre-page">Traces sur un plafond après peinture&nbsp;: retouche ou reprise complète&nbsp;?</h1>
+          <p class="entete-page__intro">Une retouche localisée est possible, mais d’après notre expérience, elle reste rarement invisible. Pour un rendu homogène, nous conseillons en général de repeindre tout le plafond de la pièce.</p>
+          <p class="petit-texte" style="margin-top:22px;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
+        </div>
+        <figure>
+          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" />
+          <figcaption>Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section class="sec" aria-label="Le guide">
-    <div class="wrap prose">
-
-      <figure style="margin:0 0 32px">
-        <img style="width:100%;border-radius:14px" width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" />
-        <figcaption style="margin-top:10px;font-size:14px;color:var(--ardoise)">Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
-      </figure>
-
-      <h2>Pourquoi la lumière de côté peut révéler les traces</h2>
-      <p>Une lumière arrivant de côté (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles. Dans ces conditions, la moindre différence de relief ou d’aspect crée une ombre ou un reflet, alors que les mêmes marques passent souvent inaperçues en pleine lumière.</p>
-
-      <h2>Pourquoi une retouche se voit souvent</h2>
-      <p>Même une retouche blanche sur un plafond ou un mur blanc demande des précautions, car tous les blancs ne sont pas identiques. Plusieurs éléments jouent sur le résultat :</p>
-      <ul>
-        <li><strong>La teinte</strong> : deux blancs qui semblent identiques peuvent se distinguer une fois secs.</li>
-        <li><strong>L’aspect</strong> : mat, velours ou satiné, la peinture ne renvoie pas la lumière de la même façon.</li>
-        <li><strong>La texture</strong> : le relief laissé par l’outil et par la préparation.</li>
-        <li><strong>Le vieillissement</strong> : une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</li>
-      </ul>
-      <p>Avant de décider, regardez la zone sous plusieurs angles, avec une lampe tenue presque à plat (une surépaisseur se repère aussi au toucher), et demandez-vous quelle peinture et quelle finition ont été utilisées. Si la peinture d’origine n’est pas connue, une retouche a davantage de risques de se voir.</p>
-
-      <h2>Comment nous vous accompagnons dans le choix</h2>
-      <p>Nous pouvons réaliser une retouche localisée si vous le demandez. Avant de la faire, nous vous expliquons ses limites, le rendu que l’on peut raisonnablement en attendre et le risque que la reprise reste visible. Vous choisissez ensuite en connaissance de cause. Dans la plupart des cas, après examen du support, nous vous conseillons plutôt une reprise complète, c’est-à-dire repeindre tout le plafond de la pièce.</p>
-
-      <h2>Un cas à Perpignan</h2>
-      <p class="petit-texte" style="margin:-4px 0 18px;font-style:italic">Ce récit est celui d’un chantier précis, pas une règle valable partout.</p>
-      <figure style="margin:0 0 32px">
-        <img style="width:100%;border-radius:14px" width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-avant-1280.webp" alt="Pièce vide à Perpignan : sols, murs, baies et portes sous film de protection, adhésif en bordure du plafond, spots déposés" loading="lazy" />
-        <figcaption style="margin-top:10px;font-size:14px;color:var(--ardoise)">La même pièce avant la peinture du plafond : sols, murs, baies et portes sont protégés, et les spots sont déposés.</figcaption>
-      </figure>
-      <p>Le plafond faisait environ 45 m², dans une pièce vide. Il avait déjà été peint et nous sommes intervenus pour le rafraîchir. Nous y avons constaté de nombreuses traces de rouleau, des différences de brillance, quelques surépaisseurs laissées par les bords du rouleau, perceptibles au toucher, et des trous à reprendre. Pour éviter des raccords de retouches visibles, nous avons retenu une reprise complète, à la demande du client et selon notre diagnostic.</p>
-      <p>Sur ce chantier, l’intervention a duré deux jours.</p>
-      <ul>
-        <li><strong>Premier jour.</strong> Protection complète des sols et de la totalité des murs. Reprises ponctuelles à l’enduit de rebouchage. Contrôle des défauts à la lampe rasante.</li>
-        <li><strong>Second jour.</strong> Ponçage de l’ensemble du plafond. Première couche de peinture le matin, deuxième couche l’après-midi. Retrait des protections et nettoyage après la dernière couche.</li>
-      </ul>
-      <p>Nous avons appliqué deux couches de peinture mate Halosilane de HB, à l’airless, directement sur le support peint préparé, sans sous-couche pour ce chantier. À la fin, nous avons jugé le résultat uniforme et sans traces.</p>
-      <p><strong>Ce que dit la documentation.</strong> Pour ce produit, la fiche technique du fabricant (Habitation Bâtiment, édition 2024) renvoie à une préparation des supports selon le DTU 59.1, avec ponçage des anciennes peintures satinées ou brillantes. Elle présente aussi le produit comme limitant les risques de reprises sur les grandes surfaces exposées aux lumières rasantes : c’est l’affirmation du fabricant. Pour appliquer un produit, suivez toujours la fiche technique correspondante et la nature de votre support : ce que nous avons fait ici est un retour d’expérience, pas un mode d’emploi général.</p>
-
-      <h2>Ce que fait un professionnel</h2>
-      <p>Les travaux de peinture se réfèrent au DTU 59.1, la norme des travaux de peinture du bâtiment. Elle distingue trois états de finition, A, B et C, que le devis doit préciser. Le niveau d’exigence se choisit donc avant les travaux, et mieux vaut en parler avec l’artisan au moment du devis.</p>
-      <p>Sur le chantier de Perpignan, les étapes ont été la protection de la pièce, le rebouchage, le ponçage, un contrôle à la lampe rasante, puis la peinture. Voir aussi <a class="lien" href="/realisations/peinture-interieure-maison-standing-perpignan/">le ratissage des murs et plafonds d’une maison de standing à Perpignan</a>.</p>
-
-    </div>
+  <section class="guide-sec" aria-labelledby="reponse">
     <div class="wrap">
-      <div class="conclusion" style="margin:56px 0 40px">
+      <div class="guide-tete">
+        <h2 id="reponse">La réponse en bref</h2>
+        <p>Les deux options existent. Voici ce que chacune change pour vous.</p>
+      </div>
+      <div class="guide-comp">
+        <article class="guide-opt">
+          <span class="guide-opt__tag">Possible si vous le demandez</span>
+          <h3>La retouche locale</h3>
+          <dl>
+            <div><dt>Le principe</dt><dd>On reprend seulement la zone marquée.</dd></div>
+            <div><dt>Le rendu</dt><dd>D’après notre expérience, une retouche parfaitement invisible reste très rare.</dd></div>
+            <div><dt>Le risque</dt><dd>La reprise peut rester visible : la teinte, l’aspect, la texture et l’âge de la peinture ne se raccordent pas toujours.</dd></div>
+            <div><dt>Notre rôle</dt><dd>Nous vous expliquons ces limites avant de la faire. Vous choisissez ensuite.</dd></div>
+          </dl>
+        </article>
+        <article class="guide-opt guide-opt--conseil">
+          <span class="guide-opt__tag">Notre conseil en général</span>
+          <h3>La reprise complète</h3>
+          <dl>
+            <div><dt>Le principe</dt><dd>On repeint tout le plafond de la pièce, d’un mur à l’autre.</dd></div>
+            <div><dt>Le rendu</dt><dd>Elle évite les raccords de retouches visibles.</dd></div>
+            <div><dt>Le point à savoir</dt><dd>L’intervention est plus étendue qu’une simple retouche.</dd></div>
+            <div><dt>Notre rôle</dt><dd>Après examen du support, c’est ce que nous conseillons dans la plupart des cas.</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-sec guide-sec--pierre" aria-labelledby="pourquoi">
+    <div class="wrap">
+      <div class="guide-tete">
+        <h2 id="pourquoi">Pourquoi les traces se voient</h2>
+        <p>Une lumière arrivant de côté (baie vitrée, soleil de fin de journée, lampe posée bas) peut rendre les traces plus visibles. La moindre différence de relief ou d’aspect crée alors une ombre ou un reflet, alors que les mêmes marques passent souvent inaperçues en pleine lumière.</p>
+        <p>Même une retouche blanche sur un plafond blanc demande des précautions : tous les blancs ne sont pas identiques.</p>
+      </div>
+      <div class="cartes-info">
+        <div class="carte-info"><h3>La teinte</h3><p>Deux blancs qui semblent identiques peuvent se distinguer une fois secs.</p></div>
+        <div class="carte-info"><h3>L’aspect</h3><p>Mat, velours ou satiné : la peinture ne renvoie pas la lumière de la même façon. C’est ce qu’on appelle la brillance.</p></div>
+        <div class="carte-info"><h3>La texture</h3><p>Le relief laissé par l’outil et par la préparation.</p></div>
+        <div class="carte-info"><h3>Le vieillissement</h3><p>Une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-sec" aria-labelledby="decider">
+    <div class="wrap">
+      <div class="guide-duo">
+        <div class="guide-tete">
+          <h2 id="decider">Avant de décider</h2>
+          <p>Nous pouvons réaliser une retouche localisée si vous le demandez. Nous vous en expliquons d’abord les limites et le risque que la reprise reste visible. Vous choisissez ensuite en connaissance de cause.</p>
+        </div>
+        <ul class="liste-coches">
+          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>Regardez la zone sous plusieurs angles, avec une lampe tenue presque à plat.</span></li>
+          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>Passez la main : une surépaisseur se repère aussi au toucher.</span></li>
+          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>Cherchez quelle peinture et quelle finition ont été utilisées. Si on ne le sait pas, une retouche a davantage de risques de se voir.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-sec guide-sec--nuit" aria-labelledby="perpignan">
+    <div class="wrap">
+      <div class="guide-tete" style="margin-bottom:0">
+        <h2 id="perpignan" style="color:#fff">Un cas à Perpignan</h2>
+        <p>Ce récit est celui d’un chantier précis, pas une règle valable partout.</p>
+      </div>
+      <div class="avant-apres">
+        <figure>
+          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-avant-1280.webp" alt="Pièce vide à Perpignan : sols, murs, baies et portes sous film de protection, adhésif en bordure du plafond, spots déposés" loading="lazy" />
+          <h3>Avant</h3>
+          <figcaption>La même pièce avant la peinture du plafond : sols, murs, baies et portes sont protégés, et les spots sont déposés.</figcaption>
+        </figure>
+        <figure>
+          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" loading="lazy" />
+          <h3>Après</h3>
+          <figcaption>Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
+        </figure>
+      </div>
+      <div class="guide-recit">
+        <p>Le plafond faisait <strong>environ 45&nbsp;m²</strong>, dans une pièce vide. Il avait déjà été peint et nous sommes intervenus pour le rafraîchir.</p>
+        <p>Nous y avons constaté de nombreuses traces de rouleau, des différences de brillance, quelques surépaisseurs laissées par les bords du rouleau, perceptibles au toucher, et des trous à reprendre. Pour éviter des raccords de retouches visibles, nous avons retenu une reprise complète, à la demande du client et selon notre diagnostic.</p>
+      </div>
+      <div class="guide-jours">
+        <div class="guide-jour">
+          <h3>Premier jour</h3>
+          <ol>
+            <li>Protection complète des sols et de la totalité des murs.</li>
+            <li>Reprises ponctuelles à l’enduit de rebouchage.</li>
+            <li>Contrôle des défauts à la lampe rasante.</li>
+          </ol>
+        </div>
+        <div class="guide-jour">
+          <h3>Second jour</h3>
+          <ol>
+            <li>Ponçage de l’ensemble du plafond.</li>
+            <li>Première couche de peinture le matin.</li>
+            <li>Deuxième couche l’après-midi.</li>
+            <li>Retrait des protections et nettoyage après la dernière couche.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="guide-resultat">Deux couches de peinture mate Halosilane de HB, à l’airless, directement sur le support peint préparé, sans sous-couche pour ce chantier. <span>À la fin, nous avons jugé le résultat uniforme et sans traces.</span></p>
+    </div>
+  </section>
+
+  <section class="guide-sec" style="padding-block:56px" aria-label="Demander un devis">
+    <div class="wrap">
+      <div class="guide-cta">
+        <p>Un plafond qui marque chez vous ? Envoyez-nous une photo prise de côté.</p>
+        <div class="guide-cta__actions">
+          <a class="btn btn--nuit" href="/perpignan.html#contact">Demander un devis</a>
+          <a class="btn btn--orange js-appel" href="tel:+33650756242"><svg width="20" height="20"><use href="#i-tel"/></svg>Appeler maintenant</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-sec guide-sec--pierre" aria-labelledby="doc">
+    <div class="wrap">
+      <div class="guide-tete">
+        <h2 id="doc">Ce que disent la fiche technique et la norme</h2>
+      </div>
+      <div class="guide-comp">
+        <article class="guide-opt guide-opt--blanc">
+          <h3>La fiche technique du produit</h3>
+          <p>Pour ce produit, la fiche technique du fabricant (Habitation Bâtiment, édition 2024) renvoie à une préparation des supports selon le DTU 59.1, avec ponçage des anciennes peintures satinées ou brillantes.</p>
+          <p>Elle présente aussi le produit comme limitant les risques de reprises sur les grandes surfaces exposées aux lumières rasantes : c’est l’affirmation du fabricant.</p>
+          <p>Pour appliquer un produit, suivez toujours la fiche technique correspondante et la nature de votre support. Ce que nous avons fait à Perpignan est un retour d’expérience, pas un mode d’emploi général.</p>
+        </article>
+        <article class="guide-opt guide-opt--blanc">
+          <h3>Le DTU 59.1</h3>
+          <p>Les travaux de peinture se réfèrent au DTU 59.1, la norme des travaux de peinture du bâtiment. Elle distingue trois états de finition, A, B et C, que le devis doit préciser.</p>
+          <p>Le niveau d’exigence se choisit donc avant les travaux : mieux vaut en parler avec l’artisan au moment du devis.</p>
+          <p>Voir aussi <a class="lien" href="/realisations/peinture-interieure-maison-standing-perpignan/">le ratissage des murs et plafonds d’une maison de standing à Perpignan</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-sec guide-fin" style="padding-top:88px" aria-label="Conclusion">
+    <div class="wrap">
+      <div class="conclusion">
         <div>
           <h2>Un plafond qui marque chez vous ?</h2>
           <p>Décrivez-nous la pièce et envoyez une photo prise de côté, avec une lampe si possible. Nous vous dirons si une retouche peut suffire ou si une reprise complète est plus sûre.</p>
@@ -178,11 +344,8 @@
           <a class="btn btn--orange js-appel" href="tel:+33650756242"><svg width="20" height="20"><use href="#i-tel"/></svg>Appeler maintenant</a>
         </div>
       </div>
-
-    </div>
-    <div class="wrap prose">
-      <p><em>Nicolas Pluchart, artisan peintre — Style &amp; Déco. Publié le 6 décembre 2026.</em></p>
-      <div>
+      <div class="prose" style="margin-top:48px">
+        <p><em>Nicolas Pluchart, artisan peintre — Style &amp; Déco. Publié le 6 décembre 2026.</em></p>
         <h2>Sources</h2>
         <ul>
           <li>Fiche technique HALOSILANE, Habitation Bâtiment, édition 2024.</li>
