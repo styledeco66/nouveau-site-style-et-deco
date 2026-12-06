@@ -43,14 +43,29 @@ test("liens contextuels entre les deux guides", () => {
 
 test("guide autocollant : six questions du lecteur, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
   const html = read(GUIDES[1]);
-  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "zone-reparee"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "produits", "zone-reparee"]) assert.ok(html.includes(`id="${id}"`), id);
   const imgs = [...html.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
   assert.equal(imgs.length, 5);
   assert.equal(new Set(imgs).size, 5, "cinq photos différentes, sans répétition");
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
   const principal = html.match(/<main[\s\S]*<\/main>/)[0];
   const t = texte(principal);
-  assert.doesNotMatch(t, /DTU|€|\bm²|\bm2\b|\b\d+ ?(h|heures?|jours?|minutes?)\b|\b(deux|trois|\d+) couches\b|Perpignan|Saint-Cyprien/i, "ville, surface, durée, nombre de couches : inconnus, non écrits");
+  // Les durées, températures et nombres de couches ne viennent que des fiches des fabricants (attribués) ; la ville du chantier, la surface et la durée du chantier restent inconnues.
+  const sansFournisseur = t.replace(/Comptoir de l’Ours – CPP Lopez, (à )?Perpignan/g, "");
+  assert.doesNotMatch(sansFournisseur, /DTU|€|\bm²|\bm2\b|Perpignan|Saint-Cyprien/i, "ville, surface : inconnues, non écrites (hors fournisseur)");
+  assert.doesNotMatch(t, /\b(nous|avons)\b[^.]*\b(deux|trois|\d+) couches\b/i, "aucun nombre de couches attribué à notre chantier");
+  assert.match(t, /c’est la recommandation du fabricant, pas le détail de notre chantier/, "le nombre de couches reste attribué au fabricant");
+  assert.doesNotMatch(t, /Toupret|Farrow|Ball/, "plus de références Toupret ni Farrow & Ball");
+  assert.match(t, /Pour cette reprise, nous avons utilisé un enduit SEMIN 2 en 1, une impression Rafale et une peinture de finition GORI Top Mat\. Nous nous fournissons auprès de Comptoir de l’Ours – CPP Lopez, à Perpignan ?\./);
+  assert.match(t, /Sources et produits utilisés/);
+  for (const href of [
+    "https://www.semin.com/produits/peinture/degrossisseur/degrossissant-pr%C3%AAt-lemploi/semin-2-en-1-gl",
+    "https://www.comptoirdelours.fr/products/rafale-impression",
+    "https://comptoirdelours.fr/cdn/shop/files/FT_RAFALE_IMPRESSION_2024.pdf",
+    "http://gori.fr/goristyle-top-mat",
+    "https://www.comptoirdelours.fr/pages/store/perpignan-cpp-lopez",
+  ]) assert.ok(principal.includes(`href="${href}"`), href);
+  assert.doesNotMatch(principal, /toupret|farrow|bricozor|cmesmat|batiproduits|lespace-2b/i, "sources officielles uniquement");
   assert.doesNotMatch(principal, /guide-etape|guide-parcours|guide-kicker/, "plus de pastilles ni de capsules d'étapes");
   assert.match(t, /Peut-on repeindre uniquement la zone réparée ?/);
   assert.match(t, /C’est possible, après avoir expliqué au client le risque de raccord visible/);
