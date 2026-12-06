@@ -138,21 +138,23 @@ test("guide plafond : trois défauts, préparation, airless, deux jours, une seu
   assert.ok(main.indexOf('class="conclusion"') < main.indexOf('class="guide-docs"'));
 });
 
-test("guide placo neuf : réponse directe, questions du client, illustrations provisoires signalées, documentation officielle en fin de page, un seul bloc de devis", () => {
+test("guide placo neuf : réponse directe, questions du client, photos réelles du chantier, documentation officielle en fin de page, un seul bloc de devis", () => {
   const html = read(GUIDES[2]);
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["titre-page", "controles", "joints", "niveau", "impression", "pret"]);
+  assert.deepEqual(ids, ["titre-page", "controles", "joints", "niveau", "impression", "protection", "pret"]);
   const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(imgs.length, 2);
+  assert.deepEqual(imgs, ["placo-chantier-vue-1280.webp", "placo-chantier-chambre-1280.webp", "placo-chantier-joints-960.webp", "placo-chantier-murs-1280.webp", "placo-chantier-plafond-1280.webp", "placo-chantier-protection-960.webp"]);
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
-  assert.equal((main.match(/Illustration provisoire — à remplacer avant publication/g) || []).length, imgs.length, "chaque illustration est signalée");
+  assert.ok(!/Illustration provisoire|placo-illustration/.test(html), "plus d’illustration provisoire");
+  assert.equal((main.match(/<figcaption>/g) || []).length, imgs.length, "chaque photo a une légende");
+  assert.ok(!/humidité[^.]{0,80}5\s*(&nbsp;|\u00a0)?%/.test(texte(main.slice(0, main.indexOf('class="guide-docs"')))), "le seuil de 5 % vaut pour le béton, pas pour le placo");
   const t = texte(main.slice(0, main.indexOf('class="guide-docs"')));
   assert.ok(!/DTU|GYPSO|THEOLAUR|CAPEB|FFB/.test(t), "documents et fabricants seulement en fin de page");
   assert.equal((main.match(/Demander un devis/g) || []).length, 1);
   const docs = main.slice(main.indexOf('class="guide-docs"'));
   assert.equal((docs.match(/<tr role="row"><td/g) || []).length, 4);
-  for (const u of ["ffbatiment.fr/actualites-batiment/actualite-bam/supports-neufs-peinture-interieure-fiche-criteres-acceptation", "GuideInterface-mpi-mpd-2023-bat.pdf", "303_Plaquiste_peintre_qui_doit", "fiche-technique-sous-couche-gypso.pdf", "fiche-technique-peinture-impression-sous-couche-interieure-theodore-peintures.pdf"]) assert.ok(docs.includes(u), u);
+  for (const u of ["ffbatiment.fr/actualites-batiment/actualite-bam/supports-neufs-peinture-interieure-fiche-criteres-acceptation", "GuideInterface-mpi-mpd-2023-bat.pdf", "303_Plaquiste_peintre_qui_doit", "fiche-technique-sous-couche-gypso.pdf", "fiche-technique-peinture-impression-sous-couche-interieure-theodore-peintures.pdf", "FT_HALOPRIM_2024_10098578"]) assert.ok(docs.includes(u), u);
   assert.ok(main.includes('href="/conseils/traces-plafond-peinture/"'));
   assert.ok(read(GUIDES[0]).includes('href="/conseils/placo-neuf-avant-peinture/"'), "le guide plafond renvoie vers le placo");
   assert.ok(read("sitemap.xml").includes("https://styleetdeco.fr/conseils/placo-neuf-avant-peinture/"));
