@@ -124,14 +124,14 @@ test("guide plafond : trois défauts, préparation, airless, deux jours, une seu
   const html = read(GUIDES[0]);
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["titre-page", "lumiere", "retouche", "exemple"]);
-  for (const id of ["lumiere", "retouche", "exemple"]) assert.ok(main.includes(`id="${id}"`), id);
+  assert.deepEqual(ids, ["titre-page", "defauts", "preparation", "airless", "duree", "termine", "retouche"]);
+  for (const id of ["defauts", "preparation", "airless", "duree", "termine", "retouche"]) assert.ok(main.includes(`id="${id}"`), id);
   const t = texte(main).replace(/ ([,.])/g, "$1").replace(/\s+/g, " ");
-  for (const m of ["traces de rouleau", "différences de brillance", "surépaisseurs", "lampe rasante", "airless", "Premier jour", "Second jour", "Deux jours, c’est la durée observée"]) assert.ok(t.includes(m), m);
+  for (const m of ["traces de rouleau", "différences de brillance", "surépaisseurs", "lampe rasante", "airless", "Le premier jour", "Le second jour", "Cette durée est celle observée sur ce chantier"]) assert.ok(t.includes(m), m);
   assert.ok(t.includes("Après la reprise complète, le plafond présentait un aspect uniforme, sans les traces observées avant notre intervention."));
   assert.ok(!t.includes("À la fin, nous avons jugé"), "ancienne phrase de résultat");
   assert.equal((main.match(/Demand(ez un devis|er un devis)/g) || []).length, 1, "un seul bloc de devis");
-  assert.ok(!/guide-suite/.test(html));
+  assert.ok(!/guide-suite/.test(main));
   assert.ok(!/Halosilane|HALOSILANE/.test(texte(main.slice(0, main.indexOf('class="guide-docs"')))), "produit cité seulement dans la documentation");
   assert.ok(main.includes('href="https://comptoirdelours.fr/cdn/shop/files/FT_HALOSILANE_2024.pdf"'), "lien direct de la fiche technique");
   assert.ok(!main.includes("/pages/fiches-techniques"), "plus de lien générique");

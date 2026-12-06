@@ -89,8 +89,6 @@
 .guide-facteurs div{border-top:2px solid var(--trait);padding:16px 0 20px}
 .guide-facteurs dt{font-weight:800;color:var(--nuit);font-size:19px}
 .guide-facteurs dd{margin:6px 0 0;color:var(--ardoise);font-size:16px}
-.guide-facteurs--trois{grid-template-columns:minmax(0,1fr)}
-.guide-facteurs--trois dd{font-size:17px;line-height:1.55}
 .guide-reponse{margin:0 0 28px;padding:4px 0 4px 24px;border-left:5px solid var(--orange);font-size:clamp(21px,2.1vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--nuit)}
 .guide-verifs{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
 .guide-verifs li{display:flex;gap:12px;align-items:flex-start;font-size:18px;color:var(--ardoise)}
@@ -100,14 +98,14 @@
 .guide-recit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
 .guide-recit p{margin:0 0 18px;font-size:18px;color:var(--brume)}
 .guide-recit strong{color:#fff}
-.guide-recit--lecture{display:block;max-width:720px;margin-top:56px}
-.guide-jour{margin-top:40px}
-.guide-recit--lecture .guide-jour:first-child{margin-top:0}
-.guide-jour h3{margin:0 0 12px;font-size:22px;font-weight:800;line-height:1.2;color:#fff}
-.guide-recit--lecture .guide-jour p{margin:0 0 16px;font-size:18px;line-height:1.6;color:var(--brume)}
-.guide-recit--lecture .guide-jour p:last-child{margin-bottom:0}
+.guide-jours{display:grid;gap:28px}
+.guide-jour h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#fff}
+.guide-jour p{margin:0;font-size:17px;color:var(--brume)}
+.guide-jour ul{list-style:none;margin:10px 0 0;padding:0}
+.guide-jour li{padding:12px 0;border-top:1px solid rgba(255,255,255,.16);color:var(--brume)}
 .guide-resultat{margin:48px 0 0;font-size:clamp(19px,1.9vw,23px);font-weight:700;line-height:1.4;color:#fff;max-width:60ch}
 .guide-resultat span{color:var(--orange)}
+.guide-suite{margin:20px 0 0;font-size:18px;color:var(--brume)}
 .guide-fin{padding-block:72px 56px}
 @media (min-width:721px){
   .flottant .btn{width:58px;padding:0;gap:0;font-size:0;border-radius:999px;justify-content:center;transition:width .25s ease,padding .25s ease}
@@ -123,6 +121,46 @@
 }
 @media (max-width:640px){
   .guide-facteurs{grid-template-columns:minmax(0,1fr)}
+}
+.guide-h1--court .acc{white-space:nowrap}
+.guide-hero--avap{grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+.guide-hero--avap .guide-hero__texte{max-width:780px}
+.guide-avap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.guide-avap figure{margin:0}
+.guide-avap img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.guide-avap figcaption{margin-top:12px;font-size:15px;font-weight:600;color:var(--brume)}
+.guide-art{padding-block:56px 40px}
+.guide-art article{max-width:960px;margin:0}
+.guide-col{max-width:720px;margin:52px 0 0}
+.guide-col:first-child{margin-top:0}
+.guide-col h2{margin:0 0 16px;font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+.guide-col p{margin:0 0 18px;font-size:18px;line-height:1.6;color:var(--ardoise)}
+.guide-col p:last-child{margin-bottom:0}
+.guide-col strong{color:var(--nuit)}
+.guide-col ul{list-style:none;margin:6px 0 22px;padding:0;display:grid;gap:14px}
+.guide-col li{font-size:18px;line-height:1.55;color:var(--ardoise);padding-left:16px;border-left:3px solid var(--orange)}
+.guide-fig{margin:32px 0 0;max-width:960px}
+.guide-fig img,.guide-cote img,.guide-duo-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 18px 44px -26px rgba(11,35,65,.5)}
+.guide-fig figcaption,.guide-cote figcaption,.guide-duo-photos figcaption{margin-top:10px;font-size:14px;color:var(--ardoise);max-width:62ch}
+.guide-cote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:44px;align-items:start;max-width:960px;margin:52px 0 0}
+.guide-cote .guide-col{margin:0;max-width:none}
+.guide-cote figure{margin:0}
+.guide-cote img{aspect-ratio:3/4}
+.guide-duo-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:960px;margin:28px 0 0}
+.guide-duo-photos figure{margin:0}
+.guide-final{padding-block:52px 0}
+.guide-sec--retouche{padding-block:56px;margin-top:56px}
+@media (max-width:900px){
+  .guide-cote{grid-template-columns:minmax(0,1fr);gap:28px}
+  .guide-cote figure{max-width:340px}
+  .guide-art{padding-block:40px 28px}
+  .guide-col{margin-top:40px}
+}
+@media (max-width:640px){
+  .guide-h1--court{font-size:clamp(22px,6vw,27px)}
+  .guide-duo-photos{grid-template-columns:minmax(0,1fr)}
+  .guide-avap{grid-template-columns:minmax(0,1fr);gap:18px}
+  .guide-hero--avap{gap:22px}
 }
 </style>
 </head>
@@ -176,109 +214,101 @@
   <section class="entete-page" aria-labelledby="titre-page">
     <div class="wrap">
       <ol class="fil" aria-label="Fil d'Ariane"><li><a href="/">Accueil</a></li><li><a href="/conseils/">Conseils</a></li><li aria-current="page">Traces sur un plafond après peinture</li></ol>
-      <div class="guide-hero">
-        <div>
+      <div class="guide-hero guide-hero--avap">
+        <div class="guide-hero__texte">
           <p class="guide-mention">Guide conseil</p>
           <h1 class="d guide-h1" id="titre-page"><span>Traces sur un plafond après peinture&nbsp;:</span> <span class="acc">retouche ou reprise complète&nbsp;?</span></h1>
           <p class="entete-page__intro guide-intro guide-intro--accroche">Une retouche localisée est possible, mais d’après notre expérience, <strong>elle reste rarement invisible</strong>.</p>
           <p class="entete-page__intro guide-intro" style="margin-top:12px">Pour un rendu homogène, nous conseillons en général de <strong>repeindre tout le plafond de la pièce</strong>.</p>
-          <p class="petit-texte" style="margin-top:22px;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
         </div>
-        <figure>
-          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" />
-          <figcaption>Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
-        </figure>
+        <div class="guide-avap">
+          <figure>
+            <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-avant-1280.webp" alt="Pièce vide à Perpignan : sols, murs, baies et portes sous film de protection, adhésif en bordure du plafond, spots déposés" />
+            <figcaption>Avant la peinture du plafond</figcaption>
+          </figure>
+          <figure>
+            <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" />
+            <figcaption>Après la reprise complète</figcaption>
+          </figure>
+        </div>
+        <p class="petit-texte" style="margin:0;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
       </div>
     </div>
   </section>
 
-  <section class="guide-sec" aria-labelledby="lumiere">
-    <div class="wrap guide-split">
-      <h2 id="lumiere">Trois défauts que la <span class="acc-h">lumière</span> révèle</h2>
-      <div class="guide-texte">
-        <p>Un plafond qui « marque » n’a pas toujours un seul défaut. Sur le chantier que nous racontons plus bas, nous en avons relevé trois. Ils n’ont pas le même effet sur l’œil, et il vaut mieux les distinguer.</p>
-        <dl class="guide-facteurs guide-facteurs--trois">
-          <div><dt>Les traces de rouleau</dt><dd>Ce sont les passes du rouleau qui restent lisibles : un changement de sens, une reprise là où la peinture avait déjà commencé à sécher. On les voit comme des bandes ou des zones légèrement différentes.</dd></div>
-          <div><dt>Les différences de brillance</dt><dd>Un même blanc ne renvoie pas toujours la lumière de la même façon d’une zone à l’autre. Vue de côté, une partie du plafond paraît plus brillante, une autre plus mate.</dd></div>
-          <div><dt>Les surépaisseurs</dt><dd>Ce sont de petits reliefs, par exemple l’arête laissée par le bord d’un rouleau. Sur ce plafond, nous les sentions aussi au toucher. De côté, même un relief très fin porte une petite ombre qui le fait ressortir.</dd></div>
-        </dl>
-        <p>Ces trois défauts se voient surtout quand <strong>la lumière arrive de côté</strong> : baie vitrée, soleil bas en fin de journée, lampe posée au sol. Les reliefs portent alors une ombre, les zones brillantes un reflet, et les passes de rouleau se lisent d’un coup.</p>
-        <p>En pleine lumière, de face, les mêmes marques passent souvent inaperçues. Un plafond qui paraissait correct à midi peut donc marquer en fin de journée.</p>
-      </div>
-    </div>
-  </section>
+  <div class="wrap guide-art">
+    <article>
 
-  <section class="guide-sec guide-sec--pierre" aria-labelledby="retouche">
-    <div class="wrap guide-split">
-      <h2 id="retouche">La <span class="acc-h">retouche</span>&nbsp;: ses limites et votre choix</h2>
-      <div class="guide-texte">
-        <p>Quand les défauts sont localisés, on pense d’abord à une retouche. Elle est possible, et nous la faisons si vous la demandez. Mais une zone repeinte dans un plafond déjà peint doit ressembler à l’ancienne sur quatre points. <strong>Tous les blancs ne sont pas identiques</strong>.</p>
-        <dl class="guide-facteurs">
-          <div><dt>La teinte</dt><dd>Deux blancs qui semblent identiques peuvent se distinguer une fois secs.</dd></div>
-          <div><dt>L’aspect</dt><dd>Mat, velours ou satiné : la peinture ne renvoie pas la lumière de la même façon. C’est la brillance.</dd></div>
-          <div><dt>La texture</dt><dd>Le relief laissé par l’outil et par la préparation.</dd></div>
-          <div><dt>Le vieillissement</dt><dd>Une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</dd></div>
-        </dl>
-        <p style="margin-top:24px">Chacun de ces écarts est faible, mais la lumière de côté les additionne. Une zone retouchée peut sembler correcte de face, puis se dessiner comme une tache, avec un contour, quand la lumière change.</p>
-        <p class="guide-reponse">Si vous cherchez un plafond homogène, le choix le plus sûr reste <span class="mot-or">la reprise complète</span> : tout le plafond de la pièce, d’un mur à l’autre.</p>
-        <p>La reprise complète supprime le problème du raccord : il n’y a plus de limite à l’intérieur de la surface, la peinture s’arrête aux angles, là où l’œil attend un changement.</p>
-        <p>Le choix vous revient. Avant une retouche, nous vous expliquons ses limites et le risque qu’elle reste visible. Vous décidez ensuite en connaissance de cause, et nous faisons ce que vous avez choisi.</p>
+      <section class="guide-col" aria-labelledby="defauts">
+        <h2 id="defauts">Quels défauts <span class="acc-h">la lumière</span> révèle-t-elle sur un plafond&nbsp;?</h2>
+        <p>Un plafond qui « marque » n’a pas toujours un seul défaut. Celui que nous racontons ici faisait environ 45&nbsp;m², dans une pièce vide. Il avait déjà été peint et nous sommes intervenus pour le rafraîchir. Nous y avons relevé trois défauts, qui n’ont pas le même effet sur l’œil.</p>
+        <ul>
+          <li><strong>Les traces de rouleau.</strong> Ce sont les passes du rouleau qui restent lisibles : un changement de sens, une reprise là où la peinture avait déjà commencé à sécher. On les voit comme des bandes ou des zones légèrement différentes.</li>
+          <li><strong>Les différences de brillance.</strong> Un même blanc ne renvoie pas toujours la lumière de la même façon d’une zone à l’autre. Vue de côté, une partie du plafond paraît plus brillante, une autre plus mate.</li>
+          <li><strong>Les surépaisseurs.</strong> Ce sont de petits reliefs, par exemple l’arête laissée par le bord d’un rouleau. Ici, nous les sentions aussi au toucher. De côté, même un relief très fin porte une petite ombre qui le fait ressortir.</li>
+        </ul>
+        <p class="guide-chapo">Ces trois défauts se voient surtout quand la lumière arrive de côté : baie vitrée, soleil bas en fin de journée, lampe posée au sol.</p>
+        <p>Les reliefs portent alors une ombre, les zones brillantes un reflet, et les passes de rouleau se lisent d’un coup. <strong>En pleine lumière, de face, les mêmes marques passent souvent inaperçues</strong> : un plafond qui paraissait correct à midi peut marquer en fin de journée. Il y avait aussi des trous à reprendre.</p>
+      </section>
+
+      <section class="guide-col" aria-labelledby="preparation">
+        <h2 id="preparation">Comment <span class="acc-h">préparer</span> un plafond déjà peint&nbsp;?</h2>
+        <p class="guide-chapo">Sur un plafond déjà peint, la préparation compte autant que la peinture.</p>
+        <p>Nous avons d’abord <strong>protégé entièrement les sols et la totalité des murs</strong>. Le travail porte sur le plafond, mais la peinture, surtout quand elle est projetée, peut se déposer plus bas : la protection couvre donc les murs en entier, pas seulement leur haut.</p>
+        <p>Nous avons ensuite repris les trous et les défauts un par un à l’enduit de rebouchage. Reboucher avant de peindre évite qu’un creux ressorte sous la nouvelle peinture.</p>
+        <p>Nous avons contrôlé le plafond à la lampe rasante. En l’éclairant de côté, on reproduit l’effet de la lumière d’une baie vitrée : on repère les défauts avant la peinture, quand il est encore simple de les corriger.</p>
+        <p>Nous avons enfin <strong>poncé l’ensemble du plafond</strong>, reprises à l’enduit comprises. Le ponçage rend la surface plus lisse et prépare le support à recevoir la peinture.</p>
+      </section>
+
+      <section class="guide-col" aria-labelledby="airless">
+        <h2 id="airless">Pourquoi appliquer la peinture <span class="acc-h">à l’airless</span>&nbsp;?</h2>
+        <p>Nous avons appliqué deux couches de peinture mate à l’airless, un matériel qui projette la peinture sous pression. Nous l’avons retenu sur ce chantier pour <strong>chercher un rendu homogène</strong> et limiter les marques d’application.</p>
+        <p>La contrepartie, c’est la projection : de fines gouttelettes peuvent retomber au-delà de la zone visée. C’est pourquoi la protection complète de la pièce va avec cette méthode.</p>
+        <p>La finition est mate. Le mat renvoie peu la lumière : il atténue les différences de brillance, ce qui aide à garder un plafond uniforme.</p>
+      </section>
+
+      <section class="guide-col" aria-labelledby="duree">
+        <h2 id="duree">Combien de <span class="acc-h">temps</span> le chantier a-t-il demandé&nbsp;?</h2>
+        <p class="guide-chapo">Deux jours, pour environ 45&nbsp;m² dans une pièce vide dont le plafond avait déjà été peint.</p>
+        <p><strong>Le premier jour</strong> : protection des sols et des murs, reprises à l’enduit de rebouchage, contrôle à la lampe rasante. <strong>Le second jour</strong> : ponçage de l’ensemble du plafond, première couche le matin, seconde l’après-midi, puis retrait des protections et nettoyage après la dernière couche.</p>
+        <p>Cette durée est celle observée sur ce chantier. Ce n’est pas un délai valable pour tous les plafonds : un autre peut demander plus ou moins de temps.</p>
+      </section>
+
+      <section class="guide-col" aria-labelledby="termine">
+        <h2 id="termine">Le plafond <span class="acc-h">terminé</span></h2>
+        <p class="guide-chapo">Après la reprise complète, le plafond présentait un aspect uniforme, sans les traces observées avant notre intervention.</p>
+      </section>
+
+    </article>
+  </div>
+
+  <section class="guide-sec--retouche guide-sec--pierre" aria-labelledby="retouche">
+    <div class="wrap">
+      <div style="max-width:960px;margin:0">
+      <div class="guide-col" style="margin-top:0">
+        <h2 id="retouche">Peut-on faire <span class="acc-h">une retouche</span> à la place&nbsp;?</h2>
+        <p><strong>C’est possible, si vous le demandez.</strong> Mais une zone repeinte dans un plafond déjà peint doit ressembler à l’ancienne sur quatre points, et tous les blancs ne sont pas identiques.</p>
+        <ul>
+          <li><strong>La teinte.</strong> Deux blancs qui semblent identiques peuvent se distinguer une fois secs.</li>
+          <li><strong>L’aspect.</strong> Mat, velours ou satiné : la peinture ne renvoie pas la lumière de la même façon. C’est la brillance.</li>
+          <li><strong>La texture.</strong> Le relief laissé par l’outil et par la préparation.</li>
+          <li><strong>Le vieillissement.</strong> Une peinture ancienne n’a plus tout à fait la teinte ni l’aspect d’une peinture neuve.</li>
+        </ul>
+        <p>Chacun de ces écarts est faible, mais la lumière de côté les additionne : une zone retouchée peut sembler correcte de face, puis se dessiner comme une tache, avec un contour, quand la lumière change. <strong>D’après notre expérience, une retouche parfaitement invisible reste très rare.</strong></p>
+        <p>Pour un rendu homogène, nous conseillons en général la reprise complète : tout le plafond de la pièce, d’un mur à l’autre. Il n’y a plus de raccord à cacher, la peinture s’arrête aux angles, là où l’œil attend un changement.</p>
+        <p>Le choix vous revient. Avant une retouche, nous vous expliquons ses limites et le risque qu’elle reste visible. Vous décidez ensuite, et nous faisons ce que vous avez choisi. Sur ce chantier, le client souhaitait un plafond propre : nous avons retenu une reprise complète, à sa demande et selon notre diagnostic.</p>
         <p>Pour vous faire une idée avant de décider :</p>
-        <ul class="guide-verifs">
-          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>regardez la zone sous plusieurs angles, avec une lampe tenue presque à plat ;</span></li>
-          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>passez la main : une surépaisseur se repère aussi au toucher ;</span></li>
-          <li><svg width="20" height="20" aria-hidden="true"><use href="#i-coche"/></svg><span>cherchez quelle peinture et quelle finition ont été utilisées. Si on ne le sait pas, une retouche a davantage de risques de se voir.</span></li>
+        <ul>
+          <li>regardez la zone sous plusieurs angles, avec une lampe tenue presque à plat ;</li>
+          <li>passez la main : une surépaisseur se repère aussi au toucher ;</li>
+          <li>cherchez quelle peinture et quelle finition ont été utilisées. Si on ne le sait pas, une retouche a davantage de risques de se voir.</li>
         </ul>
       </div>
+      </div>
     </div>
   </section>
 
-  <section class="guide-sec guide-sec--nuit" aria-labelledby="exemple">
-    <div class="wrap">
-      <h2 class="guide-titre" id="exemple">Un exemple&nbsp;: <span class="acc-h">un plafond de 45&nbsp;m² à Perpignan</span></h2>
-      <p class="guide-note">Ce récit est celui d’un chantier précis, pas une règle valable partout.</p>
-      <div class="avant-apres">
-        <figure>
-          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-avant-1280.webp" alt="Pièce vide à Perpignan : sols, murs, baies et portes sous film de protection, adhésif en bordure du plafond, spots déposés" loading="lazy" />
-          <h3>Avant</h3>
-          <figcaption>La même pièce avant la peinture du plafond : sols, murs, baies et portes sont protégés, et les spots sont déposés.</figcaption>
-        </figure>
-        <figure>
-          <img width="1280" height="960" src="../../assets/images/peinture-plafond-perpignan-apres-1280.webp" alt="Pièce à Perpignan après la peinture du plafond : plafond blanc, spots encastrés remis en place, deux baies vitrées coulissantes" loading="lazy" />
-          <h3>Après</h3>
-          <figcaption>Une pièce à Perpignan après la peinture du plafond, spots remis en place.</figcaption>
-        </figure>
-      </div>
-      <div class="guide-recit guide-recit--lecture">
-        <div class="guide-jour">
-          <h3>Ce que nous avons trouvé</h3>
-          <p>Le plafond faisait <strong>environ 45&nbsp;m²</strong>, dans une pièce vide. Il avait déjà été peint : nous sommes intervenus pour le rafraîchir.</p>
-          <p>À l’examen, nous avons relevé de nombreuses traces de rouleau, des différences de brillance, quelques surépaisseurs laissées par les bords du rouleau, perceptibles au toucher, et des trous à reprendre. Les trois défauts étaient réunis sur le même plafond. Le client souhaitait un plafond propre : nous avons retenu une reprise complète, à sa demande et selon notre diagnostic.</p>
-        </div>
-        <div class="guide-jour">
-          <h3>Premier jour&nbsp;: protéger, reboucher, contrôler</h3>
-          <p>Nous avons commencé par protéger entièrement les sols et la totalité des murs de la pièce. Le travail porte sur le plafond, mais la peinture, surtout quand elle est projetée, peut se déposer plus bas : la protection couvre donc les murs en entier, pas seulement leur haut.</p>
-          <p>Nous avons ensuite repris les trous et les défauts un par un à l’enduit de rebouchage. Reboucher avant de peindre évite qu’un creux ressorte sous la nouvelle peinture.</p>
-          <p>Nous avons enfin contrôlé le plafond à la lampe rasante. En l’éclairant de côté, on reproduit l’effet de la lumière d’une baie vitrée : on repère les défauts avant la peinture, quand il est encore simple de les corriger.</p>
-        </div>
-        <div class="guide-jour">
-          <h3>Le choix de l’airless</h3>
-          <p>Nous avons appliqué la peinture à l’airless, un matériel qui projette la peinture sous pression. Nous l’avons retenu sur ce chantier pour chercher un rendu homogène et limiter les marques d’application.</p>
-          <p>La contrepartie, c’est la projection : de fines gouttelettes peuvent retomber au-delà de la zone visée. C’est pourquoi la protection complète de la pièce, posée la veille, va avec cette méthode.</p>
-          <p>La finition est une peinture mate. Le mat renvoie peu la lumière : il atténue les différences de brillance, ce qui aide à garder un plafond uniforme.</p>
-        </div>
-        <div class="guide-jour">
-          <h3>Second jour&nbsp;: poncer, puis deux couches</h3>
-          <p>La journée a commencé par le ponçage de l’ensemble du plafond, reprises à l’enduit comprises. Il rend la surface plus lisse et prépare le support à recevoir la peinture.</p>
-          <p>Nous avons ensuite appliqué une première couche le matin, puis une seconde l’après-midi. Après la dernière couche, nous avons retiré les protections et nettoyé la pièce.</p>
-          <p>Deux jours, c’est la durée observée sur ce chantier : 45&nbsp;m², pièce vide, plafond déjà peint. Ce n’est pas un délai valable pour tous les plafonds, un autre peut demander plus ou moins de temps.</p>
-        </div>
-      </div>
-      <p class="guide-resultat">Après la reprise complète, le plafond présentait <span>un aspect uniforme</span>, sans les traces observées avant notre intervention.</p>
-    </div>
-  </section>
-
-  <section class="guide-sec guide-fin" aria-label="Conclusion">
+  <section class="guide-fin" style="padding-block:56px 40px" aria-label="Conclusion">
     <div class="wrap">
       <div class="conclusion">
         <div>
