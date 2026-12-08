@@ -1,4 +1,4 @@
-// Rubrique Conseils : page /conseils/, deux guides reliés, lien « Conseils » dans tous les pieds de page.
+// Rubrique Conseils : page /conseils/, guides reliés, lien « Conseils » dans tous les pieds de page.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -12,7 +12,7 @@ const pages = (dir = "") => readdirSync(join(ROOT, dir)).flatMap((n) => {
   if (n === "node_modules" || n === "assets") return [];
   return statSync(join(ROOT, rel)).isDirectory() ? pages(rel) : rel.endsWith(".html") ? [rel] : [];
 });
-const GUIDES = ["conseils/traces-plafond-peinture/index.html", "conseils/peinture-arrachee-autocollant-mur/index.html", "conseils/placo-neuf-avant-peinture/index.html"];
+const GUIDES = ["conseils/traces-plafond-peinture/index.html", "conseils/peinture-arrachee-autocollant-mur/index.html", "conseils/placo-neuf-avant-peinture/index.html", "conseils/preparer-mur-apres-detapissage/index.html"];
 const texte = (html) => html.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("pied de page : toute page qui en a un contient le lien « Conseils » vers /conseils/ (pied de référence : accueil)", () => {
@@ -176,4 +176,31 @@ test("présentation des photos : chaque image des guides a une légende et se pl
   const plafond = read(GUIDES[0]);
   assert.ok(plafond.indexOf("peinture-plafond-perpignan-avant-1280.webp\" alt") > plafond.indexOf('id="preparation"'), "la pièce protégée illustre la préparation");
   assert.ok(plafond.lastIndexOf("peinture-plafond-perpignan-apres-1280.webp") > plafond.indexOf('id="termine"'), "le résultat illustre la fin du chantier");
+});
+
+test("guide détapissage : questions du client, seuls faits publiés du chantier, photos légendées, documentation en fin de page, un seul bloc de devis", () => {
+  const html = read(GUIDES[3]);
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ["titre-page", "examiner", "colle", "fixer", "choisir", "apres-enduit", "termine", "direct"]);
+  const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(imgs.length, 5);
+  for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images", i)), i);
+  assert.equal((main.match(/<figcaption>/g) || []).length, imgs.length);
+  const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"][0];
+  assert.deepEqual(article.image.map((u) => u.split("/assets/images/")[1]), imgs, "les photos visibles sont déclarées");
+  const recit = texte(main.slice(0, main.indexOf('class="guide-docs"')));
+  assert.doesNotMatch(recit, /Toupret|Tollens|SEMIN|HALOPRIM|GORI|DTU|€|\bm²/, "ni marque, ni prix, ni surface dans le récit");
+  // Gestes non confirmés sur ce chantier : lavage de la colle, rebouchage, ponçage, seconde impression.
+  assert.doesNotMatch(recit, /(nous avons|à Saint-Cyprien,)[^.]*\b(lavé|lessivé|poncé|rebouché)\b/i);
+  assert.equal((recit.match(/20 ans/g) || []).length, 1, "le fait du papier de 20 ans est dit une fois");
+  assert.equal((main.match(/Demander un devis/g) || []).length, 1);
+  assert.ok(main.includes("<h2 id=\"documentation\">Documentation</h2>"), "aucun produit annoncé tant qu'ils ne sont pas confirmés");
+  for (const u of ["/realisations/peinture-piece-de-vie-saint-cyprien/", "/peintre-saint-cyprien/", "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/"]) assert.ok(main.includes(`href="${u}"`), u);
+  assert.ok(read(GUIDES[1]).includes('href="/conseils/preparer-mur-apres-detapissage/"'), "le guide autocollant renvoie vers celui-ci");
+  assert.ok(read("sitemap.xml").includes("https://styleetdeco.fr/conseils/preparer-mur-apres-detapissage/"));
+});
+
+test("rubrique Conseils : le mot « net » est banni des textes (règle du dirigeant)", () => {
+  for (const f of ["conseils/index.html", ...GUIDES]) assert.doesNotMatch(texte(read(f)), /(?<![\p{L}-])(net|nets|nette|nettes)(?![\p{L}-])/iu, f);
 });
