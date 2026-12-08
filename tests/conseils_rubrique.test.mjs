@@ -41,12 +41,12 @@ test("liens contextuels entre les deux guides", () => {
   assert.ok(read(GUIDES[1]).includes('href="/conseils/traces-plafond-peinture/"'));
 });
 
-test("guide autocollant : six questions du lecteur, cinq photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
+test("guide autocollant : six questions du lecteur, six photos présentes, aucun fait inconnu ni norme dans le texte public", () => {
   const html = read(GUIDES[1]);
   for (const id of ["examiner", "contour", "etendue", "impression", "mur-entier", "termine", "zone-reparee", "documentation"]) assert.ok(html.includes(`id="${id}"`), id);
   const imgs = [...html.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(imgs.length, 5);
-  assert.equal(new Set(imgs).size, 5, "cinq photos différentes, sans répétition");
+  assert.equal(imgs.length, 6);
+  assert.equal(new Set(imgs).size, 6, "six vues différentes, sans répétition de fichier");
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
   const principal = html.match(/<main[\s\S]*<\/main>/)[0];
   const t = texte(principal);
@@ -57,7 +57,8 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   assert.doesNotMatch(t, /Toupret|Farrow|Ball|Rafale/, "plus de références Toupret, Farrow & Ball ni Rafale");
   assert.match(t, /HALOPRIM/);
   assert.match(principal.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Peinture arrachée sur un mur/, "titre court et direct");
-  assert.match(principal, /Après le retrait de l’enseigne[\s\S]*Après réparation et peinture/, "avant/après dans l'ouverture");
+  assert.ok(principal.indexOf("autocollant-avant-serre") < principal.indexOf('id="examiner"'), "la situation de départ ouvre le guide");
+  assert.ok(principal.indexOf("autocollant-mur-apres") > principal.indexOf('id="termine"'), "le résultat est montré à côté de son explication");
   assert.match(t, /Pour ce chantier, nous avons utilisé l’enduit SEMIN 2 en 1 G&amp;L, l’impression HALOPRIM HB et la peinture GORI Top Mat\./);
   assert.equal((t.match(/CPP Lopez/g) || []).length, 1, "le fournisseur n'est mentionné qu'une fois");
   assert.match(t, /Produits utilisés et documentation/);
@@ -81,7 +82,7 @@ test("guide autocollant : six questions du lecteur, cinq photos présentes, aucu
   assert.ok(principal.includes('href="/conseils/traces-plafond-peinture/"'));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const article = ld["@graph"].find((b) => b["@type"] === "Article");
-  assert.equal(article.image.length, 5, "les cinq photos visibles sont déclarées");
+  assert.deepEqual(article.image.map((u) => u.split("/").pop()), imgs, "les photos visibles sont déclarées");
 });
 
 test("guide plafond : plus de norme DTU ni de précision « sans sous-couche » dans le texte public", () => {
@@ -144,7 +145,7 @@ test("guide placo neuf : réponse directe, questions du client, photos réelles 
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ["titre-page", "controles", "joints", "niveau", "impression", "protection", "pret"]);
   const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/conseils\/([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(imgs, ["placo-chantier-vue-1280.webp", "placo-chantier-chambre-1280.webp", "placo-chantier-joints-960.webp", "placo-schema-planeite.svg", "placo-schema-joint.svg", "placo-chantier-plafond-1280.webp", "placo-chantier-protection-960.webp"]);
+  assert.deepEqual(imgs, ["placo-chantier-vue-1280.webp", "placo-chantier-joints-960.webp", "placo-schema-planeite.svg", "placo-mur-lumiere-900.webp", "placo-schema-joint.svg", "placo-plafond-croisements-800.webp", "placo-chantier-protection-960.webp"]);
   for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images/conseils", i)), i);
   assert.ok(!/Illustration provisoire|placo-illustration/.test(html), "plus d’illustration provisoire");
   assert.equal((main.match(/<figcaption>/g) || []).length, imgs.length, "chaque photo a une légende");
@@ -164,4 +165,15 @@ test("guide placo neuf : réponse directe, questions du client, photos réelles 
   assert.ok(main.includes('href="/conseils/traces-plafond-peinture/"'));
   assert.ok(read(GUIDES[0]).includes('href="/conseils/placo-neuf-avant-peinture/"'), "le guide plafond renvoie vers le placo");
   assert.ok(read("sitemap.xml").includes("https://styleetdeco.fr/conseils/placo-neuf-avant-peinture/"));
+});
+
+test("présentation des photos : chaque image des guides a une légende et se place près de son explication", () => {
+  for (const f of GUIDES) {
+    const main = read(f).match(/<main[\s\S]*<\/main>/)[0];
+    assert.equal((main.match(/<figcaption>/g) || []).length, (main.match(/<img /g) || []).length, `${f} : une légende par image`);
+    assert.doesNotMatch(main, /class="guide-avap"/, `${f} : plus de grand avant/après en ouverture`);
+  }
+  const plafond = read(GUIDES[0]);
+  assert.ok(plafond.indexOf("peinture-plafond-perpignan-avant-1280.webp\" alt") > plafond.indexOf('id="preparation"'), "la pièce protégée illustre la préparation");
+  assert.ok(plafond.lastIndexOf("peinture-plafond-perpignan-apres-1280.webp") > plafond.indexOf('id="termine"'), "le résultat illustre la fin du chantier");
 });

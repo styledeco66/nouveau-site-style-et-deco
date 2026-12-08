@@ -66,7 +66,7 @@
   </script>
   <link rel="preload" href="../../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../assets/css/style.css?v=a27abfa6fb" />
-<link rel="stylesheet" href="../../assets/css/conseils.css?v=f0413b41ac" />
+<link rel="stylesheet" href="../../assets/css/conseils.css?v=875c730989" />
 <style>
 /* Mise en page propre à ce guide : mêmes couleurs, polices et boutons que le site */
 .guide-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
@@ -217,23 +217,17 @@
   <section class="entete-page" aria-labelledby="titre-page">
     <div class="wrap">
       <ol class="fil" aria-label="Fil d'Ariane"><li><a href="/">Accueil</a></li><li><a href="/conseils/">Conseils</a></li><li aria-current="page">Placo neuf avant peinture</li></ol>
-      <div class="guide-hero guide-hero--avap">
+      <div class="guide-hero guide-hero--une">
         <div class="guide-hero__texte">
           <p class="guide-mention">Guide conseil</p>
           <h1 class="d guide-h1" id="titre-page"><span>Placo neuf</span> <span class="acc">Que contrôler avant de peindre&nbsp;?</span></h1>
           <p class="entete-page__intro guide-intro guide-intro--accroche">Un placo neuf n’est pas prêt à peindre dès que les joints sont faits. <strong>Avant la première couche, il se contrôle.</strong></p>
           <p class="entete-page__intro guide-intro" style="margin-top:12px">Voici ce qui se vérifie sur le support, les joints et la surface, et pourquoi <strong>le niveau de finition prévu</strong> décide de la préparation.</p>
         </div>
-        <div class="guide-avap">
-          <figure>
-            <img width="1280" height="960" src="../../assets/images/conseils/placo-chantier-vue-1280.webp" alt="Grande pièce de vie : plafond et murs en plaques de plâtre aux joints enduits, sol en partie couvert d’un film plastique" />
-            <figcaption>Pièce de vie : plafond et murs en plaques de plâtre, joints enduits</figcaption>
-          </figure>
-          <figure>
-            <img width="1280" height="960" src="../../assets/images/conseils/placo-chantier-chambre-1280.webp" alt="Chambre : plafond et murs en plaques de plâtre avec des bandes d’enduit sur les joints, porte-fenêtre au fond et film plastique au sol" loading="lazy" />
-            <figcaption>Chambre : bandes d’enduit sur les joints, film plastique au sol</figcaption>
-          </figure>
-        </div>
+        <figure>
+          <img width="1280" height="960" src="../../assets/images/conseils/placo-chantier-vue-1280.webp" alt="Grande pièce de vie : plafond et murs en plaques de plâtre aux joints enduits, sol en partie couvert d’un film plastique" />
+          <figcaption>Pièce de vie avant peinture : le quadrillage clair du plafond suit les jonctions entre plaques.</figcaption>
+        </figure>
         <p class="petit-texte" style="margin:0;color:var(--brume)">Par Nicolas Pluchart, artisan peintre — Style &amp; Déco · Publié le <time datetime="2026-12-06">6 décembre 2026</time></p>
       </div>
     </div>
@@ -242,7 +236,7 @@
   <div class="wrap guide-art">
     <article>
 
-      <div class="guide-cote">
+      <div class="guide-cote guide-cote--deux">
         <section class="guide-col" aria-labelledby="controles">
           <h2 id="controles">Que faut-il <span class="acc-h">contrôler</span> sur un placo neuf avant de peindre&nbsp;?</h2>
           <p>Une fois les plaques posées, les joints bandés et enduits, le support paraît fini. C’est pourtant le moment de le regarder de près : un défaut repéré avant la peinture se reprend avec un peu d’enduit et de ponçage, alors qu’une fois peint, il faut aussi refaire la finition. Sur le chantier photographié, nous avons réalisé les joints : ce sont eux, avec les plaques et les têtes de vis, que l’on contrôle en premier.</p>
@@ -252,13 +246,15 @@
             <li><strong>Les joints et les têtes de vis sont réguliers.</strong> Pas de creux ni de surépaisseur, pas de bulle, de cloque ni de décollement de la bande, pas de trace d’outil. Les têtes de vis sont recouvertes d’enduit, au niveau de la plaque ; les arêtes et les coupes sont nettes et droites.</li>
           </ul>
           <p>Sur la photo, les bandes claires sont les joints enduits entre les plaques : c’est le long de ces bandes que se cherchent les creux, les surépaisseurs et les bulles.</p>
-          <p class="guide-chapo">Un enduit de préparation corrige les irrégularités de surface, mais il ne redresse pas un support qui n’est pas plan.</p>
-          <p>Un défaut qui dépasse ces valeurs se reprend donc avant la peinture, pas avec elle.</p>
         </section>
         <figure>
           <img width="960" height="1280" src="../../assets/images/conseils/placo-chantier-joints-960.webp" alt="Gros plan sur un mur et un plafond en plaques de plâtre : plaques apparentes séparées par de larges bandes claires d’enduit, quelques traces d’enduit sur les plaques" loading="lazy" />
-          <figcaption>Gros plan : les bandes claires sont les joints enduits, entre les plaques apparentes.</figcaption>
+          <figcaption>Mur et plafond d’une même chambre : le contrôle porte sur les deux, bande après bande.</figcaption>
         </figure>
+        <div class="guide-col guide-apres">
+          <p class="guide-chapo">Un enduit de préparation corrige les irrégularités de surface, mais il ne redresse pas un support qui n’est pas plan.</p>
+          <p>Un défaut qui dépasse ces valeurs se reprend donc avant la peinture, pas avec elle.</p>
+        </div>
       </div>
       <figure class="guide-fig">
         <img class="schema" width="720" height="530" src="../../assets/images/conseils/placo-schema-planeite.svg" alt="Schéma hors échelle : espace de 5 mm au maximum sous une règle de 2 m, et de 1 mm au maximum sous un réglet de 20 cm posé sur un joint" loading="lazy" />
@@ -266,12 +262,18 @@
         <p class="guide-ref">Valeurs : <a class="lien" href="https://www.capeb.fr/www/capeb/media/pays-de-la-loire/document/303_Plaquiste_peintre_qui_doit%20quoi_Fiche-technique_202305.pdf#page=1" rel="noopener noreferrer" target="_blank" aria-label="Fiche CAPEB Pays de la Loire, mai 2023, page 1 (PDF)">CAPEB Pays de la Loire, fiche de mai 2023, page 1</a></p>
       </figure>
 
+      <div class="guide-cote">
       <section class="guide-col" aria-labelledby="joints">
         <h2 id="joints">Pourquoi les <span class="acc-h">joints</span> peuvent-ils ressortir après la peinture&nbsp;?</h2>
         <p>Un joint est une bande recouverte de plusieurs passes d’enduit, qui déborde de 2 à 5&nbsp;cm au-delà de la zone amincie, de part et d’autre de la jonction entre deux plaques. C’est une matière différente du carton qui l’entoure, avec son propre relief. Deux différences peuvent se voir une fois la peinture posée.</p>
         <p><strong>Le relief.</strong> Une légère surépaisseur ou un léger creux passe souvent inaperçu sous une lumière de face, et devient visible quand <a class="lien lien--fleche" href="/conseils/traces-plafond-peinture/">la lumière arrive de côté</a>, le long d’un mur ou d’un plafond qui reçoit le jour d’une fenêtre.</p>
         <p><strong>L’absorption.</strong> L’enduit et le carton ne boivent pas la peinture de la même façon. Sans préparation, une zone peut paraître plus mate ou plus claire que sa voisine, et la bande du joint se dessine alors sur le mur.</p>
       </section>
+        <figure>
+          <img width="900" height="1200" src="../../assets/images/conseils/placo-mur-lumiere-900.webp" alt="Chambre : une porte-fenêtre à gauche éclaire de côté un mur en plaques de plâtre aux joints enduits" loading="lazy" />
+          <figcaption>La porte-fenêtre éclaire ce mur par le côté : le jour sous lequel se juge le relief des joints.</figcaption>
+        </figure>
+      </div>
       <figure class="guide-fig">
         <img class="schema" width="720" height="720" src="../../assets/images/conseils/placo-schema-joint.svg" alt="Schéma en coupe : deux plaques à bords amincis, une bande à joint noyée dans l’enduit, plusieurs passes qui débordent de 20 à 50 mm de chaque côté, et une tête de vis enfoncée recouverte d’enduit" loading="lazy" />
         <figcaption>Schéma en coupe : une bande noyée dans l’enduit, des passes qui débordent de 20 à 50 mm de chaque côté, une tête de vis reprise à l’enduit.</figcaption>
@@ -283,6 +285,7 @@
         <p><strong>Les jonctions avec une fenêtre ou une porte</strong> demandent un produit qui se recouvre de peinture, comme un mastic acrylique : un joint qui ne se peint pas reste visible. Quant aux fissures qui apparaissent plus tard, notamment au plafond, elles viennent des mouvements entre les plaques et leur ossature. Des plaques à bords amincis réduisent ce risque.</p>
       </div>
 
+      <div class="guide-cote guide-cote--paysage">
       <section class="guide-col" aria-labelledby="niveau">
         <h2 id="niveau">Quel <span class="acc-h">niveau de finition</span> attendre&nbsp;?</h2>
         <p>Le travail du peintre sur un placo dépend du niveau de finition prévu au devis. Les règles professionnelles en distinguent trois, A, B et C. Sans précision, c’est le niveau B qui s’applique.</p>
@@ -292,10 +295,11 @@
           <li><strong>Finition A.</strong> L’aspect d’ensemble est uniforme, finement poché ou lisse. Les travaux d’enduisage jugés nécessaires sont faits, et les défauts de planéité jusqu’à 5&nbsp;mm sous la règle de 2&nbsp;m sont corrigés par enduisage.</li>
         </ul>
       </section>
-      <figure class="guide-fig">
-        <img width="1280" height="960" src="../../assets/images/conseils/placo-chantier-plafond-1280.webp" alt="Plafond en plaques de plâtre quadrillé de larges bandes d’enduit, murs aux joints enduits et pile de colis au sol" loading="lazy" />
-        <figcaption>Un plafond en plaques compte beaucoup de joints à contrôler.</figcaption>
-      </figure>
+        <figure>
+          <img width="800" height="600" src="../../assets/images/conseils/placo-plafond-croisements-800.webp" alt="Détail d’un plafond en plaques de plâtre : larges bandes d’enduit qui se croisent entre les plaques" loading="lazy" />
+          <figcaption>Un grand plafond multiplie les bandes et les croisements à reprendre selon le niveau choisi.</figcaption>
+        </figure>
+      </div>
       <div class="guide-col" style="margin-top:28px">
         <p>La préparation dépend donc de deux choses : l’état du support et la finition attendue. Un support plan, propre et aux joints réguliers demande peu de travail : un dépoussiérage et une impression. Un support qui présente des creux, des surépaisseurs ou des bulles demande de l’enduit et du ponçage, d’autant plus que la finition est soignée, et le devis doit en tenir compte. Si la pièce reçoit une lumière de côté, mieux vaut le dire avant, pour choisir le niveau en connaissance de cause.</p>
       </div>
