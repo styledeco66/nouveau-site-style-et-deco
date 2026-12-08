@@ -66,6 +66,14 @@ main .wrap.guide-split{grid-template-columns:minmax(0,300px) minmax(0,720px)}
 .avant-apres figcaption{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:1.4}
 .avant-apres figcaption::before{content:"";flex:none;width:18px;height:3px;border-radius:2px;background:var(--orange)}
 
+/* Titres : la police resserre beaucoup l'espace entre les mots, surtout avec l'interlettrage négatif */
+main .guide-h1,main .guide-col h2,main .guide-split h2,main .guide-titre,main .guide-docs h2,main .conclusion h2,main .carte-real h2{word-spacing:.1em}
+
+/* Crédit d'une photo tierce, sous sa légende */
+.guide-credit{display:block;margin-top:4px;font-size:12px;font-weight:500;line-height:1.45;opacity:.85}
+.guide-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+main p.guide-credit{margin:0;color:var(--ardoise);opacity:1}
+
 /* Produits utilisés et documentation : tableau à trois colonnes (Usage, Produit, Documentation) */
 .guide-docs{max-width:960px;margin:52px 0 0;padding-top:32px;border-top:1px solid var(--trait)}
 .guide-docs h2{margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--nuit)}

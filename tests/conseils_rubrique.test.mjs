@@ -178,25 +178,39 @@ test("présentation des photos : chaque image des guides a une légende et se pl
   assert.ok(plafond.lastIndexOf("peinture-plafond-perpignan-apres-1280.webp") > plafond.indexOf('id="termine"'), "le résultat illustre la fin du chantier");
 });
 
-test("guide détapissage : questions du client, seuls faits publiés du chantier, photos légendées, documentation en fin de page, un seul bloc de devis", () => {
+test("guide détapissage : guide pratique, photos tierces créditées, documentation SEMIN, HB et GORI en fin de page", () => {
   const html = read(GUIDES[3]);
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["titre-page", "examiner", "colle", "fixer", "choisir", "apres-enduit", "termine", "direct"]);
+  assert.deepEqual(ids, ["titre-page", "examiner", "colle", "fragile", "fixer", "choisir", "reprise-enduit", "apres-enduit", "direct"]);
+  // Aucune photo reprise des réalisations, chaque photo d'un tiers porte auteur, licence et source.
   const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/([^"]+)"/g)].map((m) => m[1]);
   assert.equal(imgs.length, 5);
-  for (const i of imgs) assert.ok(existsSync(join(ROOT, "assets/images", i)), i);
-  assert.equal((main.match(/<figcaption>/g) || []).length, imgs.length);
-  const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"][0];
-  assert.deepEqual(article.image.map((u) => u.split("/assets/images/")[1]), imgs, "les photos visibles sont déclarées");
+  for (const i of imgs) {
+    assert.ok(i.startsWith("conseils/detapissage-"), i);
+    assert.ok(existsSync(join(ROOT, "assets/images", i)), i);
+  }
+  const legendes = [...main.matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]);
+  assert.equal(legendes.length, imgs.length);
+  for (const l of legendes) {
+    assert.match(l, /href="https:\/\/www\.flickr\.com\/photos\/[^"]+"/, "source");
+    assert.match(l, /href="https:\/\/creativecommons\.org\/licenses\/(by|by-sa)\/2\.0\/deed\.fr"/, "licence");
+    assert.match(l, /<\/a> de [^,<]+,/, "auteur");
+    assert.doesNotMatch(l, /notre chantier|nous avons/i, "aucune attribution à Style & Déco");
+  }
+  assert.ok(main.includes("hors chantiers Style &amp; Déco"));
+  assert.doesNotMatch(main, /realisations\/|Saint-Cyprien|20 ans|Toupret|Tollens/);
   const recit = texte(main.slice(0, main.indexOf('class="guide-docs"')));
-  assert.doesNotMatch(recit, /Toupret|Tollens|SEMIN|HALOPRIM|GORI|DTU|€|\bm²/, "ni marque, ni prix, ni surface dans le récit");
-  // Gestes non confirmés sur ce chantier : lavage de la colle, rebouchage, ponçage, seconde impression.
-  assert.doesNotMatch(recit, /(nous avons|à Saint-Cyprien,)[^.]*\b(lavé|lessivé|poncé|rebouché)\b/i);
-  assert.equal((recit.match(/20 ans/g) || []).length, 1, "le fait du papier de 20 ans est dit une fois");
+  assert.doesNotMatch(recit, /SEMIN|HALOPRIM|HALOFIX|GORI|DTU|€|\bm²/, "ni marque, ni prix, ni surface dans le récit");
+  // Méthode du dirigeant pas encore recueillie : aucun geste attribué à Style & Déco.
+  assert.doesNotMatch(recit, /nous (avons|appliquons|lavons|ratissons|utilisons)/i);
+  // Formulations corrigées après vérification.
+  assert.doesNotMatch(recit, /La colle se ramollit à l.eau|reprennent à la brosse dure|bloque aussi les dernières traces|rendre au mur sa planéité|Imprimer l.enduit/);
+  const docs = main.slice(main.indexOf('class="guide-docs"'));
+  for (const m of ["SEMIN", "HB", "GORI"]) assert.ok(docs.includes(`<td role="cell">${m} `), m);
+  assert.ok(main.includes("<h2 id=\"documentation\">Documentation</h2>"), "aucun produit annoncé comme utilisé tant qu'ils ne sont pas confirmés");
   assert.equal((main.match(/Demander un devis/g) || []).length, 1);
-  assert.ok(main.includes("<h2 id=\"documentation\">Documentation</h2>"), "aucun produit annoncé tant qu'ils ne sont pas confirmés");
-  for (const u of ["/realisations/peinture-piece-de-vie-saint-cyprien/", "/peintre-saint-cyprien/", "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/"]) assert.ok(main.includes(`href="${u}"`), u);
+  for (const u of ["/perpignan.html", "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/"]) assert.ok(main.includes(`href="${u}"`), u);
   assert.ok(read(GUIDES[1]).includes('href="/conseils/preparer-mur-apres-detapissage/"'), "le guide autocollant renvoie vers celui-ci");
   assert.ok(read("sitemap.xml").includes("https://styleetdeco.fr/conseils/preparer-mur-apres-detapissage/"));
 });
