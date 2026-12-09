@@ -178,14 +178,14 @@ test("présentation des photos : chaque image des guides a une légende et se pl
   assert.ok(plafond.lastIndexOf("peinture-plafond-perpignan-apres-1280.webp") > plafond.indexOf('id="termine"'), "le résultat illustre la fin du chantier");
 });
 
-test("guide détapissage : guide pratique, photos tierces créditées, documentation SEMIN, HB et GORI en fin de page", () => {
+test("guide détapissage : guide pratique, photos gratuites Unsplash créditées, documentation SEMIN, HB et GORI en fin de page", () => {
   const html = read(GUIDES[3]);
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
   const ids = [...main.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ["titre-page", "examiner", "colle", "fragile", "fixer", "choisir", "reprise-enduit", "apres-enduit", "direct"]);
   // Aucune photo reprise des réalisations, chaque photo d'un tiers porte auteur, licence et source.
   const imgs = [...main.matchAll(/<img [^>]*src="\.\.\/\.\.\/assets\/images\/([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(imgs.length, 5);
+  assert.equal(imgs.length, 4);
   for (const i of imgs) {
     assert.ok(i.startsWith("conseils/detapissage-"), i);
     assert.ok(existsSync(join(ROOT, "assets/images", i)), i);
@@ -193,9 +193,10 @@ test("guide détapissage : guide pratique, photos tierces créditées, documenta
   const legendes = [...main.matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]);
   assert.equal(legendes.length, imgs.length);
   for (const l of legendes) {
-    assert.match(l, /href="https:\/\/www\.flickr\.com\/photos\/[^"]+"/, "source");
-    assert.match(l, /href="https:\/\/creativecommons\.org\/licenses\/(by|by-sa)\/2\.0\/deed\.fr"/, "licence");
-    assert.match(l, /<\/a> de [^,<]+,/, "auteur");
+    assert.match(l, /href="https:\/\/unsplash\.com\/photos\/[^"]+"/, "source");
+    assert.match(l, /href="https:\/\/unsplash\.com\/license"/, "licence");
+    assert.match(l, /Photo de <a [^>]+>[^<]+<\/a> sur Unsplash/, "auteur");
+    assert.match(l, /recadrée/, "mention du recadrage");
     assert.doesNotMatch(l, /notre chantier|nous avons/i, "aucune attribution à Style & Déco");
   }
   assert.ok(main.includes("hors chantiers Style &amp; Déco"));
