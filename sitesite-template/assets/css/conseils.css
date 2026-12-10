@@ -70,7 +70,9 @@ main .wrap.guide-split{grid-template-columns:minmax(0,300px) minmax(0,720px)}
 main .guide-h1,main .guide-col h2,main .guide-split h2,main .guide-titre,main .guide-docs h2,main .conclusion h2,main .carte-real h2{word-spacing:.1em}
 
 /* Crédit d'une photo tierce, sous sa légende */
-.guide-credit{display:block;margin-top:4px;font-size:12px;font-weight:500;line-height:1.45;opacity:.85}
+.guide-credit{display:block;margin-top:8px;font-size:12px;font-weight:400;line-height:1.6;opacity:.85}
+figure figcaption:has(.guide-credit){align-items:flex-start}
+figure figcaption:has(.guide-credit)::before{margin-top:.62em}
 .guide-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 main p.guide-credit{margin:0;color:var(--ardoise);opacity:1}
 

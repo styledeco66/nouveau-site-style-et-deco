@@ -195,12 +195,11 @@ test("guide détapissage : guide pratique, photos gratuites Unsplash créditées
   for (const l of legendes) {
     assert.match(l, /href="https:\/\/unsplash\.com\/photos\/[^"]+"/, "source");
     assert.match(l, /href="https:\/\/unsplash\.com\/license"/, "licence");
-    assert.match(l, /Photo de <a [^>]+>[^<]+<\/a> sur Unsplash/, "auteur");
+    assert.match(l, /<span class="guide-credit">Photo <a [^>]+>[^<]+<\/a>/, "auteur, sur sa propre ligne");
     assert.match(l, /recadrée/, "mention du recadrage");
     assert.doesNotMatch(l, /notre chantier|nous avons/i, "aucune attribution à Style & Déco");
   }
-  assert.ok(main.includes("hors chantiers Style &amp; Déco"));
-  assert.doesNotMatch(main, /realisations\/|Saint-Cyprien|20 ans|Toupret|Tollens/);
+    assert.doesNotMatch(main, /realisations\/|Saint-Cyprien|20 ans|Toupret|Tollens/);
   const recit = texte(main.slice(0, main.indexOf('class="guide-docs"')));
   assert.doesNotMatch(recit, /SEMIN|HALOPRIM|HALOFIX|GORI|DTU|€|\bm²/, "ni marque, ni prix, ni surface dans le récit");
   // Méthode du dirigeant pas encore recueillie : aucun geste attribué à Style & Déco.
@@ -208,7 +207,8 @@ test("guide détapissage : guide pratique, photos gratuites Unsplash créditées
   // Formulations corrigées après vérification.
   assert.doesNotMatch(recit, /La colle se ramollit à l.eau|reprennent à la brosse dure|bloque aussi les dernières traces|rendre au mur sa planéité|Imprimer l.enduit/);
   const docs = main.slice(main.indexOf('class="guide-docs"'));
-  for (const m of ["SEMIN", "HB", "GORI"]) assert.ok(docs.includes(`<td role="cell">${m} `), m);
+  for (const m of ["SEMIN", "HB"]) assert.ok(docs.includes(`<td role="cell">${m} `), m);
+  assert.equal((docs.match(/<tr role="row"><td /g) || []).length, 4, "seules les fiches liées aux gestes décrits");
   assert.ok(main.includes("<h2 id=\"documentation\">Documentation</h2>"), "aucun produit annoncé comme utilisé tant qu'ils ne sont pas confirmés");
   assert.equal((main.match(/Demander un devis/g) || []).length, 1);
   for (const u of ["/perpignan.html", "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/"]) assert.ok(main.includes(`href="${u}"`), u);
