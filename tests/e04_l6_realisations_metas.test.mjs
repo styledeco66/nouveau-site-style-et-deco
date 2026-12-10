@@ -4,8 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("../sitesite-template/", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../sitesite-template/", import.meta.url));
 const page = readFileSync(join(ROOT, "realisations/index.html"), "utf8");
 const TITRE = "Réalisations : peinture, ravalement de façade et sols | Style &amp; Déco";
 const DESC = "Chantiers de peinture, de ravalement de façade et de pose de sol à Perpignan et dans les Pyrénées-Orientales : photos et déroulé des travaux.";
