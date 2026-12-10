@@ -212,6 +212,7 @@ test("guide détapissage : guide pratique, photos gratuites Unsplash créditées
   for (const m of ["Quelyd", "SEMIN", "HB"]) assert.ok(docs.includes(`<td role="cell">${m} `), m);
   assert.equal((docs.match(/<tr role="row"><td /g) || []).length, 4, "seules les fiches liées aux gestes décrits");
   assert.ok(docs.includes("nous utilisons de l’eau chaude et du Dissoucol"), "produit confirmé, nommé en fin de page");
+  assert.doesNotMatch(texte(main), /javel|volumes? d.eau/i, "conditions d’emploi renvoyées à la notice");
   assert.ok(main.includes("<h2 id=\"documentation\">Documentation</h2>"), "rubrique finale Documentation");
   assert.equal((main.match(/Demander un devis/g) || []).length, 1);
   for (const u of ["/perpignan.html", "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/"]) assert.ok(main.includes(`href="${u}"`), u);
