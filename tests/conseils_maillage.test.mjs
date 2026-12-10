@@ -1,7 +1,7 @@
 // Étape 6 : réponses de conseil rattachées à leurs chantiers (maillage interne par le contexte).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -114,4 +114,18 @@ test("conversion : barre du bas à trois boutons (appel, rappel, devis) et bouto
   const css = read("assets/css/style.css");
   assert.match(css, /\.barre-mobile\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
   assert.match(css, /\.flottant \.btn\{background:var\(--nuit\)/);
+});
+
+test("rubrique Conseils : bouton « Être rappelé » identique à celui de l'accueil, sur les pages actuelles et à venir", () => {
+  const flottant = (html) => html.match(/<div class="flottant js-flottant">.*<\/div>/)[0];
+  const modele = flottant(read("index.html"));
+  const dossiers = readdirSync(join(ROOT, "conseils"), { withFileTypes: true }).filter((d) => d.isDirectory());
+  const pages = ["conseils/index.html", ...dossiers.map((d) => `conseils/${d.name}/index.html`)];
+  assert.ok(pages.length >= 4);
+  for (const page of pages) {
+    const html = read(page);
+    assert.equal(flottant(html), modele, `${page} : même libellé que l'accueil`);
+    assert.doesNotMatch(html, /\.flottant\b[^{}\n]*\{/, `${page} : aucun style propre à la page sur le bouton`);
+  }
+  assert.doesNotMatch(read("assets/css/conseils.css"), /flottant/);
 });

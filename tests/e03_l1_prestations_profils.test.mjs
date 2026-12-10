@@ -38,6 +38,10 @@ test("sameAs : les trois réseaux vérifiés s'ajoutent à la fin, sans doublon 
     "https://www.instagram.com/styleetdeco66/",
     "https://www.tiktok.com/@lerefletdevosenvies",
   ]);
-  assert.equal(n.sameAs.length, 9);
+  assert.equal(n.sameAs.length, 11);
+  assert.deepEqual(n.sameAs.slice(-5, -3), [
+    "https://www.houzz.fr/professionnels/peintre-et-poseur-de-revetements-muraux/style-et-deco-pfvwfr-pf~508883836",
+    "https://travauxsereins.fr/artisans/style-et-deco",
+  ]); // E07 : Houzz et Travaux Sereins, avant les trois réseaux
   assert.ok(!("openingHoursSpecification" in n), "les horaires restent des horaires de contact");
 });

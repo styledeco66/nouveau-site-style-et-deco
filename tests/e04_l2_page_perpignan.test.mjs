@@ -32,7 +32,7 @@ test("changement 2 : section plafond, la maison de 300 m² est présentée comme
   const section = html.match(/<section[^>]*aria-labelledby="titre-plafond"[\s\S]*?<\/section>/);
   assert.ok(section, "section plafond");
   assert.ok(section[0].includes(
-    `<p>Exemple d'une réalisation : la pièce est entièrement protégée avant la mise en peinture du plafond. Sur un autre chantier à Perpignan, nous avons <a class="lien" href="${MAISON}">ratissé tous les plafonds d'une maison de 300 m² habitables</a>, puis appliqué un primaire et une peinture blanche mate.</p>`
+    `<p>Exemple d'une réalisation : la pièce est entièrement protégée avant la mise en peinture du plafond. Sur un autre chantier à Perpignan, nous avons <a class="lien" href="${MAISON}">ratissé tous les plafonds d'une maison de 300 m² habitables</a>, puis appliqué un primaire et une peinture blanche mate. Un plafond qui marque à la lumière ? <a class="lien" href="/conseils/traces-plafond-peinture/">Pourquoi un plafond marque à la lumière et comment choisir entre retouche et reprise</a>.</p>`
   ));
 });
 
