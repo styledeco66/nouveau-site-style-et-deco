@@ -16,6 +16,7 @@ const PAGES = [
   "peintre-saint-cyprien/index.html",
   "facade-saint-cyprien/index.html",
   "realisations/index.html",
+  "realisations/ravalement-facade-maison-rodes/index.html",
   "en-bref/index.html",
   "realisations/peinture-express-local-commercial-saint-nazaire/index.html",
   "realisations/peinture-interieure-maison-standing-perpignan/index.html",
