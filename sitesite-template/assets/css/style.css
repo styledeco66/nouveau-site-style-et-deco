@@ -637,8 +637,8 @@ html,body{margin:0}
 .cas__info h2 a{text-decoration:none}
 .cas__info h2 a:hover{color:var(--orange-fonce)}
 @media (max-width: 720px){ .heros--fiche{padding-bottom:28px} }
-/* Fiche chantier : en une colonne, titre et introduction avant « Ce chantier en bref » */
-@media (max-width: 1000px){ .heros--titre-avant .fiche-carte{order:5} }
+/* Fiches chantier : en une colonne (téléphone, petite tablette), titre et introduction avant « Ce chantier en bref ». Règle du gabarit commun : toute fiche construite avec .heros--fiche la reçoit. */
+@media (max-width: 1000px){ .heros--fiche .fiche-carte{order:5} }
 .fiche-carte{background:var(--blanc);color:var(--encre);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 40px 90px -30px rgba(0,0,0,.75)}
 .fiche-carte__titre{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .fiche-carte dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;font-size:15px}
