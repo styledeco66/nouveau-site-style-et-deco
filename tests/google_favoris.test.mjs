@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-// Google Favoris : lien direct officiel dans le pied de page des pages commerciales, sans script tiers.
+// Google Favoris : lien direct officiel dans le pied de page des pages commerciales et de la rubrique Conseils, sans script tiers.
 // Le script officiel (news.google.com/swg/js/v1/publisher.js) contacte Google à chaque affichage de page
 // (cadre caché, scripts gstatic, journal play.google.com) avant tout clic : écarté pour la confidentialité.
 
@@ -24,6 +24,11 @@ const PAGES = [
   "realisations/pose-sol-maison-estagel/index.html",
   "realisations/ravalement-facade-immeuble-perpignan/index.html",
   "realisations/sol-aspect-parquet-local-commercial-perpignan/index.html",
+  "conseils/index.html",
+  "conseils/peinture-arrachee-autocollant-mur/index.html",
+  "conseils/placo-neuf-avant-peinture/index.html",
+  "conseils/preparer-mur-apres-detapissage/index.html",
+  "conseils/traces-plafond-peinture/index.html",
 ];
 
 const toutesLesPages = (dir = SITE) =>
@@ -33,7 +38,7 @@ const toutesLesPages = (dir = SITE) =>
     return n.endsWith(".html") ? [path.relative(SITE, p)] : [];
   });
 
-test("favoris Google : un seul lien direct officiel, dans le pied de page de chaque page commerciale", () => {
+test("favoris Google : un seul lien direct officiel, dans le pied de page des pages commerciales et Conseils", () => {
   for (const page of PAGES) {
     const html = readFileSync(path.join(SITE, page), "utf8");
     const pied = html.slice(html.indexOf('<footer class="pied">'));
