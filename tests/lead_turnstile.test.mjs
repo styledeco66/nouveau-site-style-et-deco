@@ -134,7 +134,7 @@ t("service indisponible (panne, délai, 5xx, secret refusé ou absent) : jamais 
     const { response, calls } = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare });
     assert.equal(response.status, 200, JSON.stringify(cloudflare));
     assert.equal((await response.json()).held, true);
-    assert.equal(calls.resend.length, 1); assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
+    assert.equal(calls.resend.length, 1); assert.deepEqual(calls.resend[0].body.to, ["pro@example.test"], "un seul indice : la demande reste dans la boîte habituelle");
     assert.ok(subjectOf(calls).startsWith("[À VÉRIFIER] "));
   }
   const sansSecret = await run({ ...devis, turnstile_token: TOKEN }, { env: { LEAD_TURNSTILE_MODE: "enforce" } });
@@ -235,17 +235,49 @@ t("quarantine : jeton valide → demande normale, ni marque ni « held » (rappe
   }
 });
 
-t("quarantine : sans jeton ou jeton refusé → jamais de refus, un seul envoi (interne, marqué), « held », aucun envoi automatique", async () => {
-  const cas = [{ body: {} }, { body: { turnstile_token: TOKEN }, cloudflare: { reponse: { success: false, "error-codes": ["invalid-input-response"] } } }];
+const refuse = { reponse: { success: false, "error-codes": ["invalid-input-response"] } };
+const demarchage = "Bonjour, nous sommes une agence web : référencement SEO et audit gratuit de votre site.";
+
+t("quarantine : un seul indice (sans jeton ou jeton refusé) → jamais de refus, boîte habituelle marquée, « held », aucun e-mail au tiers", async () => {
+  const cas = [{ body: {} }, { body: { turnstile_token: TOKEN }, cloudflare: refuse }];
   for (const base of [rappel, devis]) {
     for (const c of cas) {
       resetSeenTokens();
       const { response, calls } = await run({ ...base, email: "tiers@example.com", ...c.body }, { env: retenue, cloudflare: c.cloudflare || {} });
       assert.equal(response.status, 200);
       assert.equal((await response.clone().json()).held, true);
-      assert.equal(calls.resend.length, 1, "ni confirmation au client ni rappel programmé");
-      assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
-      assert.match(subjectOf(calls), /À VÉRIFIER/);
+      assert.equal(calls.resend.length, 1, "ni confirmation au client ni rappel en journée");
+      assert.deepEqual(calls.resend[0].body.to, ["pro@example.test"]);
+      assert.match(subjectOf(calls), /^\[À VÉRIFIER\] /);
     }
   }
+});
+
+t("quarantine : démarchage ET contrôle non passé → mise de côté, aucun rappel même la nuit", async () => {
+  const { fetchImpl, calls } = makeFetch();
+  const body = { ...rappel, details: demarchage, email: "tiers@example.com" };
+  const response = await handleLead(request(body, PROD), { env: { ...ENV, ...retenue }, fetchImpl, now: () => new Date("2026-12-03T23:00:00+01:00"), deploy: { context: "production" }, sleep: async () => {} });
+  assert.equal(response.status, 200);
+  assert.equal(calls.resend.length, 1);
+  assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
+  assert.match(subjectOf(calls), /^\[À VÉRIFIER\] /);
+});
+
+t("quarantine : contenu douteux mais contrôle réussi → boîte habituelle marquée (un seul indice)", async () => {
+  const { calls } = await run({ ...devis, details: demarchage, turnstile_token: TOKEN }, { env: retenue });
+  assert.equal(calls.resend.length, 1, "aucune confirmation au tiers");
+  assert.deepEqual(calls.resend[0].body.to, ["pro@example.test"]);
+  assert.match(subjectOf(calls), /^\[À VÉRIFIER\] /);
+});
+
+t("quarantine : rappel non vérifié de nuit → rappel interne programmé et marqué, rien vers l'adresse saisie", async () => {
+  const { fetchImpl, calls } = makeFetch();
+  const response = await handleLead(request({ ...rappel, email: "tiers@example.com" }, PROD), { env: { ...ENV, ...retenue }, fetchImpl, now: () => new Date("2026-12-03T23:00:00+01:00"), deploy: { context: "production" }, sleep: async () => {} });
+  assert.equal(response.status, 200);
+  assert.equal(calls.resend.length, 2);
+  for (const call of calls.resend) {
+    assert.deepEqual(call.body.to, ["pro@example.test"]);
+    assert.match(call.body.subject, /^\[À VÉRIFIER\] /);
+  }
+  assert.ok(calls.resend[1].body.scheduled_at, "le second envoi est le rappel programmé");
 });
