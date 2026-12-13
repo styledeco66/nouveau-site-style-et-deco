@@ -265,6 +265,10 @@ button,input,textarea{font:inherit;color:inherit}
 .rangee{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-bottom:16px;padding-inline:20px}
 .rangee.is-boucle{flex-wrap:nowrap;justify-content:flex-start;width:max-content;padding-inline:0;animation:file 32s linear infinite}
 .rangee--inverse.is-boucle{animation-direction:reverse;animation-duration:40s}
+/* Pause au survol ; au clavier, les avis reviennent à la ligne pour que le lien atteint reste à l'écran */
+.rangee.is-boucle:hover{animation-play-state:paused}
+.rangee.is-boucle:has(:focus-visible){animation:none;flex-wrap:wrap;width:auto;justify-content:center;padding-inline:20px}
+.rangee.is-boucle:has(:focus-visible)>[aria-hidden="true"]{display:none}
 
 .carte-avis{width:380px;flex:none;background:var(--blanc);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;margin:0}
 .carte-avis p{margin:0;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
@@ -493,6 +497,9 @@ html,body{margin:0}
 .fil li+li::before{content:"/";margin-right:10px;color:rgba(255,255,255,.35)}
 .fil a{color:#fff;text-decoration:none}
 .fil a:hover{color:var(--orange)}
+/* Lien d'évitement : hors de l'écran, visible seulement au clavier */
+.evitement{position:absolute;left:-9999px;top:0;z-index:100;padding:12px 18px;border-radius:10px;background:var(--orange);color:#fff;font-weight:700;text-decoration:none}
+.evitement:focus{left:12px;top:12px}
 .entete-page h1{font-size:clamp(34px, 4.4vw, 56px);max-width:22ch}
 .entete-page__intro{margin:18px 0 0;color:var(--brume);font-size:19px;max-width:62ch}
 .fiche-puces{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
@@ -666,6 +673,8 @@ html,body{margin:0}
 .autre-real__texte strong{font-size:clamp(24px, 2.6vw, 32px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .autre-real__texte span{color:var(--brume)}
 .autre-real__texte .btn{align-self:flex-start;margin-top:6px}
+/* Le bouton est un <span> : sans cette règle il prend la couleur pâle du texte de la carte */
+.autre-real__texte .btn--orange{color:#fff}
 
 /* ---------- Carte réelle (OpenStreetMap) et trajets ---------- */
 .carte{background:#EEF1F5}
