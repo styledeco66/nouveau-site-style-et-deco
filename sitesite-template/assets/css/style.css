@@ -265,6 +265,10 @@ button,input,textarea{font:inherit;color:inherit}
 .rangee{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-bottom:16px;padding-inline:20px}
 .rangee.is-boucle{flex-wrap:nowrap;justify-content:flex-start;width:max-content;padding-inline:0;animation:file 32s linear infinite}
 .rangee--inverse.is-boucle{animation-direction:reverse;animation-duration:40s}
+/* Pause au survol ; au clavier, les avis reviennent à la ligne pour que le lien atteint reste à l'écran */
+.rangee.is-boucle:hover{animation-play-state:paused}
+.rangee.is-boucle:has(:focus-visible){animation:none;flex-wrap:wrap;width:auto;justify-content:center;padding-inline:20px}
+.rangee.is-boucle:has(:focus-visible)>[aria-hidden="true"]{display:none}
 
 .carte-avis{width:380px;flex:none;background:var(--blanc);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;margin:0}
 .carte-avis p{margin:0;font-size:16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
