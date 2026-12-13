@@ -92,8 +92,10 @@ Demandes douteuses (la demande est **transmise**, jamais perdue) :
    (vocabulaire SEO / agence web / création de site / publicité, liens multiples ou raccourcis, champs incohérents). Un vocabulaire
    de travaux (peinture, façade, sol, devis, syndic…) réduit le score. Si le score atteint le seuil (3), la demande est marquée :
    sujet préfixé `[À VÉRIFIER]`, motif dans la ligne « Contrôle antispam » (indices techniques, pas le texte).
-   **Mise de côté** (`LEAD_QUARANTINE_EMAIL`, si définie) seulement si le contenu est suspect **et** que le contrôle anti-robot n'est pas
-   réussi. Avec un seul indice, la demande reste dans la boîte habituelle (`LEAD_TO_EMAIL`).
+   Ces demandes sont **mises de côté** (`LEAD_QUARANTINE_EMAIL`, si définie), sans rappel programmé, de même que les campagnes déjà
+   connues (site vendu, accroche ou numéro factice, quel que soit le nom saisi) et, en mode `quarantine`, les envois sans contrôle
+   anti-robot réussi venant d'un pays hors `LEAD_GEO_ALLOWED`. Un contrôle non réussi depuis un pays attendu ou inconnu, avec un contenu
+   normal, reste dans la boîte habituelle avec le préfixe `[À CONFIRMER]`, rappel interne maintenu.
    Le visiteur voit un succès normal : aucun critère n'est divulgué.
    **Ne comptent pas** : la langue (anglais, espagnol…), l'alphabet (cyrillique, arabe…), la vitesse de remplissage, le remplissage
    automatique, l'absence de JavaScript.
@@ -273,7 +275,7 @@ Trois dispositifs indépendants, **sans effet en production tant que leurs varia
 | --- | --- | --- |
 | `LEAD_GEO_MODE` | `off` (défaut), `observe`, `enforce` | `observe` journalise les envois venant d'un pays non autorisé sans les bloquer ; `enforce` les refuse (`geo_blocked`). Pays inconnu : toujours autorisé. N'agit que sur les envois de formulaires |
 | `LEAD_GEO_ALLOWED` | codes pays séparés par des virgules, défaut `FR,ES` | Pays autorisés |
-| `LEAD_TURNSTILE_MODE` | `off` (défaut en production), `observe`, `quarantine`, `enforce` | `quarantine` : aucun refus ; un jeton absent ou non valide marque la demande « [À VÉRIFIER] » (boîte habituelle, sans confirmation client, sans conversion ; le rappel interne reste programmé). Elle n'est mise de côté (`LEAD_QUARANTINE_EMAIL`) que si le contenu est aussi suspect. `enforce` : jeton Cloudflare Turnstile vérifié côté serveur (validité, domaine, action) avant tout traitement ; `observe` : vérification et journal, sans aucun refus ni changement. Aperçus Netlify : `enforce` avec les clés de test de Cloudflare, quoi que contienne l'environnement. **Une valeur non reconnue (faute de frappe) ne désactive rien : toutes les demandes partent en quarantaine (`turnstile_mode_invalide`)** |
+| `LEAD_TURNSTILE_MODE` | `off` (défaut en production), `observe`, `quarantine`, `enforce` | `quarantine` : aucun refus ; un jeton absent ou non valide : « [À CONFIRMER] » dans la boîte habituelle (rappel interne maintenu) depuis un pays attendu ou inconnu, mise de côté sans rappel depuis un autre pays ; jamais de confirmation client ni de conversion. `enforce` : jeton Cloudflare Turnstile vérifié côté serveur (validité, domaine, action) avant tout traitement ; `observe` : vérification et journal, sans aucun refus ni changement. Aperçus Netlify : `enforce` avec les clés de test de Cloudflare, quoi que contienne l'environnement. **Une valeur non reconnue (faute de frappe) ne désactive rien : toutes les demandes partent en quarantaine (`turnstile_mode_invalide`)** |
 | `LEAD_TURNSTILE_SECRET` | secret du widget (jamais dans le dépôt) | Requis pour `observe`, `quarantine` et `enforce` en production. Une clé de test Cloudflare (préfixe `1x…`, `2x…`, `3x…`) est REFUSÉE hors aperçu |
 | `LEAD_TURNSTILE_HOSTNAMES` | domaines supplémentaires (facultatif) | Le jeton doit avoir été émis pour `styleetdeco.fr` ou `www.styleetdeco.fr` (plus cette liste) et pour l'action `formulaire-site` |
 
@@ -283,6 +285,6 @@ Trois dispositifs indépendants, **sans effet en production tant que leurs varia
 - **Observation** : quand l'un des contrôles est actif, chaque courriel de demande porte l'en-tête invisible `X-Lead-Check: turnstile=…; geo=XX; geo_mode=…` (Gmail : « Afficher l'original »). Le corps du courriel n'est pas modifié.
 
 - **Mode démonstration** : l'envoi réel n'a lieu qu'en contexte Netlify `production` (ou contexte absent ou ambigu sur le domaine canonique, pour ne jamais perdre une demande réelle). Aperçu, branche, développement, contexte inconnu ou autre domaine : les validations s'appliquent, puis la fonction répond « envoyée » sans aucun appel à Resend ni rappel programmé (en-tête `X-Lead-Mode: demonstration`).
-- **Panne ou mauvais réglage de Turnstile** : jamais de refus d'un visiteur à cause de nous ; la demande est marquée « à vérifier » avec le motif (`turnstile_indisponible_…`), sans être mise de côté.
+- **Panne ou mauvais réglage de Turnstile** : jamais de refus d'un visiteur à cause de nous ; la demande est marquée « à confirmer » avec le motif (`turnstile_indisponible_…`), sans être mise de côté.
 - **Aucune demande marquée ou mise de côté n'est supprimée.**
 - Ordre des contrôles : méthode, origine, honeypot, validation des champs, adresses et noms bloqués, pays, jeton anti-robot, analyse du contenu, mode démonstration, envoi.

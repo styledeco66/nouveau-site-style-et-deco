@@ -53,7 +53,8 @@ const ORIGIN_LABELS = {
   lead_autres_pages: "Autres pages (mentions légales, confidentialité)",
 };
 const SUBJECT_DEVIS_PERPIGNAN = "📩 DEMANDE DE DEVIS - Perpignan";
-const REVIEW_PREFIX = "[À VÉRIFIER] ";
+const REVIEW_PREFIX = "[À VÉRIFIER] "; // mise de côté (boîte de quarantaine, sans alerte)
+const CONFIRM_PREFIX = "[À CONFIRMER] "; // doute seulement : boîte habituelle, alerte et rappel maintenus
 const PRIORITY_CALLBACK = "RAPPEL_30_MIN";
 
 const FORMS = new Set(Object.keys(ORIGIN_LABELS));
@@ -203,11 +204,11 @@ const splitRecipients = (value) =>
     .map((address) => address.trim())
     .filter(Boolean);
 
-// Notification interne principale (devis ou rappel). Demande à vérifier : préfixe « [À VÉRIFIER] », jamais supprimée. Elle ne quitte la
-// boîte habituelle (vers LEAD_QUARANTINE_EMAIL, si définie) que si DEUX indices concordent (`aside`, voir handleLead).
+// Notification interne principale (devis ou rappel). Demande douteuse : marquée, jamais supprimée. Mise de côté (`aside`) : préfixe
+// « [À VÉRIFIER] », vers LEAD_QUARANTINE_EMAIL si définie. Simple doute : préfixe « [À CONFIRMER] », boîte habituelle.
 const buildEmail = (lead, receivedAt, env, review, { aside = false, slot, reference, photos = [], photosLost = 0, checks = "" } = {}) => {
   const recipients = aside && String(env.LEAD_QUARANTINE_EMAIL || "").trim() ? env.LEAD_QUARANTINE_EMAIL : env.LEAD_TO_EMAIL;
-  const subject = `${review ? REVIEW_PREFIX : ""}${emailSubject(lead, slot)}`;
+  const subject = `${review ? (aside ? REVIEW_PREFIX : CONFIRM_PREFIX) : ""}${emailSubject(lead, slot)}`;
   const email = { from: env.LEAD_FROM_EMAIL, to: splitRecipients(recipients), subject };
 
   if (lead.priority === PRIORITY_CALLBACK && slot) {
@@ -218,13 +219,13 @@ const buildEmail = (lead, receivedAt, env, review, { aside = false, slot, refere
       reference,
       action: description.action,
       origin: ORIGIN_LABELS[lead.form],
-      reviewNote: review ? `${aside ? "QUARANTAINE — à vérifier" : "À vérifier avant de rappeler"} (indices : ${review.reasons.join(", ")})` : "",
+      reviewNote: review ? `${aside ? "QUARANTAINE — à vérifier" : "À confirmer au téléphone"} (indices : ${review.reasons.join(", ")})` : "",
     });
     email.text = `NOUVELLE DEMANDE DE RAPPEL\n\n${alert.text.replace(/^Nouvelle demande de rappel\n\n/, "")}`;
     email.html = alert.html;
   } else {
     // Demande de devis : notification premium (design B), une seule par demande ; le message du client est reproduit intégralement.
-    const alert = devisAlert({ lead, receivedAt: new Date(receivedAt), reference, origin: ORIGIN_LABELS[lead.form], formCode: lead.form, reviewReasons: review ? review.reasons : null, photos: { count: photos.length, lost: photosLost } });
+    const alert = devisAlert({ lead, receivedAt: new Date(receivedAt), reference, origin: ORIGIN_LABELS[lead.form], formCode: lead.form, reviewReasons: review ? review.reasons : null, doubtOnly: !aside, photos: { count: photos.length, lost: photosLost } });
     email.text = alert.text;
     email.html = alert.html;
     if (photos.length) {
@@ -502,15 +503,16 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   // Observation (invisible pour le visiteur) : état des contrôles, ajouté en en-tête du courriel quand l'un d'eux est actif.
   const checks = geoResult.mode !== "off" || robotCheck.mode !== "off" ? `turnstile=${robotCheck.summary}; geo=${geoResult.country || "inconnu"}; geo_mode=${geoResult.mode}` : "";
 
-  // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Une demande douteuse (contenu suspect ou
-  // contrôle anti-robot non passé) est marquée « à vérifier » et reste dans la boîte habituelle. Elle n'est mise de côté
-  // (LEAD_QUARANTINE_EMAIL) que si le contenu est suspect ET que rien ne prouve un visiteur réel : un vrai client, même à l'étranger ou
-  // avec un bloqueur, ne disparaît pas de la boîte sur un seul indice. Le blocage d'adresse est traité avant cette analyse.
+  // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Sont mis de côté, sans alerte ni rappel :
+  // le démarchage et les campagnes connues, et les envois sans contrôle anti-robot réussi venant d'un pays non attendu. Un envoi sans
+  // contrôle réussi mais venant d'un pays attendu (ou inconnu), au contenu normal, peut être un vrai client : il reste dans la boîte
+  // habituelle, marqué. Un client à l'étranger qui réussit le contrôle est traité normalement. Blocage d'adresse : avant cette analyse.
   const assessment = assessLead(lead);
   const review = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
-  // Une panne du service anti-robot (« unavailable ») ne dit rien de l'expéditeur : elle ne compte pas comme second indice.
-  const aside = assessment.level === "review" && robotCheck.summary !== "valide" && !robotCheck.summary.startsWith("unavailable");
-  if (review) console.warn(`lead: demande à vérifier${aside ? ", mise de côté" : ""} (score ${review.score}, indices: ${review.reasons.join(",")})`);
+  // Une panne du service anti-robot ou un réglage fautif ne dit rien de l'expéditeur : ce n'est pas un contrôle « raté ».
+  const robotFailed = Boolean(robotCheck.quarantine) && /^(missing|rejected)/.test(robotCheck.summary);
+  const aside = assessment.level === "review" || (robotFailed && !geoResult.allowed);
+  if (review) console.warn(`lead: demande douteuse${aside ? ", mise de côté" : ""} (score ${review.score}, indices: ${review.reasons.join(",")})`);
 
   // MODE DÉMONSTRATION (aperçus Netlify et tout environnement non reconnu). Toutes les validations ci-dessus s'appliquent (origine,
   // honeypot, champs, adresses bloquées), puis la demande n'est NI envoyée, NI mise en quarantaine, NI programmée : la réponse est
@@ -563,13 +565,13 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   // La notification principale est acceptée : le visiteur reçoit SA confirmation tout de suite. Les envois secondaires
   // (confirmation client, rappel programmé) ne le retardent pas et ne peuvent pas provoquer de faux échec : ils continuent après la
   // réponse via context.waitUntil() de Netlify (exécution prolongée jusqu'à la fin de la promesse, réponse déjà partie). Jamais pour
-  // une demande mise de côté, ni pour une demande déjà traitée (rejeu). Demande à vérifier : aucun e-mail vers l'adresse saisie, mais le
+  // une demande mise de côté, ni pour une demande déjà traitée (rejeu). Demande à confirmer : aucun e-mail vers l'adresse saisie, mais le
   // rappel interne reste programmé (marqué), pour qu'un vrai client de nuit ou de week-end ne soit pas oublié.
   if (!main.replay && !aside) {
     const enabled = secondaryFeatures(env, deploy);
     const features = { reminders: enabled.reminders, confirmations: enabled.confirmations && !review };
     if (features.confirmations || features.reminders) {
-      const work = runSecondary({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep, prefix: review ? REVIEW_PREFIX : "" });
+      const work = runSecondary({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep, prefix: review ? CONFIRM_PREFIX : "" });
       if (typeof waitUntil === "function") waitUntil(work);
       else await work; // environnement sans waitUntil (anciens déploiements, tests) : on attend, jamais de promesse abandonnée
     }
