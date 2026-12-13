@@ -100,9 +100,8 @@ test("bandeau défilant : photos différées dans la page, puis chargées par le
     const images = zone.match(/<img\b[^>]*>/g);
     assert.equal(images.length, 22, `${page} : photos du bandeau`);
     images.forEach((tag, rang) => {
-      // les deux premières, visibles dès l'arrivée sur le bandeau, se chargent d'emblée ; les 20 autres sont différées
-      if (rang < 2) assert.doesNotMatch(tag, /\bloading=/, `${page} : les deux premières photos du bandeau ne doivent pas être différées`);
-      else assert.match(tag, /\bloading="lazy"/, `${page} : photo du bandeau non différée`);
+      // toutes différées, les deux premières comprises : chargées d'emblée, elles retardaient la photo d'ouverture sur téléphone
+      assert.match(tag, /\bloading="lazy"/, `${page} : photo du bandeau non différée (rang ${rang + 1})`);
       assert.match(tag, /\bwidth="\d+"/);
       assert.match(tag, /\bheight="\d+"/);
     });

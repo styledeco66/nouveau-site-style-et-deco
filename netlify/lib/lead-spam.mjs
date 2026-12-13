@@ -11,6 +11,16 @@
 
 export const QUARANTINE_SCORE = 3;
 
+// Campagnes déjà reçues par les formulaires : elles reviennent avec un autre nom, une autre adresse et un texte reformulé, mais
+// gardent le site qu'elles vendent, une accroche ou un numéro factice. Reconnues quel que soit l'expéditeur. À compléter au besoin.
+const CAMPAIGNS = [
+  /\b(amazingleadgen|ultraleadgeneration|boostleadgen|firstleadgen)\.com\b/,
+  /\b(tourist-europa\.com|lemmilink\.fr|strategieweb\.site|freeb2bdata\.org)\b/,
+  /t\.me\/feedbackformeu/,
+  /\bif i were a (real |new )?(customer|buyer)\b/,
+];
+const CAMPAIGN_PHONES = new Set(["2102102101"]);
+
 const normalize = (value) =>
   String(value || "")
     .toLowerCase()
@@ -69,6 +79,10 @@ export const assessLead = (lead) => {
   // 4. Cohérence des champs
   if (lead.details && lead.name && normalize(lead.details).trim() === normalize(lead.name).trim()) add(2, "details_equals_name");
   if (lead.details && /(.)\1{9,}/.test(lead.details)) add(2, "repeated_chars");
+
+  // 5. Campagne connue : le vocabulaire de chantier ne la compense pas
+  const signed = normalize([text, lead.name, lead.email].filter(Boolean).join(" \n "));
+  if (CAMPAIGNS.some((pattern) => pattern.test(signed)) || CAMPAIGN_PHONES.has(String(lead.phone || "").replace(/\D/g, ""))) add(QUARANTINE_SCORE, "known_campaign");
 
   return { score, level: score >= QUARANTINE_SCORE ? "review" : "ok", reasons };
 };

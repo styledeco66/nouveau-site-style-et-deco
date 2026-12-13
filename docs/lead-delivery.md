@@ -87,12 +87,15 @@ Refus (aucun e-mail, réponse d'erreur générique avec le numéro de téléphon
 3. **Validation** stricte des champs, formats et tailles.
 4. **Limitation de débit native Netlify** (10 demandes / minute / IP), persistante, gérée par la plateforme.
 
-Quarantaine (la demande est **transmise**, jamais perdue) :
+Demandes douteuses (la demande est **transmise**, jamais perdue) :
 5. **Analyse de contenu** (`netlify/lib/lead-spam.mjs`, fonction pure, aucun stockage) : plusieurs indices concordants de démarchage
    (vocabulaire SEO / agence web / création de site / publicité, liens multiples ou raccourcis, champs incohérents). Un vocabulaire
-   de travaux (peinture, façade, sol, devis, syndic…) réduit le score. Si le score atteint le seuil (3), la demande part en
-   quarantaine : sujet préfixé `[À VÉRIFIER]`, ligne « Contrôle antispam : QUARANTAINE — … » dans l'e-mail (indices techniques, pas le texte),
-   et envoi à `LEAD_QUARANTINE_EMAIL` si elle est définie, sinon à `LEAD_TO_EMAIL` (le préfixe suffit alors à les repérer).
+   de travaux (peinture, façade, sol, devis, syndic…) réduit le score. Si le score atteint le seuil (3), la demande est marquée :
+   sujet préfixé `[À VÉRIFIER]`, motif dans la ligne « Contrôle antispam » (indices techniques, pas le texte).
+   Ces demandes sont **mises de côté** (`LEAD_QUARANTINE_EMAIL`, si définie), sans rappel programmé, de même que les campagnes déjà
+   connues (site vendu, accroche ou numéro factice, quel que soit le nom saisi) et, en mode `quarantine`, les envois sans contrôle
+   anti-robot réussi venant d'un pays hors `LEAD_GEO_ALLOWED`. Un contrôle non réussi depuis un pays attendu ou inconnu, avec un contenu
+   normal, reste dans la boîte habituelle avec le préfixe `[À CONFIRMER]`, rappel interne maintenu.
    Le visiteur voit un succès normal : aucun critère n'est divulgué.
    **Ne comptent pas** : la langue (anglais, espagnol…), l'alphabet (cyrillique, arabe…), la vitesse de remplissage, le remplissage
    automatique, l'absence de JavaScript.
@@ -116,7 +119,7 @@ Les journaux ne contiennent que des codes (`honeypot`, score, indices), jamais d
    puis une demande normale qui doit arriver en boîte de réception.
 
 **Limites** : aucun système n'élimine 100 % des messages. Un démarchage rédigé comme une demande de travaux passera en boîte principale,
-et un vrai client au message atypique peut arriver en quarantaine (d'où le libellé à consulter). Un appel direct peut imiter l'en-tête
+et un vrai client au message atypique, dont le contrôle anti-robot échouerait aussi, peut être mis de côté. Un appel direct peut imiter l'en-tête
 `Origin` : la défense repose alors sur le honeypot, le score et la limite de débit. Les adresses e-mail et téléphone affichées
 publiquement restent contactables sans passer par le formulaire. Si le volume persiste, la suite logique (gratuite) serait Cloudflare Turnstile,
 **non installé sans accord**.
@@ -272,16 +275,16 @@ Trois dispositifs indépendants, **sans effet en production tant que leurs varia
 | --- | --- | --- |
 | `LEAD_GEO_MODE` | `off` (défaut), `observe`, `enforce` | `observe` journalise les envois venant d'un pays non autorisé sans les bloquer ; `enforce` les refuse (`geo_blocked`). Pays inconnu : toujours autorisé. N'agit que sur les envois de formulaires |
 | `LEAD_GEO_ALLOWED` | codes pays séparés par des virgules, défaut `FR,ES` | Pays autorisés |
-| `LEAD_TURNSTILE_MODE` | `off` (défaut en production), `observe`, `enforce` | `enforce` : jeton Cloudflare Turnstile vérifié côté serveur (validité, domaine, action) avant tout traitement ; `observe` : vérification et journal, sans aucun refus ni changement. Aperçus Netlify : `enforce` avec les clés de test de Cloudflare, quoi que contienne l'environnement. **Une valeur non reconnue (faute de frappe) ne désactive rien : toutes les demandes partent en quarantaine (`turnstile_mode_invalide`)** |
-| `LEAD_TURNSTILE_SECRET` | secret du widget (jamais dans le dépôt) | Requis pour `observe` et `enforce` en production. Une clé de test Cloudflare (préfixe `1x…`, `2x…`, `3x…`) est REFUSÉE hors aperçu |
+| `LEAD_TURNSTILE_MODE` | `off` (défaut en production), `observe`, `quarantine`, `enforce` | `quarantine` : aucun refus ; un jeton absent ou non valide : « [À CONFIRMER] » dans la boîte habituelle (rappel interne maintenu) depuis un pays attendu ou inconnu, mise de côté sans rappel depuis un autre pays ; jamais de confirmation client ni de conversion. `enforce` : jeton Cloudflare Turnstile vérifié côté serveur (validité, domaine, action) avant tout traitement ; `observe` : vérification et journal, sans aucun refus ni changement. Aperçus Netlify : `enforce` avec les clés de test de Cloudflare, quoi que contienne l'environnement. **Une valeur non reconnue (faute de frappe) ne désactive rien : toutes les demandes partent en quarantaine (`turnstile_mode_invalide`)** |
+| `LEAD_TURNSTILE_SECRET` | secret du widget (jamais dans le dépôt) | Requis pour `observe`, `quarantine` et `enforce` en production. Une clé de test Cloudflare (préfixe `1x…`, `2x…`, `3x…`) est REFUSÉE hors aperçu |
 | `LEAD_TURNSTILE_HOSTNAMES` | domaines supplémentaires (facultatif) | Le jeton doit avoir été émis pour `styleetdeco.fr` ou `www.styleetdeco.fr` (plus cette liste) et pour l'action `formulaire-site` |
 
-- **Jeton absent, invalide, expiré, réutilisé, ou émis pour un autre domaine ou une autre action** : refus (`robot_check_missing` / `robot_check_failed`), aucun envoi, aucune conversion. Il n'existe plus d'option pour tolérer un jeton absent.
+- **Jeton absent, invalide, expiré, réutilisé, ou émis pour un autre domaine ou une autre action** (mode `enforce`) : refus (`robot_check_missing` / `robot_check_failed`), aucun envoi, aucune conversion. Il n'existe plus d'option pour tolérer un jeton absent.
 - **Réutilisation simultanée ou répétée d'un même jeton** : refusée par cette instance de la fonction avant d'interroger Cloudflare, et, en tout état de cause, par Cloudflare (un jeton ne se valide qu'une fois). Chaque tentative utilise un nouveau jeton côté navigateur.
-- **Demande « held »** : transmise mais en quarantaine (service anti-robot indisponible, secret mal réglé, contenu suspect) ; la réponse porte `held: true` et le navigateur ne la compte PAS comme conversion (ni événement `form_submit_*`, ni conversion Google Ads / ChatGPT Ads). Le visiteur voit la même confirmation.
+- **Demande « held »** : transmise mais marquée « à vérifier » (contrôle anti-robot non passé ou indisponible, secret mal réglé, contenu suspect) ; la réponse porte `held: true` et le navigateur ne la compte PAS comme conversion (ni événement `form_submit_*`, ni conversion Google Ads / ChatGPT Ads). Le visiteur voit la même confirmation.
 - **Observation** : quand l'un des contrôles est actif, chaque courriel de demande porte l'en-tête invisible `X-Lead-Check: turnstile=…; geo=XX; geo_mode=…` (Gmail : « Afficher l'original »). Le corps du courriel n'est pas modifié.
 
 - **Mode démonstration** : l'envoi réel n'a lieu qu'en contexte Netlify `production` (ou contexte absent ou ambigu sur le domaine canonique, pour ne jamais perdre une demande réelle). Aperçu, branche, développement, contexte inconnu ou autre domaine : les validations s'appliquent, puis la fonction répond « envoyée » sans aucun appel à Resend ni rappel programmé (en-tête `X-Lead-Mode: demonstration`).
-- **Panne ou mauvais réglage de Turnstile** : jamais de refus d'un visiteur à cause de nous ; la demande part en quarantaine avec le motif (`turnstile_unavailable_…`).
-- **Aucune demande en quarantaine n'est supprimée.**
+- **Panne ou mauvais réglage de Turnstile** : jamais de refus d'un visiteur à cause de nous ; la demande est marquée « à confirmer » avec le motif (`turnstile_indisponible_…`), sans être mise de côté.
+- **Aucune demande marquée ou mise de côté n'est supprimée.**
 - Ordre des contrôles : méthode, origine, honeypot, validation des champs, adresses et noms bloqués, pays, jeton anti-robot, analyse du contenu, mode démonstration, envoi.

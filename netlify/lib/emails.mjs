@@ -366,14 +366,15 @@ export const reminderEmail = ({ lead, receivedAt, reference, origin, when, fallb
 // Notification interne d'une demande de DEVIS. Une seule notification par demande. Toutes les données du formulaire sont
 // affichées ; le message du client est reproduit intégralement. `formCode` (lead_hero…) reste dans la version texte pour le
 // classement. `reviewReasons` : demande suspecte (quarantaine), signalée en tête du message.
-export const devisAlert = ({ lead, receivedAt, reference, origin, formCode, reviewReasons, photos }) => {
+export const devisAlert = ({ lead, receivedAt, reference, origin, formCode, reviewReasons, doubtOnly, photos }) => {
+  const verdict = doubtOnly ? "À confirmer au téléphone" : "QUARANTAINE — à vérifier";
   const rendered = renderEmail({
     design: "B",
     kind: "Demande de devis",
     meta: { date: parisDateTime(receivedAt), ref: reference },
     title: "Nouvelle demande de devis",
     preheader: `${lead.name}${lead.city ? ` · ${lead.city}` : ""} · ${lead.phone}`,
-    banner: reviewReasons ? `Demande suspecte placée en quarantaine : à vérifier avant de répondre (indices : ${reviewReasons.join(", ")}).` : "",
+    banner: reviewReasons ? `${doubtOnly ? "Contrôle automatique non réussi : demande à confirmer" : "Demande suspecte placée en quarantaine : à vérifier avant de répondre"} (indices : ${reviewReasons.join(", ")}).` : "",
     tag: "Nouvelle demande de devis",
     lead: { label: "Client", value: lead.name, sub: lead.city },
     email: lead.email ? { value: lead.email, href: `mailto:${lead.email}` } : undefined,
@@ -390,7 +391,7 @@ export const devisAlert = ({ lead, receivedAt, reference, origin, formCode, revi
       ["Formulaire", formCode, undefined, false, true],
       ["Demande reçue", parisDateTime(receivedAt)],
       ["Référence", reference],
-      ["Contrôle antispam", reviewReasons ? `QUARANTAINE — à vérifier (indices : ${reviewReasons.join(", ")})` : "", undefined, false, true],
+      ["Contrôle antispam", reviewReasons ? `${verdict} (indices : ${reviewReasons.join(", ")})` : "", undefined, false, true],
     ],
   });
   // Version texte brut : mêmes libellés que l'ancienne notification (classement et recherche inchangés), toutes les informations du client.
@@ -408,7 +409,7 @@ export const devisAlert = ({ lead, receivedAt, reference, origin, formCode, revi
     ["Origine", origin],
     ["Reçu le", parisDateTime(receivedAt)],
     ["Référence", reference],
-    ["Contrôle antispam", reviewReasons ? `QUARANTAINE — à vérifier (indices : ${reviewReasons.join(", ")})` : ""],
+    ["Contrôle antispam", reviewReasons ? `${verdict} (indices : ${reviewReasons.join(", ")})` : ""],
   ].filter(([, v]) => v);
   return { html: rendered.html, text: rows.map(([l, v]) => `${l} : ${v}`).join("\n") };
 };

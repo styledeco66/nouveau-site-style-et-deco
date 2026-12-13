@@ -53,7 +53,8 @@ const ORIGIN_LABELS = {
   lead_autres_pages: "Autres pages (mentions légales, confidentialité)",
 };
 const SUBJECT_DEVIS_PERPIGNAN = "📩 DEMANDE DE DEVIS - Perpignan";
-const REVIEW_PREFIX = "[À VÉRIFIER] ";
+const REVIEW_PREFIX = "[À VÉRIFIER] "; // mise de côté (boîte de quarantaine, sans alerte)
+const CONFIRM_PREFIX = "[À CONFIRMER] "; // doute seulement : boîte habituelle, alerte et rappel maintenus
 const PRIORITY_CALLBACK = "RAPPEL_30_MIN";
 
 const FORMS = new Set(Object.keys(ORIGIN_LABELS));
@@ -203,11 +204,11 @@ const splitRecipients = (value) =>
     .map((address) => address.trim())
     .filter(Boolean);
 
-// Notification interne principale (devis ou rappel). Quarantaine : jamais supprimée ; vers LEAD_QUARANTINE_EMAIL si définie,
-// sinon vers le destinataire habituel (préfixe seul).
-const buildEmail = (lead, receivedAt, env, review, { slot, reference, photos = [], photosLost = 0, checks = "" } = {}) => {
-  const recipients = review && String(env.LEAD_QUARANTINE_EMAIL || "").trim() ? env.LEAD_QUARANTINE_EMAIL : env.LEAD_TO_EMAIL;
-  const subject = `${review ? REVIEW_PREFIX : ""}${emailSubject(lead, slot)}`;
+// Notification interne principale (devis ou rappel). Demande douteuse : marquée, jamais supprimée. Mise de côté (`aside`) : préfixe
+// « [À VÉRIFIER] », vers LEAD_QUARANTINE_EMAIL si définie. Simple doute : préfixe « [À CONFIRMER] », boîte habituelle.
+const buildEmail = (lead, receivedAt, env, review, { aside = false, slot, reference, photos = [], photosLost = 0, checks = "" } = {}) => {
+  const recipients = aside && String(env.LEAD_QUARANTINE_EMAIL || "").trim() ? env.LEAD_QUARANTINE_EMAIL : env.LEAD_TO_EMAIL;
+  const subject = `${review ? (aside ? REVIEW_PREFIX : CONFIRM_PREFIX) : ""}${emailSubject(lead, slot)}`;
   const email = { from: env.LEAD_FROM_EMAIL, to: splitRecipients(recipients), subject };
 
   if (lead.priority === PRIORITY_CALLBACK && slot) {
@@ -218,13 +219,13 @@ const buildEmail = (lead, receivedAt, env, review, { slot, reference, photos = [
       reference,
       action: description.action,
       origin: ORIGIN_LABELS[lead.form],
-      reviewNote: review ? `QUARANTAINE — à vérifier (indices : ${review.reasons.join(", ")})` : "",
+      reviewNote: review ? `${aside ? "QUARANTAINE — à vérifier" : "À confirmer au téléphone"} (indices : ${review.reasons.join(", ")})` : "",
     });
     email.text = `NOUVELLE DEMANDE DE RAPPEL\n\n${alert.text.replace(/^Nouvelle demande de rappel\n\n/, "")}`;
     email.html = alert.html;
   } else {
     // Demande de devis : notification premium (design B), une seule par demande ; le message du client est reproduit intégralement.
-    const alert = devisAlert({ lead, receivedAt: new Date(receivedAt), reference, origin: ORIGIN_LABELS[lead.form], formCode: lead.form, reviewReasons: review ? review.reasons : null, photos: { count: photos.length, lost: photosLost } });
+    const alert = devisAlert({ lead, receivedAt: new Date(receivedAt), reference, origin: ORIGIN_LABELS[lead.form], formCode: lead.form, reviewReasons: review ? review.reasons : null, doubtOnly: !aside, photos: { count: photos.length, lost: photosLost } });
     email.text = alert.text;
     email.html = alert.html;
     if (photos.length) {
@@ -377,11 +378,11 @@ const sendClientConfirmation = async ({ lead, receivedAt, reference, slot, key, 
 
 // Rappel interne programmé avec Resend (`scheduled_at`, instant UTC calculé côté serveur), sans pièce jointe.
 // Échec de programmation : message de secours immédiat au dirigeant (si Resend répond encore), une seule fois (clé dédiée).
-const scheduleReminder = async ({ lead, receivedAt, reference, slot, key, env, fetchImpl, timing }) => {
+const scheduleReminder = async ({ lead, receivedAt, reference, slot, key, env, fetchImpl, timing, prefix = "" }) => {
   const build = (fallback) => {
     const callWhen = hours.describe(slot).action.replace(/^Rappeler ce client /, "").replace(/\.$/, "");
     const content = reminderEmail({ lead, receivedAt, reference, origin: ORIGIN_LABELS[lead.form], when: callWhen, fallback });
-    return { from: env.LEAD_FROM_EMAIL, to: splitRecipients(env.LEAD_TO_EMAIL), subject: SUBJECT_REMINDER, text: content.text, html: content.html, ...(lead.email ? { reply_to: lead.email } : {}) };
+    return { from: env.LEAD_FROM_EMAIL, to: splitRecipients(env.LEAD_TO_EMAIL), subject: `${prefix}${SUBJECT_REMINDER}`, text: content.text, html: content.html, ...(lead.email ? { reply_to: lead.email } : {}) };
   };
   const when = slot.reminderAt;
   if (when.getTime() - receivedAt.getTime() > MAX_SCHEDULE_AHEAD_MS) {
@@ -400,14 +401,14 @@ const scheduleReminder = async ({ lead, receivedAt, reference, slot, key, env, f
 };
 
 // Envois secondaires : indépendants, jamais bloquants pour le visiteur. Ne rejette jamais (erreurs journalisées sous forme de codes).
-const runSecondary = async ({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep }) => {
+const runSecondary = async ({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep, prefix = "" }) => {
   const timing = { deadline: Date.now() + SECONDARY_BUDGET_MS, sleep };
   const jobs = [];
   if (features.confirmations && lead.email) {
     jobs.push(sendClientConfirmation({ lead, receivedAt, reference, slot, key, env, fetchImpl, timing }));
   }
   if (features.reminders && lead.priority === PRIORITY_CALLBACK && slot.reminderAt) {
-    jobs.push(scheduleReminder({ lead, receivedAt, reference, slot, key, env, fetchImpl, timing }));
+    jobs.push(scheduleReminder({ lead, receivedAt, reference, slot, key, env, fetchImpl, timing, prefix }));
   }
   const results = await Promise.allSettled(jobs);
   for (const result of results) if (result.status === "rejected") console.error("lead: opération secondaire interrompue");
@@ -502,11 +503,19 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   // Observation (invisible pour le visiteur) : état des contrôles, ajouté en en-tête du courriel quand l'un d'eux est actif.
   const checks = geoResult.mode !== "off" || robotCheck.mode !== "off" ? `turnstile=${robotCheck.summary}; geo=${geoResult.country || "inconnu"}; geo_mode=${geoResult.mode}` : "";
 
-  // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Une demande suspecte part en
-  // quarantaine (e-mail séparé, voir LEAD_QUARANTINE_EMAIL). Le blocage d'adresse est traité avant cette analyse.
+  // Analyse du contenu (voir netlify/lib/lead-spam.mjs) : elle ne refuse JAMAIS une demande. Sont mis de côté, sans alerte ni rappel :
+  // le démarchage et les campagnes connues, et les envois sans contrôle anti-robot réussi venant d'un pays non attendu. Un envoi sans
+  // contrôle réussi mais venant d'un pays attendu (ou inconnu), au contenu normal, peut être un vrai client : il reste dans la boîte
+  // habituelle, marqué. Un client à l'étranger qui réussit le contrôle est traité normalement. Blocage d'adresse : avant cette analyse.
   const assessment = assessLead(lead);
-  const review = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
-  if (review) console.warn(`lead: demande mise en quarantaine (score ${review.score}, indices: ${review.reasons.join(",")})`);
+  // Une panne du service anti-robot ou un réglage fautif ne dit rien de l'expéditeur : ce n'est pas un contrôle « raté ».
+  const robotFailed = Boolean(robotCheck.quarantine) && /^(missing|rejected)/.test(robotCheck.summary);
+  const foreignUnverified = robotFailed && !geoResult.allowed;
+  const aside = assessment.level === "review" || foreignUnverified;
+  // Motifs affichés dans le courriel : le pays y figure quand c'est lui qui met la demande de côté (utile à la relecture du dossier).
+  const base = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
+  const review = base && foreignUnverified ? { ...base, reasons: [...base.reasons, `pays_${geoResult.country}`] } : base;
+  if (review) console.warn(`lead: demande douteuse${aside ? ", mise de côté" : ""} (score ${review.score}, indices: ${review.reasons.join(",")})`);
 
   // MODE DÉMONSTRATION (aperçus Netlify et tout environnement non reconnu). Toutes les validations ci-dessus s'appliquent (origine,
   // honeypot, champs, adresses bloquées), puis la demande n'est NI envoyée, NI mise en quarantaine, NI programmée : la réponse est
@@ -540,7 +549,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   let photosLost = photos.lost;
   let main = null;
   if (photos.accepted.length) {
-    const withPhotos = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photos: photos.accepted, photosLost, checks });
+    const withPhotos = buildEmail(lead, receivedAt.toISOString(), env, review, { aside, slot, reference, photos: photos.accepted, photosLost, checks });
     main = await deliverMain(withPhotos, key, env, fetchImpl, { deadline: Date.now() + PHOTO_BUDGET_MS, sleep });
     if (!main.ok) {
       console.warn("lead: envoi avec photos impossible, nouvel essai sans photos");
@@ -549,7 +558,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     }
   }
   if (!main) {
-    const email = buildEmail(lead, receivedAt.toISOString(), env, review, { slot, reference, photosLost, checks });
+    const email = buildEmail(lead, receivedAt.toISOString(), env, review, { aside, slot, reference, photosLost, checks });
     // Autre clé après un échec avec photos : le contenu n'est plus le même.
     const mainKey = photos.accepted.length ? `${key}-sans-photos` : key;
     main = await deliverMain(email, mainKey, env, fetchImpl, { deadline: Date.now() + MAIN_BUDGET_MS, sleep });
@@ -559,11 +568,13 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   // La notification principale est acceptée : le visiteur reçoit SA confirmation tout de suite. Les envois secondaires
   // (confirmation client, rappel programmé) ne le retardent pas et ne peuvent pas provoquer de faux échec : ils continuent après la
   // réponse via context.waitUntil() de Netlify (exécution prolongée jusqu'à la fin de la promesse, réponse déjà partie). Jamais pour
-  // une demande suspecte, ni pour une demande déjà traitée (rejeu).
-  if (!main.replay && !review) {
-    const features = secondaryFeatures(env, deploy);
+  // une demande mise de côté, ni pour une demande déjà traitée (rejeu). Demande à confirmer : aucun e-mail vers l'adresse saisie, mais le
+  // rappel interne reste programmé (marqué), pour qu'un vrai client de nuit ou de week-end ne soit pas oublié.
+  if (!main.replay && !aside) {
+    const enabled = secondaryFeatures(env, deploy);
+    const features = { reminders: enabled.reminders, confirmations: enabled.confirmations && !review };
     if (features.confirmations || features.reminders) {
-      const work = runSecondary({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep });
+      const work = runSecondary({ lead, receivedAt, reference, slot, key, env, fetchImpl, features, sleep, prefix: review ? CONFIRM_PREFIX : "" });
       if (typeof waitUntil === "function") waitUntil(work);
       else await work; // environnement sans waitUntil (anciens déploiements, tests) : on attend, jamais de promesse abandonnée
     }

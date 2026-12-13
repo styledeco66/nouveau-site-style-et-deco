@@ -134,22 +134,22 @@ t("service indisponible (panne, délai, 5xx, secret refusé ou absent) : jamais 
     const { response, calls } = await run({ ...devis, turnstile_token: TOKEN }, { env: enforce, cloudflare });
     assert.equal(response.status, 200, JSON.stringify(cloudflare));
     assert.equal((await response.json()).held, true);
-    assert.equal(calls.resend.length, 1); assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
-    assert.ok(subjectOf(calls).startsWith("[À VÉRIFIER] "));
+    assert.equal(calls.resend.length, 1); assert.deepEqual(calls.resend[0].body.to, ["pro@example.test"], "panne : la demande reste dans la boîte habituelle");
+    assert.ok(subjectOf(calls).startsWith("[À CONFIRMER] "));
   }
   const sansSecret = await run({ ...devis, turnstile_token: TOKEN }, { env: { LEAD_TURNSTILE_MODE: "enforce" } });
-  assert.equal(sansSecret.response.status, 200); assert.ok(subjectOf(sansSecret.calls).startsWith("[À VÉRIFIER] ")); assert.equal((await sansSecret.response.json()).held, true);
+  assert.equal(sansSecret.response.status, 200); assert.ok(subjectOf(sansSecret.calls).startsWith("[À CONFIRMER] ")); assert.equal((await sansSecret.response.json()).held, true);
 });
 
 t("mauvaise configuration : jamais de désactivation silencieuse (mode mal écrit, clé de test en production)", async () => {
   const faute = await run({ ...devis, turnstile_token: TOKEN }, { env: { LEAD_TURNSTILE_MODE: "enforced", LEAD_TURNSTILE_SECRET: "s" } });
-  assert.equal(faute.response.status, 200); assert.ok(subjectOf(faute.calls).startsWith("[À VÉRIFIER] ")); assert.equal(faute.calls.cloudflare.length, 0);
+  assert.equal(faute.response.status, 200); assert.ok(subjectOf(faute.calls).startsWith("[À CONFIRMER] ")); assert.equal(faute.calls.cloudflare.length, 0);
   assert.ok(faute.calls.resend[0].body.text.includes("turnstile_mode_invalide"));
   for (const secret of ["1x0000000000000000000000000000000AA", "2x0000000000000000000000000000000AA", "3x0000000000000000000000000000000AA"]) {
     resetSeenTokens();
     const test_en_prod = await run({ ...devis, turnstile_token: TOKEN }, { env: { LEAD_TURNSTILE_MODE: "enforce", LEAD_TURNSTILE_SECRET: secret } });
     assert.equal(test_en_prod.calls.cloudflare.length, 0, "une clé de test n'est jamais présentée à Cloudflare en production");
-    assert.ok(subjectOf(test_en_prod.calls).startsWith("[À VÉRIFIER] ")); assert.ok(test_en_prod.calls.resend[0].body.text.includes("test_secret_in_production"));
+    assert.ok(subjectOf(test_en_prod.calls).startsWith("[À CONFIRMER] ")); assert.ok(test_en_prod.calls.resend[0].body.text.includes("test_secret_in_production"));
   }
   assert.ok(isTestSecret("1x0000000000000000000000000000000AA") && !isTestSecret("0x4AAAAAAAreel-secret"));
 });
@@ -220,4 +220,95 @@ t("le visiteur peut passer du mode rappel au mode devis après l'affichage du co
     const { response } = await run({ ...body, turnstile_token: TOKEN }, { env: enforce });
     assert.equal(response.status, 200);
   }
+});
+
+const retenue = { LEAD_TURNSTILE_MODE: "quarantine", LEAD_TURNSTILE_SECRET: "secret-de-production-factice", LEAD_CLIENT_CONFIRMATIONS: "on", LEAD_SCHEDULED_REMINDERS: "on" };
+
+t("quarantine : jeton valide → demande normale, ni marque ni « held » (rappel et devis)", async () => {
+  for (const body of [rappel, devis]) {
+    resetSeenTokens();
+    const { response, calls } = await run({ ...body, turnstile_token: TOKEN }, { env: retenue });
+    assert.equal(response.status, 200);
+    assert.ok(!(await response.clone().json()).held);
+    assert.doesNotMatch(subjectOf(calls), /À VÉRIFIER/);
+    assert.match(calls.resend[0].body.headers["X-Lead-Check"], /turnstile=valide/);
+  }
+});
+
+const refuse = { reponse: { success: false, "error-codes": ["invalid-input-response"] } };
+const demarchage = "Bonjour, nous sommes une agence web : référencement SEO et audit gratuit de votre site.";
+const NUIT = () => new Date("2026-12-03T23:00:00+01:00");
+const envoyer = async (body, { pays = "FR", now = NUIT, cloudflare = {}, env = retenue } = {}) => {
+  resetSeenTokens();
+  const { fetchImpl, calls } = makeFetch(cloudflare);
+  const geo = pays ? { country: { code: pays } } : null;
+  const response = await handleLead(request(body, PROD), { env: { ...ENV, ...env }, fetchImpl, now, geo, deploy: { context: "production" }, sleep: async () => {} });
+  return { calls, data: await response.json(), status: response.status };
+};
+const nuitRappel = { ...rappel, email: "tiers@example.com" };
+
+// Mise de côté = un seul e-mail vers la quarantaine : aucune alerte dans la boîte, aucun rappel programmé, rien au tiers, non compté.
+const assertDeCote = ({ calls, data, status }) => {
+  assert.equal(status, 200); assert.equal(data.held, true);
+  assert.equal(calls.resend.length, 1);
+  assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
+  assert.equal(calls.resend[0].body.scheduled_at, undefined);
+  assert.match(subjectOf(calls), /^\[À VÉRIFIER\] /);
+};
+
+t("de côté : sans contrôle réussi depuis un pays non attendu (jeton absent ou refusé)", async () => {
+  const pk = await envoyer(nuitRappel, { pays: "PK" });
+  assertDeCote(pk);
+  assert.match(pk.calls.resend[0].body.text, /turnstile_missing, pays_PK/);
+  assertDeCote(await envoyer({ ...nuitRappel, turnstile_token: TOKEN }, { pays: "US", cloudflare: refuse }));
+});
+
+t("de côté : démarchage, même depuis la France avec un contrôle réussi", async () => {
+  assertDeCote(await envoyer({ ...nuitRappel, details: demarchage, turnstile_token: TOKEN }));
+});
+
+t("de côté : une campagne connue reste reconnue quand le nom, l'adresse et le texte changent", async () => {
+  const variantes = [
+    { name: "Alan Exemple", email: "a@example.com", details: "Test it yourself: https://amazingleadgen.com and we call you." },
+    { name: "Justine Exemple", email: "hello@boostleadgen.com", details: "Peinture : devis mur façade chantier." },
+    { name: "Arlen Exemple", email: "b@example.com", details: "If I were a real customer, how fast would I get a call back?" },
+    { name: "Marco Exemple", email: "c@example.com", phone: "210 210 2101", details: "Hello, peinture." },
+  ];
+  for (const variante of variantes) assertDeCote(await envoyer({ ...nuitRappel, ...variante, turnstile_token: TOKEN }));
+});
+
+t("à confirmer : contrôle non réussi depuis la France, l'Espagne ou un pays inconnu → boîte habituelle, rappel maintenu, rien au tiers", async () => {
+  for (const pays of ["FR", "ES", ""]) {
+    const { calls, data } = await envoyer(nuitRappel, { pays });
+    assert.equal(data.held, true);
+    assert.equal(calls.resend.length, 2);
+    for (const call of calls.resend) {
+      assert.deepEqual(call.body.to, ["pro@example.test"]);
+      assert.match(call.body.subject, /^\[À CONFIRMER\] /);
+    }
+    assert.ok(calls.resend[1].body.scheduled_at, "le second envoi est le rappel programmé");
+  }
+});
+
+t("client à l'étranger qui réussit le contrôle : traité normalement (alerte, rappel, confirmation)", async () => {
+  const { calls, data } = await envoyer({ ...nuitRappel, turnstile_token: TOKEN }, { pays: "NL" });
+  assert.ok(!data.held);
+  assert.equal(calls.resend.length, 3);
+  assert.ok(calls.resend.every((call) => !/À (VÉRIFIER|CONFIRMER)/.test(call.body.subject)));
+});
+
+t("devis à confirmer : le message ne parle pas de quarantaine ; devis de côté : il le dit", async () => {
+  const doute = await envoyer(devis, { pays: "FR" });
+  assert.match(doute.calls.resend[0].body.text, /À confirmer au téléphone/);
+  assert.doesNotMatch(doute.calls.resend[0].body.text + doute.calls.resend[0].body.html, /quarantaine/i);
+  const cote = await envoyer(devis, { pays: "RU" });
+  assert.match(cote.calls.resend[0].body.text, /QUARANTAINE/);
+});
+
+t("retour en observation : un pays non attendu sans jeton n'est plus mis de côté", async () => {
+  const { calls, data } = await envoyer(nuitRappel, { pays: "US", env: { ...retenue, LEAD_TURNSTILE_MODE: "observe" } });
+  assert.ok(!data.held);
+  // En observation, rien ne change par rapport à aujourd'hui : alerte dans la boîte habituelle, sans marque.
+  assert.deepEqual(calls.resend[0].body.to, ["pro@example.test"]);
+  assert.doesNotMatch(subjectOf(calls), /À (VÉRIFIER|CONFIRMER)/);
 });

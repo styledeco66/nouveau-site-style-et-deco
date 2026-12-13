@@ -1,5 +1,6 @@
 // Protection anti-robot des ENVOIS de formulaires : Cloudflare Turnstile (version gratuite), vérification côté serveur.
-// Modes (variable LEAD_TURNSTILE_MODE) : off (défaut en production : aucun effet) | observe (vérifie et journalise, ne refuse jamais) | enforce.
+// Modes (variable LEAD_TURNSTILE_MODE) : off (défaut en production : aucun effet) | observe (vérifie et journalise, ne refuse jamais)
+//   | quarantine (ne refuse jamais : tout jeton non valide met la demande en quarantaine) | enforce (refuse).
 //   Une valeur non reconnue (faute de frappe) ne désactive JAMAIS la protection en silence : toutes les demandes partent alors en
 //   quarantaine avec le motif « turnstile_mode_invalide » (visible dans chaque courriel), sans compter comme conversion.
 // Aperçus Netlify : enforce avec les clés de TEST publiées par Cloudflare (le widget y réussit toujours) ; en aperçu, le secret de test est
@@ -23,7 +24,7 @@ const SEEN_TTL_MS = 6 * 60 * 1000; // un jeton Turnstile vit 300 s : au-delà, C
 
 export const turnstileMode = (env, { preview = false } = {}) => {
   const value = String((env && env.LEAD_TURNSTILE_MODE) || "").trim().toLowerCase();
-  if (value === "observe" || value === "enforce" || value === "off") return value;
+  if (value === "observe" || value === "quarantine" || value === "enforce" || value === "off") return value;
   if (value) return "invalid";
   return preview ? "enforce" : "off";
 };
@@ -129,9 +130,11 @@ export const evaluateTurnstile = async ({ env, preview, token, fetchImpl, action
   log.warn(`lead: contrôle anti-robot ${summary}, mode ${mode}`);
   if (outcome.result === "unavailable") {
     if (/secret/.test(outcome.code || "")) log.error("lead: contrôle anti-robot mal configuré (secret absent, refusé ou clé de test)");
-    // Observation : rien ne change pour la demande. Application : quarantaine avec motif, jamais de refus ni de désactivation silencieuse.
-    return { reject: null, quarantine: mode === "enforce" ? `turnstile_indisponible_${outcome.code || "inconnu"}` : null, mode, summary };
+    // Observation : rien ne change pour la demande. Sinon : quarantaine avec motif, jamais de refus ni de désactivation silencieuse.
+    return { reject: null, quarantine: mode === "observe" ? null : `turnstile_indisponible_${outcome.code || "inconnu"}`, mode, summary };
   }
   if (mode === "observe") return { reject: null, quarantine: null, mode, summary };
+  // Quarantaine : la demande arrive quand même (marquée), sans envoi automatique ni conversion. Aucun visiteur réel n'est refusé.
+  if (mode === "quarantine") return { reject: null, quarantine: `turnstile_${summary}`, mode, summary };
   return { reject: outcome.result === "missing" ? "robot_check_missing" : "robot_check_failed", quarantine: null, mode, summary };
 };
