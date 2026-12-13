@@ -508,10 +508,13 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
   // contrôle réussi mais venant d'un pays attendu (ou inconnu), au contenu normal, peut être un vrai client : il reste dans la boîte
   // habituelle, marqué. Un client à l'étranger qui réussit le contrôle est traité normalement. Blocage d'adresse : avant cette analyse.
   const assessment = assessLead(lead);
-  const review = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
   // Une panne du service anti-robot ou un réglage fautif ne dit rien de l'expéditeur : ce n'est pas un contrôle « raté ».
   const robotFailed = Boolean(robotCheck.quarantine) && /^(missing|rejected)/.test(robotCheck.summary);
-  const aside = assessment.level === "review" || (robotFailed && !geoResult.allowed);
+  const foreignUnverified = robotFailed && !geoResult.allowed;
+  const aside = assessment.level === "review" || foreignUnverified;
+  // Motifs affichés dans le courriel : le pays y figure quand c'est lui qui met la demande de côté (utile à la relecture du dossier).
+  const base = assessment.level === "review" ? assessment : robotCheck.quarantine ? { score: QUARANTINE_SCORE, level: "review", reasons: [robotCheck.quarantine] } : null;
+  const review = base && foreignUnverified ? { ...base, reasons: [...base.reasons, `pays_${geoResult.country}`] } : base;
   if (review) console.warn(`lead: demande douteuse${aside ? ", mise de côté" : ""} (score ${review.score}, indices: ${review.reasons.join(",")})`);
 
   // MODE DÉMONSTRATION (aperçus Netlify et tout environnement non reconnu). Toutes les validations ci-dessus s'appliquent (origine,

@@ -257,7 +257,9 @@ const assertDeCote = ({ calls, data, status }) => {
 };
 
 t("de côté : sans contrôle réussi depuis un pays non attendu (jeton absent ou refusé)", async () => {
-  assertDeCote(await envoyer(nuitRappel, { pays: "PK" }));
+  const pk = await envoyer(nuitRappel, { pays: "PK" });
+  assertDeCote(pk);
+  assert.match(pk.calls.resend[0].body.text, /turnstile_missing, pays_PK/);
   assertDeCote(await envoyer({ ...nuitRappel, turnstile_token: TOKEN }, { pays: "US", cloudflare: refuse }));
 });
 
