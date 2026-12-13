@@ -17,6 +17,10 @@ sert de modèle. Les styles (`.rx-*`) sont dans `assets/css/style.css`, la visio
 4. **Fiche** : copier la page modèle ; un seul H1 ; title et meta description uniques ; canonique ; JSON-LD
    `WebPage` + `ImageObject` + `BreadcrumbList` rattachés à `https://styleetdeco.fr/#business` (aucune note,
    certification ni prix) ; liens vers la galerie, le service concerné et le devis.
+   Le gabarit de la fiche repose sur `heros heros--page heros--fiche` : en une colonne (téléphone et petite
+   tablette, jusqu'à 1000 px), le titre et l'introduction s'affichent avant l'encadré « Ce chantier en bref »
+   (règle `.heros--fiche .fiche-carte{order:5}` de `style.css`) ; sur ordinateur, l'encadré reste à droite. Ne pas
+   changer ce comportement fiche par fiche ; `tests/fiche_realisation_gabarit.test.mjs` le contrôle.
 5. **Galerie** : ajouter une `<article class="rx-card">` dans `.rx-grid` (la classe `rx-card--feature` met en avant
    la carte la plus récente ; une seule à la fois).
 6. **Sitemap** : ajouter l'URL de la fiche et ses images dans `sitemap.xml` (titres factuels).

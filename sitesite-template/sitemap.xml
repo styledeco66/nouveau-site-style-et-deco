@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://styleetdeco.fr/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -95,19 +95,19 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/ravalement-facade-perpignan/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/facade-saint-cyprien/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -117,7 +117,7 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/ravalement-facade-immeuble-perpignan/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -316,5 +316,23 @@
     <lastmod>2026-12-01</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://styleetdeco.fr/realisations/ravalement-facade-maison-rodes/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-maison-rodes/resultat-ensemble-1600.webp</image:loc>
+      <image:title>Maison à Rodès après ravalement de façade</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-maison-rodes/avant-facade-960.webp</image:loc>
+      <image:title>Maison à Rodès avant ravalement</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-maison-rodes/echafaudage-960.webp</image:loc>
+      <image:title>Maison à Rodès sous échafaudage</image:title>
+    </image:image>
   </url>
 </urlset>
