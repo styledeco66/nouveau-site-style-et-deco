@@ -221,3 +221,31 @@ t("le visiteur peut passer du mode rappel au mode devis après l'affichage du co
     assert.equal(response.status, 200);
   }
 });
+
+const retenue = { LEAD_TURNSTILE_MODE: "quarantine", LEAD_TURNSTILE_SECRET: "secret-de-production-factice", LEAD_CLIENT_CONFIRMATIONS: "on", LEAD_SCHEDULED_REMINDERS: "on" };
+
+t("quarantine : jeton valide → demande normale, ni marque ni « held » (rappel et devis)", async () => {
+  for (const body of [rappel, devis]) {
+    resetSeenTokens();
+    const { response, calls } = await run({ ...body, turnstile_token: TOKEN }, { env: retenue });
+    assert.equal(response.status, 200);
+    assert.ok(!(await response.clone().json()).held);
+    assert.doesNotMatch(subjectOf(calls), /À VÉRIFIER/);
+    assert.match(calls.resend[0].body.headers["X-Lead-Check"], /turnstile=valide/);
+  }
+});
+
+t("quarantine : sans jeton ou jeton refusé → jamais de refus, un seul envoi (interne, marqué), « held », aucun envoi automatique", async () => {
+  const cas = [{ body: {} }, { body: { turnstile_token: TOKEN }, cloudflare: { reponse: { success: false, "error-codes": ["invalid-input-response"] } } }];
+  for (const base of [rappel, devis]) {
+    for (const c of cas) {
+      resetSeenTokens();
+      const { response, calls } = await run({ ...base, email: "tiers@example.com", ...c.body }, { env: retenue, cloudflare: c.cloudflare || {} });
+      assert.equal(response.status, 200);
+      assert.equal((await response.clone().json()).held, true);
+      assert.equal(calls.resend.length, 1, "ni confirmation au client ni rappel programmé");
+      assert.deepEqual(calls.resend[0].body.to, ["tri@example.test"]);
+      assert.match(subjectOf(calls), /À VÉRIFIER/);
+    }
+  }
+});
