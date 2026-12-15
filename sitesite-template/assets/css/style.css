@@ -1245,6 +1245,21 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
   .flottant .btn{background:var(--nuit);color:#fff;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.22)}
 }
 
+/* Parcours des visiteurs venus d'une annonce (téléphone) :
+   1. le bandeau « Mesure publicitaire » se pose au-dessus de la barre Appeler / Rappel / Devis au lieu de la recouvrir, et s'efface pendant la saisie ;
+   2. le bouton « Obtenir mon devis gratuit » reste visible sous « Appeler maintenant » sur la page Peinture intérieure à Perpignan. */
+@media (max-width: 720px){
+  .ads-consent{transition:bottom .25s ease}
+  body:has(.barre-mobile.is-on:not(.is-away)) .ads-consent{bottom:calc(81px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 105px - env(safe-area-inset-bottom,0px))}
+  .heros__actions .js-devis.heros__devis--mobile,.heros__actions .js-devis.heros__devis--mobile:hover{display:inline-flex;background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+  .ads-consent{padding:14px 16px;font-size:13.5px}
+  .ads-consent h2{margin-bottom:4px;font-size:17px}
+  .ads-consent p{margin-bottom:10px}
+  .ads-consent__actions{margin-bottom:6px}
+  /* Pendant la saisie d'un formulaire (clavier ouvert), le bandeau s'efface : il ne recouvre ni champ ni bouton d'envoi. Il revient ensuite si aucun choix n'a été fait. */
+  body:has(form:focus-within) .ads-consent{visibility:hidden}
+}
+
 /* Cartes de prestations de l'accueil sur téléphone : photo plein cadre, texte blanc compact en bas sur un dégradé noir neutre, léger et progressif, concentré derrière la zone de texte. Ordinateur inchangé. Rendu retenu par le dirigeant (variante E affinée). */
 @media (max-width: 720px){
   .tuiles .tuile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:640px;background:#1c1c1c;isolation:isolate}

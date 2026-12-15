@@ -93,9 +93,20 @@
       active: true,
       token: async () => {
         if (form.dataset.robotToken) return form.dataset.robotToken;
-        if (!loadFailed) await start();
-        if (loadFailed) return ""; // service inaccessible : on n'attend pas, le serveur décide
-        return form.dataset.robotToken || wait(TURNSTILE_WAIT_MS);
+        // Un seul budget d'attente (TURNSTILE_WAIT_MS) pour le chargement du script ET la réponse du contrôle : un script qui n'aboutit
+        // ni en succès ni en erreur (connexion mobile bloquée) ne doit jamais laisser le bouton d'envoi bloqué. La saisie reste intacte.
+        let timer;
+        const expired = new Promise((resolve) => { timer = setTimeout(() => resolve(""), TURNSTILE_WAIT_MS); });
+        try {
+          if (!loadFailed) {
+            const loaded = await Promise.race([start().then(() => true), expired.then(() => false)]);
+            if (!loaded) return ""; // le script n'a pas répondu à temps : le serveur décide (comme pour une erreur de chargement)
+          }
+          if (loadFailed) return ""; // service inaccessible : on n'attend pas, le serveur décide
+          return form.dataset.robotToken || (await Promise.race([new Promise((resolve) => waiters.push(resolve)), expired]));
+        } finally {
+          clearTimeout(timer);
+        }
       },
       reset: () => {
         delete form.dataset.robotToken;
@@ -376,7 +387,7 @@
     });
   };
 
-  window.StyleDecoLeadForm = { ERROR_MESSAGE, ROBOT_MESSAGE, GEO_MESSAGE, bindLeadForm, turnstileSiteKey };
+  window.StyleDecoLeadForm = { ERROR_MESSAGE, ROBOT_MESSAGE, GEO_MESSAGE, bindLeadForm, turnstileSiteKey, createGuard, TURNSTILE_WAIT_MS };
 
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", () => {
