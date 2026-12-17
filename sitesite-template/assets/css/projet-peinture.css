@@ -1,0 +1,68 @@
+/* Complément à conseils.css pour le calcul avant devis. */
+.guide-hero,.guide-split{display:grid;align-items:start;gap:48px}
+.guide-hero h1{max-width:none;font-size:clamp(30px,3.35vw,46px)}
+.guide-hero img{display:block;width:100%;height:auto;border-radius:18px}
+.guide-hero figcaption{margin-top:12px;color:var(--brume)}
+.guide-hero__texte .btn{margin-top:24px}
+.guide-hero .petit-texte{margin:0;color:var(--brume)}
+.guide-sec{padding-block:58px}
+.guide-sec--pierre{background:var(--pierre)}
+.guide-fin{padding-block:52px 40px}
+.guide-texte ul{margin:0;padding-left:22px}
+.guide-texte li{color:var(--ardoise);font-size:18px;margin-block:12px}
+.guide-texte li::marker{color:var(--orange-fonce)}
+#metre,.guide-sec[id]{scroll-margin-top:100px}
+.mesure{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:clamp(24px,4vw,60px)}
+.mesure fieldset{margin:0;padding:16px 0 24px;min-width:0;border:0;border-top:1px solid var(--trait)}
+.mesure legend{font-weight:800;font-size:20px;padding:0 16px 0 0}
+.mesure-options{display:flex;flex-wrap:wrap;gap:12px 26px;margin:0 0 16px}
+.mesure-options label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+.mesure-options input{width:20px;height:20px;accent-color:var(--nuit)}
+.mesure-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.mesure-champs label{display:flex;flex-direction:column;justify-content:space-between;font-size:15px;font-weight:700}
+.mesure-champs input,.mesure textarea{margin-top:6px;border:1px solid var(--ardoise);border-radius:10px;padding:12px;font:inherit;font-size:18px;width:100%;min-width:0;color:var(--nuit);background:white}
+.mesure-champs input:disabled{opacity:.55;background:var(--pierre)}
+.mesure :focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.mesure p{margin:12px 0 16px}
+.mesure p,.mesure small{font-size:16px;line-height:1.55}
+.mesure [data-info]{font-weight:700}
+.mesure .mesure-erreur{color:#982b18}
+.mesure button{cursor:pointer}
+.mesure button:disabled{opacity:.6;cursor:default}
+.mesure-total{padding:clamp(22px,3vw,38px);background:var(--nuit);border-radius:18px;color:white}
+.mesure-total h3{margin:0;color:var(--brume);font-weight:600;font-size:18px}
+.mesure-total [data-total]{display:block;font-size:clamp(29px,3.2vw,46px);line-height:1.22;letter-spacing:-.03em;color:white;margin-top:8px;overflow-wrap:anywhere}
+.mesure-total p{color:var(--brume)}
+.mesure-total .btn{max-width:100%;white-space:normal}
+.mesure-total textarea{font-size:16px}
+.mesure-total [data-statut]:empty{display:none}
+.mesure-total small{display:block;border-top:1px solid #53677d;margin-top:24px;padding-top:18px;color:var(--brume)}
+@media(max-width:1000px){.guide-split{gap:20px}.guide-sec{padding-block:38px}}
+@media(min-width:740px) and (max-width:1000px){
+ .mesure{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+ .mesure-total{padding:20px}
+ .mesure-total .btn{padding-inline:12px}
+ .mesure-champs{column-gap:12px}
+}
+@media(min-width:740px) and (min-height:840px){
+ .mesure-total{position:sticky;top:104px}
+}
+@media(max-width:739px){.mesure{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.guide-hero h1{font-size:clamp(27px,6.6vw,36px)}}
+
+.mesure > *, .mesure-champs > label{min-width:0}
+.mesure [data-retirer],.mesure [data-exemple]{min-height:44px;background:transparent;border:0;text-decoration:underline;text-underline-offset:.2em;padding:8px 0;margin-right:18px;font:inherit;font-weight:700;color:var(--nuit)}
+.mesure [aria-invalid=true]{outline:2px solid #982b18;outline-offset:1px}
+.mesure [hidden]{display:none!important}
+.mesure input,.mesure button,.mesure textarea{scroll-margin-block:110px}
+.mesure .btn{max-width:100%;white-space:normal;text-align:center}
+.mesure [data-info]:empty{display:none}
+.mesure-total [data-statut]{color:white}
+.mesure-total textarea{margin-bottom:18px}
+@media(max-width:900px){
+ body:has(#metre input[type=text]:focus,#metre textarea:focus) :is(.barre-mobile,.flottant){visibility:hidden}
+ #metre input[type=text]{scroll-margin-bottom:38vh}
+}
+@media(max-width:370px){.mesure-champs{grid-template-columns:1fr}}
+
+.mesure [data-aide]{display:block;margin:10px 0 16px;color:var(--ardoise)}

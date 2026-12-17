@@ -91,24 +91,27 @@ for (const f of FICHES) {
   });
 }
 
-test("la carte « Parquet & revêtements de sol » de l'accueil mène au chantier de parquet", () => {
+test("la carte « Parquet & revêtements de sol » de l'accueil mène au service sols, reportage toujours présent", () => {
   const home = read("index.html");
   const carte = home.slice(home.indexOf("<h3>Parquet &amp; revêtements de sol</h3>"));
-  const lien = carte.slice(0, carte.indexOf("</article>")).match(/<a class="lien" href="([^"]+)">Voir un chantier de sol à Perpignan<\/a>/);
-  assert.ok(lien, "lien vers le chantier de la carte Parquet");
-  assert.equal(lien[1], "/realisations/sol-aspect-parquet-local-commercial-perpignan/");
+  const lien = carte.slice(0, carte.indexOf("</article>")).match(/<a class="lien" href="([^"]+)">Choisir son revêtement de sol<\/a>/);
+  assert.ok(lien, "lien vers la prestation de la carte Parquet");
+  assert.equal(lien[1], "/revetements-de-sol/");
+  assert.ok(home.includes('href="/realisations/sol-aspect-parquet-local-commercial-perpignan/"'));
 });
 
 test("« Une autre réalisation » : chaque fiche propose un chantier du même thème", () => {
   const suites = {
-    // Peinture intérieure : les trois fiches se suivent.
+    // L'appartement mène au séjour, sans modifier la boucle des trois fiches historiques.
+    "peinture-appartement-saint-cyprien": "peinture-piece-de-vie-saint-cyprien",
     "peinture-piece-de-vie-saint-cyprien": "peinture-express-local-commercial-saint-nazaire",
     "peinture-express-local-commercial-saint-nazaire": "peinture-interieure-maison-standing-perpignan",
     "peinture-interieure-maison-standing-perpignan": "peinture-piece-de-vie-saint-cyprien",
     // Sols : les deux fiches se renvoient l'une vers l'autre.
     "sol-aspect-parquet-local-commercial-perpignan": "pose-sol-maison-estagel",
     "pose-sol-maison-estagel": "sol-aspect-parquet-local-commercial-perpignan",
-    // Façade : une seule fiche, elle renvoie vers le chantier de la même ville.
+    // Façades : Rodès mène à l'immeuble, puis à la maison de la même ville.
+    "ravalement-facade-maison-rodes": "ravalement-facade-immeuble-perpignan",
     "ravalement-facade-immeuble-perpignan": "peinture-interieure-maison-standing-perpignan",
   };
   for (const [slug, cible] of Object.entries(suites)) {
@@ -117,8 +120,11 @@ test("« Une autre réalisation » : chaque fiche propose un chantier du même t
   }
 });
 
-test("la page peinture intérieure de Saint-Cyprien mène à ses trois chantiers", () => {
+test("la page peinture intérieure de Saint-Cyprien mène aux quatre chantiers de peinture", () => {
   const page = read("peintre-saint-cyprien/index.html");
+  const premiereCarte = page.match(/<article class="service">[\s\S]*?<\/article>/);
+  assert.ok(premiereCarte, "première carte de prestation");
+  assert.match(premiereCarte[0], /href="\/realisations\/peinture-appartement-saint-cyprien\/(?:#[^"]+)?"/);
   for (const slug of ["peinture-piece-de-vie-saint-cyprien", "peinture-express-local-commercial-saint-nazaire", "peinture-interieure-maison-standing-perpignan"]) {
     assert.ok(page.includes(`href="/realisations/${slug}/"`), slug);
   }

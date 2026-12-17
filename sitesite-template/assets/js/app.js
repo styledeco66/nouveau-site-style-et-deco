@@ -10,7 +10,7 @@
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var horaires = window.StyleDecoHours || null;
-  var promesseActuelle = "sous 30 min";
+  var promesseActuelle = "aux heures d’ouverture";
 
   /* Textes de rappel : une seule source (business-hours.js). Estimation d'affichage : le serveur décide du créneau réel. */
   function copieRappel(){
@@ -21,7 +21,16 @@
   /* Validation lisible (le serveur revalide tout) */
   var TEL_OK = /^\+?[0-9 .()\-]{6,25}$/;
   function telValide(v){ v = v.trim(); return TEL_OK.test(v) && v.replace(/\D/g, "").length >= 9 && v.replace(/\D/g, "").length <= 15; }
-  function mailValide(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+  /* Même syntaxe que dans la fonction lead. */
+  function mailValide(v){
+    var email = v.trim(), parties = email.split("@");
+    if (email.length > 254 || parties.length !== 2 || parties[0].length > 64) return false;
+    if (!/^[A-Za-z0-9!#$%&'*+/=?^_~{|}\x60-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_~{|}\x60-]+)*$/.test(parties[0])) return false;
+    var labels = parties[1].split(".");
+    return labels.length >= 2 && labels.every(function(label){
+      return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label);
+    });
+  }
   function rempli(v){ return v.trim().length > 1; }
 
   /* Message d'un formulaire : sa place est au-dessus du bouton (échec d'envoi). Pour une saisie à corriger, il rejoint
@@ -41,10 +50,11 @@
   function majStatut(){
     var now = new Date(), ouvert = false, rapide = false, copie = copieRappel();
     if (horaires){ try { ouvert = horaires.isOpen(now); rapide = horaires.callbackSlot(now).within30; } catch (e) {} }
-    var quand = copie ? copie.pill.replace(/^Rappel /, "") : "sous 30 min";
+    var quand = copie ? copie.pill.replace(/^Rappel /, "") : "aux heures d’ouverture";
     promesseActuelle = quand;
     var titre, sous, court;
-    if (rapide){ titre = "On décroche maintenant."; sous = "Rappel sous 30 min si vous laissez votre numéro."; court = "Disponible maintenant"; }
+    if (!copie){ titre = "Du lundi au vendredi."; sous = "De 8 h à 18 h, hors jours fériés."; court = "Lun. au ven., 8 h à 18 h"; }
+    else if (rapide){ titre = "On décroche maintenant."; sous = "Rappel sous 30 min si vous laissez votre numéro."; court = "Disponible maintenant"; }
     else if (ouvert){ titre = "Ouvert jusqu'à 18 h."; sous = "Rappel " + quand + "."; court = "Disponible jusqu'à 18 h"; }
     else { titre = "Demandez votre rappel gratuit."; sous = "Nous vous rappelons " + quand + "."; court = "Vous rappelle " + quand; }
     document.documentElement.classList.toggle("is-open", ouvert);
@@ -55,7 +65,7 @@
     $$(".js-promesse").forEach(function(e){ e.textContent = promesseActuelle; });
     $$("[data-callback-text]").forEach(function(e){ if (copie && copie[e.getAttribute("data-callback-text")]) e.textContent = copie[e.getAttribute("data-callback-text")]; });
     /* Le formulaire de contact en mode rappel suit le créneau (ouverture, 17 h 30, minuit) */
-    if (formContact && formContact.classList.contains("form--callback-mode")) appliquerMode(formContact, "callback");
+    if (formContact && formContact.classList.contains("form--callback-mode")) actualiserTexteRappel(formContact, copie);
   }
   majStatut(); setInterval(majStatut, 60000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) majStatut(); });
@@ -70,24 +80,31 @@
   function verifier(form){
     var zone = $(".js-form-status", form);
     rangerMessage(zone);
-    $$("[aria-invalid]", form).forEach(function(c){ c.removeAttribute("aria-invalid"); });
+    effacerEtatChamps(form);
     var rappel = enRappel(form);
+    var limites = {name:100, email:254, city:100, details:3000};
     var regles = [
       ["name", rempli, "Indiquez votre nom pour que nous sachions qui rappeler."],
       ["phone", telValide, "Numéro incomplet : au moins 9 chiffres, par exemple 06 12 34 56 78."]
     ];
-    if (rappel) regles.push(["email", function(v){ return !v.trim() || mailValide(v); }, "Cet e-mail ne semble pas valide."]);
+    if (rappel) regles.push(["email", function(v){ return !v.trim() || mailValide(v); }, "Indiquez un e-mail valide, sans accent ni espace, par exemple nom@exemple.fr. Vérifiez aussi les points. Pour un rappel, ce champ est facultatif."]);
     else regles.push(
-      ["email", mailValide, "Indiquez un e-mail valide pour recevoir votre devis."],
+      ["email", mailValide, "Indiquez un e-mail valide, sans accent ni espace, par exemple nom@exemple.fr. Vérifiez aussi les points."],
       ["city", rempli, "Indiquez la ville des travaux."],
       ["details", function(v){ return v.trim().length > 5; }, "Décrivez votre projet en quelques mots : surface, support, délai."]
     );
     for (var i = 0; i < regles.length; i++){
       var c = champ(form, regles[i][0]);
       if (!c || c.disabled) continue;
-      if (!regles[i][1](c.value)){
+      var limite = limites[regles[i][0]];
+      var tropLong = limite && c.value.trim().length > limite;
+      if (tropLong || !regles[i][1](c.value)){
         c.setAttribute("aria-invalid", "true");
-        if (zone){ zone.textContent = regles[i][2]; zone.hidden = false; }
+        if (zone){
+          zone.textContent = tropLong ? "Raccourcissez ce champ à " + limite + " caractères au maximum." : regles[i][2];
+          zone.hidden = false;
+          c.setAttribute("aria-errormessage", zone.id);
+        }
         montrerChamp(c, zone);
         return false;
       }
@@ -96,13 +113,19 @@
     return true;
   }
 
-  $$(".js-lead-form").forEach(function(form){
+  function effacerEtatChamps(form){
+    $$("[aria-invalid]", form).forEach(function(c){ c.removeAttribute("aria-invalid"); c.removeAttribute("aria-errormessage"); });
+  }
+  $$(".js-lead-form").forEach(function(form, index){
     form.setAttribute("novalidate", "");
     var message = $(".js-form-status", form);
+    if (message && !message.id) message.id = "erreur-demande-" + index;
     if (message) message.repere = message.parentNode.insertBefore(document.createComment("message"), message);
     /* Phase de capture : un formulaire invalide n'atteint jamais l'envoi de lead-form.js */
     form.addEventListener("submit", function(e){ if (!verifier(form)){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-    form.addEventListener("input", function(e){ if (e.target.removeAttribute) e.target.removeAttribute("aria-invalid"); });
+    form.addEventListener("input", function(e){ if (e.target.removeAttribute){
+      e.target.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-errormessage");
+    } });
   });
 
   /* Formulaire de contact : mode rappel ou devis (mêmes règles que le formulaire d'origine) */
@@ -124,24 +147,33 @@
       });
     });
   }
+  /* Le créneau peut changer sans effacer une erreur, déplacer le focus ou modifier la saisie. */
+  function actualiserTexteRappel(form, copie){
+    var titre = $(".js-form-title", form.parentNode), intro = $(".js-form-intro", form.parentNode);
+    if (titre) titre.textContent = (copie && copie.title) || titre.dataset.titleCallback;
+    if (intro) intro.textContent = (copie && copie.intro) || intro.dataset.introCallback;
+  }
   function appliquerMode(form, mode){
     var rappel = mode === "callback";
+    var changement = rappel !== enRappel(form);
     var devisSeul = $$(".js-devis-only", form), devisCache = $$(".js-devis-required", form), mails = $$(".js-email-field", form);
     form.classList.toggle("form--callback-mode", rappel);
     devisSeul.forEach(function(el){ el.classList.toggle("is-hidden", rappel); });
     devisCache.forEach(function(el){ el.classList.toggle("is-hidden", rappel); });
     syncRequis(devisSeul, !rappel);
-    syncFacultatifs(devisCache, rappel);
+    syncRequis(devisCache, !rappel);
     syncFacultatifs(mails, rappel);
     mails.forEach(function(el){
       var l = $(".js-email-label", el);
       if (l) l.textContent = rappel ? l.dataset.labelCallback : l.dataset.labelDevis;
     });
-    var copie = rappel ? copieRappel() : null;
-    var titre = $(".js-form-title", form.parentNode) || $(".js-form-title"), intro = $(".js-form-intro", form.parentNode) || $(".js-form-intro");
     var bouton = $(".js-form-submit", form), nom = $(".js-name-label", form);
-    if (titre) titre.textContent = rappel ? ((copie && copie.title) || titre.dataset.titleCallback) : titre.dataset.titleDevis;
-    if (intro) intro.textContent = rappel ? ((copie && copie.intro) || intro.dataset.introCallback) : intro.dataset.introDevis;
+    if (rappel) actualiserTexteRappel(form, copieRappel());
+    else {
+      var titre = $(".js-form-title", form.parentNode), intro = $(".js-form-intro", form.parentNode);
+      if (titre) titre.textContent = titre.dataset.titleDevis;
+      if (intro) intro.textContent = intro.dataset.introDevis;
+    }
     if (bouton) bouton.textContent = rappel ? bouton.dataset.labelCallback : bouton.dataset.labelDevis;
     if (nom) nom.textContent = rappel ? nom.dataset.labelCallback : nom.dataset.labelDevis;
     var priorite = champ(form, "lead_priority"), sujet = champ(form, "subject");
@@ -149,15 +181,33 @@
     if (sujet) sujet.value = rappel ? SUJET_RAPPEL : SUJET_DEVIS;
     if (boite){
       boite.dataset.mode = rappel ? "rappel" : "devis";
-      $$(".onglets button", boite).forEach(function(b){ b.setAttribute("aria-selected", (b.dataset.mode === "rappel") === rappel ? "true" : "false"); });
+      $$(".onglets button", boite).forEach(function(b){
+        var actif = (b.dataset.mode === "rappel") === rappel;
+        b.tabIndex = actif ? 0 : -1;
+        b.setAttribute("aria-selected", actif ? "true" : "false");
+      });
       var panneau = $(".js-panneau", boite);
-      if (panneau) panneau.setAttribute("aria-labelledby", rappel ? "tab-rappel" : "tab-devis");
+      if (panneau){
+        panneau.setAttribute("role", "tabpanel");
+        panneau.setAttribute("aria-labelledby", rappel ? "tab-rappel" : "tab-devis");
+      }
+      var onglets = $(".onglets", boite);
+      if (onglets) onglets.hidden = false;
     }
-    var zone = $(".js-form-status", form); if (zone){ zone.hidden = true; rangerMessage(zone); }
+    if (changement){
+      effacerEtatChamps(form);
+      var zone = $(".js-form-status", form); if (zone){ zone.hidden = true; rangerMessage(zone); }
+    }
   }
   if (formContact){
     $$(".onglets button", boite).forEach(function(b){ b.addEventListener("click", function(){ appliquerMode(formContact, b.dataset.mode === "rappel" ? "callback" : "devis"); }); });
-    appliquerMode(formContact, "callback");
+    var descriptif = champ(formContact, "details"), suggestion = "";
+    if (descriptif) {
+      descriptif.addEventListener("input", function(){ suggestion = null; });
+      formContact.addEventListener("reset", function(){ suggestion = ""; });
+    }
+    // Une saisie ou une restauration de devis avant le chargement du script reste visible.
+    appliquerMode(formContact, (descriptif && descriptif.value) || window.location.hash === "#demande-devis" ? "devis" : "callback");
     /* Tout bouton « devis » mène au formulaire (et non au titre de la section), onglet devis ouvert,
        avec le projet déjà indiqué s'il y en a un */
     if (!boite.id) boite.id = "demande-devis";
@@ -165,14 +215,14 @@
       if (a.getAttribute("href") === "#contact") a.setAttribute("href", "#" + boite.id);
       a.addEventListener("click", function(){
         appliquerMode(formContact, "devis");
-        var d = champ(formContact, "details");
-        if (d && a.dataset.projet && !d.value.trim()) d.value = "Projet : " + a.dataset.projet + ".\n";
+        if (descriptif && descriptif.value === suggestion) {
+          suggestion = a.dataset.projet ? "Projet : " + a.dataset.projet + ".\n" : "";
+          descriptif.value = suggestion;
+        }
         setTimeout(function(){ var n = champ(formContact, "name"); if (n) n.focus({preventScroll:true}); }, reduit ? 0 : 600);
       });
     });
   }
-  /* Arrivée depuis un bouton « devis » d'une page sans formulaire (« En bref », pages légales) */
-  if (formContact && window.location.hash === "#" + boite.id) appliquerMode(formContact, "devis");
   /* Liens du site actuel vers un formulaire en mode rappel */
   $$('[data-form-mode-intent="callback"]').forEach(function(a){ a.addEventListener("click", function(){ if (formContact) appliquerMode(formContact, "callback"); }); });
   $$('[data-form-mode-intent="devis"]').forEach(function(a){ a.addEventListener("click", function(){ if (formContact) appliquerMode(formContact, "devis"); }); });
@@ -186,7 +236,28 @@
       menu.hidden = !ouvrir; burger.setAttribute("aria-expanded", String(ouvrir)); burger.setAttribute("aria-label", ouvrir ? "Fermer le menu" : "Ouvrir le menu");
     });
     $$("a", menu).forEach(function(l){ l.addEventListener("click", fermerMenu); });
-    document.addEventListener("keydown", function(e){ if (e.key === "Escape") fermerMenu(); });
+    /* Navigation non modale. La page redevient visible dès que la tabulation quitte le menu. */
+    function fermerSiExterieur(e){
+      if (!menu.hidden && !menu.contains(e.target) && !burger.contains(e.target)) fermerMenu();
+    }
+    document.addEventListener("focusin", fermerSiExterieur);
+    document.addEventListener("click", fermerSiExterieur);
+    document.addEventListener("keydown", function(e){
+      if (e.key !== "Escape" || menu.hidden) return;
+      e.preventDefault();
+      fermerMenu();
+      burger.focus({preventScroll:true});
+    });
+    var menuLarge = window.matchMedia("(min-width: 1001px)");
+    function retourNavigation(e){
+      if (!e.matches || menu.hidden) return;
+      var revenir = menu.contains(document.activeElement) || document.activeElement === burger;
+      fermerMenu();
+      var premiere = $(".nav-principale a");
+      if (revenir && premiere) premiere.focus({preventScroll:true});
+    }
+    if (menuLarge.addEventListener) menuLarge.addEventListener("change", retourNavigation);
+    else if (menuLarge.addListener) menuLarge.addListener(retourNavigation);
   }
 
   /* Zones d'intervention : la liste des communes et la carte se répondent au survol */
@@ -295,17 +366,58 @@
     }
   }
 
+  /* Commandes natives, lisibles et activables au clavier comme au toucher.
+     Sans script les pistes restent des listes fixes. */
+  function commandeMouvement(bloc, cible, nom, basculer){
+    if (!bloc || !cible || reduit) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "commande-mouvement";
+    b.setAttribute("aria-label", nom);
+    b.setAttribute("aria-pressed", "false");
+    b.title = nom;
+    b.addEventListener("click", function(){
+      var pause = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(pause));
+      b.title = pause ? "Reprendre le défilement" : nom;
+      bloc.classList.toggle("is-fixe", pause);
+      if (basculer) basculer(pause);
+    });
+    cible.parentNode.insertBefore(b, cible);
+    bloc.classList.add("avec-commande");
+  }
+  commandeMouvement($(".defile"), $(".defile .piste"), "Pause des photos de chantiers");
+  commandeMouvement($(".avis"), $(".avis .rangee"), "Pause du défilement des avis");
+  if (boite){
+    var onglets = $$(".onglets [role=tab]", boite);
+    onglets.forEach(function(b, index){
+      b.addEventListener("keydown", function(e){
+        var prochain;
+        if (e.key === "Home") prochain = 0;
+        else if (e.key === "End") prochain = onglets.length - 1;
+        else if (e.key === "ArrowRight") prochain = (index + 1) % onglets.length;
+        else if (e.key === "ArrowLeft") prochain = (index + onglets.length - 1) % onglets.length;
+        else return;
+        e.preventDefault();
+        if (prochain !== index){ onglets[prochain].click(); onglets[prochain].focus(); }
+      });
+    });
+  }
+
   /* Défilé de chantiers : ses photos laissent passer le haut de la page, puis se chargent toutes dès que la page est prête,
      sans attendre qu'elles défilent à l'écran (elles sont prêtes avant d'arriver sous les yeux du visiteur). Toutes sont en chargement
      différé dans la page : sur téléphone, aucune ne passe avant la photo d'ouverture. */
   var photosDefile = $$(".defile img[loading='lazy']");
-  function chargerDefile(){ photosDefile.forEach(function(im){ im.loading = "eager"; }); }
+  function chargerDefile(){ if (reduit) return; photosDefile.forEach(function(im){ im.loading = "eager"; }); }
   if (document.readyState === "complete") chargerDefile(); else window.addEventListener("load", chargerDefile);
 
   /* Photos de chantiers en fond du héros */
   var fonds = $$(".js-fond img"), iFond = 0;
   if (!reduit && fonds.length > 1){
+    var pauseFond = false;
+    commandeMouvement($(".heros"), $(".heros__chantier .heros__point"), "Pause des photos d’ouverture", function(pause){ pauseFond = pause; });
     setInterval(function(){
+      if (pauseFond || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 720px)").matches) return;
       fonds[iFond].classList.remove("is-on");
       iFond = (iFond + 1) % fonds.length;
       fonds[iFond].classList.add("is-on");
@@ -316,6 +428,7 @@
   /* Réalisations : vignettes */
   $$(".js-cas").forEach(function(cas){
     var principale = $(".js-cas-img", cas), legende = $(".js-cas-legende", cas);
+    if (legende) legende.setAttribute("aria-live", "polite");
     $$(".vignette", cas).forEach(function(v){
       v.addEventListener("click", function(){
         $$(".vignette", cas).forEach(function(x){ x.setAttribute("aria-pressed", x === v ? "true" : "false"); });
@@ -457,9 +570,13 @@
     r.classList.add("is-boucle");
   });
   /* La barre d'appel mobile s'efface pendant la saisie : aucun champ ni bouton d'envoi ne passe dessous */
+  $$(".js-flottant, .js-barre-mobile").forEach(function(bloc){
+    bloc.setAttribute("role", "region");
+    bloc.setAttribute("aria-label", "Contact rapide");
+  });
   var barre = $(".js-barre-mobile");
   if (barre){
-    var dansForm = function(el){ return !!(el && el.closest && el.closest("form")); };
+    var dansForm = function(el){ return !!(el && el.closest && el.closest("form, #metre")); };
     document.addEventListener("focusin", function(e){ if (dansForm(e.target)) barre.classList.add("is-away"); });
     document.addEventListener("focusout", function(e){ if (!dansForm(e.relatedTarget)) barre.classList.remove("is-away"); });
   }

@@ -14,7 +14,43 @@ const SITE = path.join(ROOT, "sitesite-template");
 const read = (f) => readFileSync(path.join(SITE, f), "utf8");
 const fixture = (f) => JSON.parse(readFileSync(path.join(ROOT, "tests", "fixtures", f), "utf8"));
 const SEO = fixture("seo-origine.json");
+// Exceptions explicitement prévues par la version locale. Le témoin demeure intact.
 const PAGES = Object.keys(SEO);
+const baseSite = "https://styleetdeco.fr/";
+for (const f of ["index.html","facade-saint-cyprien/index.html"]) {
+  Object.assign(SEO[f].meta, {"og:image:width":"1200","og:image:height":"630"});
+}
+for (const [f, image, width, height, caption] of [
+  ["perpignan.html","peinture-plafond-perpignan-apres-1280.webp",1280,960,"Plafond repeint à Perpignan, entre les deux baies vitrées de la pièce vide"],
+  ["peintre-saint-cyprien/index.html","realisations/peinture-piece-de-vie-saint-cyprien/resultat-cheminee-1600.webp",1600,1200,"Séjour repeint à Saint-Cyprien, côté cheminée, avec cuisine ouverte et plafond blanc"],
+]) {
+  const contentUrl=baseSite+"assets/images/"+image;
+  Object.assign(SEO[f].meta, {"og:image":contentUrl,"twitter:image":contentUrl,"og:image:width":String(width),"og:image:height":String(height),"og:image:alt":caption,"twitter:image:alt":caption});
+  SEO[f].jsonld[0]["@graph"][0].primaryImageOfPage={"@type":"ImageObject",contentUrl,width,height,caption};
+}
+SEO["realisations/peinture-interieure-maison-standing-perpignan/index.html"].meta["og:image:alt"]="Grand séjour de la maison de Perpignan, murs grège et plafond blanc mat, avec une baie vitrée ouverte sur le jardin";
+SEO["legal/mentions-legales.html"].meta.description="Éditeur du site Style & Déco, coordonnées de l’entreprise, hébergement et propriété des contenus.";
+SEO["legal/politique-confidentialite.html"].meta.description="Données des formulaires de devis et de rappel, photos de chantier, mesure d’audience et exercice de vos droits auprès de Style & Déco.";
+for(const entite of SEO["index.html"].jsonld[0]["@graph"]){
+ if(entite["@id"]===baseSite+"#business") entite.sameAs.push("https://www.youtube.com/@Styleetdeco");
+ if(["#service-parquets-revetements-sol","#service-sols-souples-lvt"].some(id=>entite["@id"]===baseSite+id)) entite.url=baseSite+"revetements-de-sol/";
+}
+// Changement unique de la FAQ de Perpignan. Vérifier mot à mot le témoin et son remplacement.
+const ancienneAssurance = "Oui. Nous sommes assurés en responsabilité civile professionnelle et en décennale, pour les activités déclarées à nos contrats. Les attestations d'assurance sont remises sur demande.";
+const nouvelleAssurance = "Oui. Nous sommes assurés en responsabilité civile professionnelle et en décennale, pour les activités déclarées à nos contrats. Pour les travaux concernés, l’attestation décennale doit être jointe au devis et à la facture.";
+const assuranceFAQ = SEO["perpignan.html"].jsonld[1].mainEntity.filter(q=>q.acceptedAnswer.text===ancienneAssurance);
+assert.equal(assuranceFAQ.length,1);
+assuranceFAQ[0].acceptedAnswer.text = nouvelleAssurance;
+// Une seule insertion dans le contrat de la galerie. Les sept entrées témoins
+// restent vérifiées individuellement avec tous leurs attributs, dans le même ordre.
+const listeRC = SEO["realisations/index.html"].jsonld[0]["@graph"][0].mainEntity.itemListElement;
+assert.equal(listeRC.length, 7);
+for (const item of listeRC.slice(1)) item.position += 1;
+listeRC.splice(1, 0, {
+  "@type": "ListItem", position: 2,
+  url: baseSite + "realisations/peinture-appartement-saint-cyprien/",
+  name: "Peinture d’un appartement à Saint-Cyprien",
+});
 const decode = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, " ");
 const squash = (t) => decode(t).replace(/\s+/g, " ").trim();
 const plain = (html) => squash(html.replace(/<[^>]+>/g, " "));
@@ -30,7 +66,7 @@ const headOf = (html) => {
   return { title, meta, canonical, jsonld, h1 };
 };
 
-test("SEO : title, métadonnées, canonique, balisage JSON-LD et H1 identiques au site d'origine, page par page", () => {
+test("SEO : title, métadonnées, canonique, balisage JSON-LD et H1 conformes au contrat R avec écarts déclarés, page par page", () => {
   for (const page of PAGES) {
     const now = headOf(read(page));
     const was = SEO[page];
@@ -172,7 +208,7 @@ test("assurances : « décennale » sans durée, une seule attestation, aucune g
   }
   const home = read("index.html");
   assert.match(home, /id="assurances"/);
-  assert.match(plain(home), /Notre attestation d'assurance est remise sur demande, avec votre devis\./);
+  assert.match(plain(home), /Pour les travaux concernés, l’attestation décennale doit être jointe au devis et à la facture\./);
   assert.equal([...home.matchAll(/class="feuille feuille--rc"/g)].length, 1, "un seul document d'attestation");
 });
 
@@ -266,7 +302,18 @@ test("textes : chaque paragraphe, titre ou question du site d'origine est toujou
   for (const [page, paragraphs] of Object.entries(origine)) {
     const text = visible(page);
     const permis = new Set(remplaces[page] || []);
-    const manquants = paragraphs.filter((p) => !text.includes(p) && !permis.has(p));
+    const delaiInitial = "Nous vous répondons sous 24 h après réception des informations nécessaires sur le chantier. Le devis est gratuit; selon le projet, une visite sur place peut être proposée pour le chiffrer précisément.";
+    const delaiPrecis = "Vous recevez une première réponse sous 24 h. Le délai de remise du devis dépend des travaux à chiffrer. Le devis est gratuit; selon le projet, une visite sur place peut être proposée pour le chiffrer précisément.";
+    const cible = p => {
+      if (["realisations/ravalement-facade-immeuble-perpignan/index.html", "realisations/peinture-interieure-maison-standing-perpignan/index.html"].includes(page)
+          && p === "Assurés en responsabilité civile professionnelle et en décennale, pour les activités déclarées à nos contrats. Attestations sur demande.") {
+        return "Assurés en responsabilité civile professionnelle et en décennale, pour les activités déclarées à nos contrats. Pour les travaux concernés, l’attestation décennale doit être jointe au devis et à la facture.";
+      }
+      if (page === "perpignan.html" && p === ancienneAssurance) return nouvelleAssurance;
+      if (page === "peintre-saint-cyprien/index.html" && p === delaiInitial) return delaiPrecis;
+      return p;
+    };
+    const manquants = paragraphs.filter((p) => !text.includes(cible(p)) && !permis.has(p));
     assert.deepEqual(manquants, [], `${page} : texte d'origine disparu`);
   }
 });

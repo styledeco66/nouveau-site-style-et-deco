@@ -1,0 +1,38 @@
+/* Les teintes, boutons et échelles de la page reprennent ceux des pages intérieures. */
+.sol-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(28px,5vw,72px)}
+.sol-duo figure{margin:0}
+.sol-duo img{display:block;width:100%;height:auto;border-radius:18px}
+.sol-duo figcaption{color:var(--brume);margin-top:10px;font-size:14px}
+.sol-duo h1{font-size:clamp(32px,3.8vw,52px);line-height:1.09;max-width:none;text-wrap:balance}
+.sol-duo h1 span{display:block;color:var(--orange)}
+.sol-suite{margin-top:22px}
+.sol-section{padding-block:clamp(42px,6vw,86px);scroll-margin-top:90px}
+.sol-section h2{margin:0;font-size:clamp(27px,3vw,39px);line-height:1.17;letter-spacing:-.03em}
+.sol-section h2 span{color:var(--orange-fonce)}
+.sol-section h3{margin:0;font-size:clamp(22px,2.1vw,28px);line-height:1.22}
+.sol-cas .sol-duo h3{margin-top:22px}
+.sol-section .sol-duo p{margin:14px 0;color:var(--ardoise)}
+.sol-offre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,5vw,72px);margin-top:32px}
+.sol-offre>div{border-top:1px solid var(--trait);padding-top:20px}
+.sol-offre p{margin:12px 0 0;color:var(--ardoise)}
+.sol-avis{display:flex;align-items:center;gap:22px 48px;flex-wrap:wrap;padding-top:30px;margin-top:38px;border-top:1px solid var(--trait)}
+.sol-avis figure{flex:1 1 36ch}
+.sol-avis figure,.sol-avis blockquote,.sol-avis p{margin:0}
+.sol-avis figcaption{font-size:15px;margin-top:8px;color:var(--ardoise)}
+.sol-faq{font-size:clamp(32px,4vw,50px)}
+.sol-villes{margin:16px 0 0;color:var(--ardoise)}
+.sol-cas{background:var(--pierre)}
+.sol-cas .sol-duo{margin-top:32px;align-items:start}
+.sol-cas img{aspect-ratio:16/10;object-fit:cover}
+@media(max-width:767px){.sol-duo,.sol-offre{grid-template-columns:minmax(0,1fr)}.sol-duo .entete-page__intro{font-size:17px}.sol-cas .sol-duo{gap:38px}}
+
+
+/* Un écran court doit laisser le titre et la demande de devis au-dessus des choix de mesure. */
+@media(max-width:720px) and (max-height:760px){
+  body:has(.ads-consent [data-choice="granted"]) .entete-page:has(.sol-suite){padding-top:16px}
+  body:has(.ads-consent [data-choice="granted"]) .sol-duo:has(.sol-suite)>div{display:flex;flex-direction:column;align-items:flex-start}
+  body:has(.ads-consent [data-choice="granted"]) .sol-duo .fil{margin-bottom:10px}
+  body:has(.ads-consent [data-choice="granted"]) .sol-duo h1{font-size:clamp(26px,8vw,32px)}
+  body:has(.ads-consent [data-choice="granted"]) .sol-duo .entete-page__intro{order:1}
+  body:has(.ads-consent [data-choice="granted"]) .sol-suite{margin-top:12px}
+}

@@ -98,7 +98,7 @@ test("bandeau défilant : photos différées dans la page, puis chargées par le
   for (const page of ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "realisations/index.html"]) {
     const zone = read(join(ROOT, page)).match(/<div class="defile"[\s\S]*?\n {2}<\/div>/)[0];
     const images = zone.match(/<img\b[^>]*>/g);
-    assert.equal(images.length, 22, `${page} : photos du bandeau`);
+    assert.equal(images.length, ["index.html", "realisations/index.html"].includes(page) ? 24 : 22, `${page} : photos du bandeau`);
     images.forEach((tag, rang) => {
       // toutes différées, les deux premières comprises : chargées d'emblée, elles retardaient la photo d'ouverture sur téléphone
       assert.match(tag, /\bloading="lazy"/, `${page} : photo du bandeau non différée (rang ${rang + 1})`);

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sitesite-template");
 const LIEN = "https://www.google.com/preferences/favorites?q=styleetdeco.fr";
 const PAGES = [
+      "conseils/calcul-surface-peinture/index.html", "revetements-de-sol/index.html",
   "index.html",
   "perpignan.html",
   "peintre-saint-cyprien/index.html",
@@ -18,6 +19,7 @@ const PAGES = [
   "realisations/index.html",
   "realisations/ravalement-facade-maison-rodes/index.html",
   "en-bref/index.html",
+  "realisations/peinture-appartement-saint-cyprien/index.html",
   "realisations/peinture-express-local-commercial-saint-nazaire/index.html",
   "realisations/peinture-interieure-maison-standing-perpignan/index.html",
   "realisations/peinture-piece-de-vie-saint-cyprien/index.html",

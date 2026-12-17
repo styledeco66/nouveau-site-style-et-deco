@@ -17,13 +17,21 @@ test("identité : le nom précède « entrepreneur individuel » sur les pages l
   }
 });
 
-test("sitemap : 21 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
+const dateCivile = (s) => /^[1-9]\d{3}-\d{2}-\d{2}$/.test(s) &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+
+test("dates civiles réelles, années bissextiles et changement d’année", () => {
+  for (const s of ["2026-02-31","2026-02-29","2027-04-31","2026-13-01","2026-2-2",""]) assert.equal(dateCivile(s),false,s);
+  for (const s of ["2027-01-01","2028-02-29","2026-12-17"]) assert.equal(dateCivile(s),true,s);
+});
+
+test("sitemap : 24 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
   const xml = read("sitemap.xml");
   const entrees = [...xml.matchAll(/<loc>(https:\/\/styleetdeco\.fr\/[^<]*)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
-  assert.equal(entrees.length, 21);
-  assert.equal(new Set(entrees.map((e) => e[1])).size, 21, "adresses uniques");
+  assert.equal(entrees.length, 24);
+  assert.equal(new Set(entrees.map((e) => e[1])).size, 24, "adresses uniques");
   for (const [, url, date] of entrees) {
-    assert.match(date, /^2026-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, `${url} : date`);
+    assert.ok(dateCivile(date), `${url} : date`);
   }
 });
 
@@ -34,7 +42,7 @@ test("mentions légales : immatriculation et TVA affichées ; la clé de TVA cor
   assert.ok(tva, "numéro de TVA intracommunautaire");
   assert.equal(tva[2], "793250044", "le numéro de TVA contient le SIREN");
   assert.equal(Number(tva[1].slice(2)), (12 + 3 * (793250044 % 97)) % 97, "clé de TVA française");
-  assert.match(html, /Dernière mise à jour : 01\/12\/2026/);
+  assert.match(html, /Dernière mise à jour : 17\/12\/2026/);
 });
 
 test("données structurées : nom légal ajouté au nœud de l'entreprise, nom commercial et identifiant inchangés", () => {

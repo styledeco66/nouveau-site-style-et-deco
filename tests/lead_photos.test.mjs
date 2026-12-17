@@ -165,7 +165,17 @@ test("pages : tout formulaire de devis propose l'ajout de photos", () => {
     .filter((file) => file.endsWith(".html"))
     .flatMap((file) => (readFileSync(new URL(file, site), "utf8").match(/<form\b[\s\S]*?<\/form>/g) || []).map((html) => ({ file, html })))
     .filter(({ html }) => html.includes('name="details"'));
-  assert.equal(forms.length, 14);
+  // Les 14 destinations historiques restent protégées avec la page sols et l'appartement.
+  assert.deepEqual(forms.map(({file})=>file.replaceAll("\\","/")).sort(), [
+    "facade-saint-cyprien/index.html", "index.html", "peintre-saint-cyprien/index.html",
+    "peinture-interieure-perpignan/index.html", "perpignan.html", "ravalement-facade-perpignan/index.html",
+    "realisations/index.html", "realisations/peinture-appartement-saint-cyprien/index.html",
+    "realisations/peinture-express-local-commercial-saint-nazaire/index.html",
+    "realisations/peinture-interieure-maison-standing-perpignan/index.html",
+    "realisations/peinture-piece-de-vie-saint-cyprien/index.html", "realisations/pose-sol-maison-estagel/index.html",
+    "realisations/ravalement-facade-immeuble-perpignan/index.html", "realisations/ravalement-facade-maison-rodes/index.html",
+    "realisations/sol-aspect-parquet-local-commercial-perpignan/index.html", "revetements-de-sol/index.html"
+  ].sort());
   for (const { file, html } of forms) {
     assert.match(html, /data-photos/, file);
     assert.match(html, /class="photos__fichier" type="file" accept="image\/\*" multiple/, file);
