@@ -28,7 +28,8 @@
     "Nous n’avons pas pu vérifier votre demande automatiquement. Appelez le 06 50 75 62 42 ou écrivez à style.deco66@gmail.com.";
   const GEO_MESSAGE =
     "Les demandes en ligne sont réservées à la France et à l’Espagne. Appelez le 06 50 75 62 42 ou écrivez à style.deco66@gmail.com.";
-  const REJECTED = { robot_check_missing: ROBOT_MESSAGE, robot_check_failed: ROBOT_MESSAGE, geo_blocked: GEO_MESSAGE };
+  const EMAIL_MESSAGE = "Indiquez un e-mail valide, sans accent ni espace, par exemple nom@exemple.fr. Vérifiez aussi les points.";
+  const REJECTED = { invalid_email: EMAIL_MESSAGE, robot_check_missing: ROBOT_MESSAGE, robot_check_failed: ROBOT_MESSAGE, geo_blocked: GEO_MESSAGE };
 
   const turnstileSiteKey = (hostname) => {
     if (/^deploy-preview-\d+--[a-z0-9-]+\.netlify\.app$/.test(hostname)) return TURNSTILE_TEST_SITEKEY;
@@ -58,10 +59,11 @@
     const key = typeof window !== "undefined" && window.location && window.location.hostname ? turnstileSiteKey(window.location.hostname) : "";
     if (!key) return { active: false, token: async () => "", refresh: async () => "", reset: () => {} };
     let widgetId = null;
+    let lastToken = "";
     let starting = null;
     let loadFailed = false;
     const waiters = [];
-    const settle = (value) => { form.dataset.robotToken = value; waiters.splice(0).forEach((resolve) => resolve(value)); };
+    const settle = (value) => { lastToken = value; waiters.splice(0).forEach((resolve) => resolve(value)); };
     const start = () => {
       if (!starting) {
         starting = loadTurnstile().then((api) => {
@@ -74,10 +76,11 @@
             // Action déclarée à Cloudflare, vérifiée par le serveur. Une seule valeur pour tous les formulaires : le visiteur peut passer du
             // mode rappel au mode devis après l'affichage du contrôle, l'action ne doit donc pas dépendre du mode.
             action: TURNSTILE_ACTION,
+            "response-field": false, // La valeur est déjà transmise explicitement par token().
             appearance: "interaction-only",
             language: "fr",
             callback: (value) => settle(value),
-            "expired-callback": () => { delete form.dataset.robotToken; },
+            "expired-callback": () => { lastToken = ""; },
             "error-callback": () => settle(""),
           });
         }).catch(() => { starting = null; loadFailed = true; settle(""); });
@@ -92,7 +95,7 @@
     return {
       active: true,
       token: async () => {
-        if (form.dataset.robotToken) return form.dataset.robotToken;
+        if (lastToken) return lastToken;
         // Un seul budget d'attente (TURNSTILE_WAIT_MS) pour le chargement du script ET la réponse du contrôle : un script qui n'aboutit
         // ni en succès ni en erreur (connexion mobile bloquée) ne doit jamais laisser le bouton d'envoi bloqué. La saisie reste intacte.
         let timer;
@@ -103,13 +106,13 @@
             if (!loaded) return ""; // le script n'a pas répondu à temps : le serveur décide (comme pour une erreur de chargement)
           }
           if (loadFailed) return ""; // service inaccessible : on n'attend pas, le serveur décide
-          return form.dataset.robotToken || (await Promise.race([new Promise((resolve) => waiters.push(resolve)), expired]));
+          return lastToken || (await Promise.race([new Promise((resolve) => waiters.push(resolve)), expired]));
         } finally {
           clearTimeout(timer);
         }
       },
       reset: () => {
-        delete form.dataset.robotToken;
+        lastToken = "";
         if (widgetId !== null && window.turnstile) { try { window.turnstile.reset(widgetId); } catch (error) { /* widget déjà retiré */ } }
       },
       refresh: async function () { this.reset(); return wait(TURNSTILE_WAIT_MS); },
@@ -138,6 +141,7 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
         credentials: "same-origin",
+        referrerPolicy: "origin", // pas de paramètres de navigation dans le référent du POST JSON
         signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined,
       });
       if (!response.ok) {
@@ -151,7 +155,7 @@
         kind: result.kind,
         next: typeof result.next === "string" && SUCCESS_PATTERN.test(result.next) ? result.next : SUCCESS_URL,
         photosLost: Number(result.photosLost) || 0,
-        held: result.held === true,
+        held: result.held === true || result.replay === true,
       };
     } catch (error) {
       return null;
@@ -302,6 +306,26 @@
     };
   };
 
+  // Seul le code d’un trajet direct et interne vers le devis est retenu.
+  // Aucun stockage, aucune URL ni paramètre transmis avec le formulaire.
+  const sourceDevis = () => {
+    try {
+      if (window.location.pathname !== "/" || window.location.hash !== "#demande-devis" || !document.referrer) return "";
+      const ref = new URL(document.referrer);
+      if (ref.origin !== window.location.origin) return "";
+      switch (ref.pathname) {
+        case "/revetements-de-sol/": return "lead_sols_accueil";
+        case "/conseils/calcul-surface-peinture/": return "lead_calcul_surface_accueil";
+        case "/conseils/":
+        case "/conseils/peinture-arrachee-autocollant-mur/":
+        case "/conseils/placo-neuf-avant-peinture/":
+        case "/conseils/preparer-mur-apres-detapissage/":
+        case "/conseils/traces-plafond-peinture/": return "lead_conseils_accueil";
+      }
+    } catch (error) { /* navigation sans référent exploitable */ }
+    return "";
+  };
+
   const bindLeadForm = (form, deps = {}) => {
     const fetchImpl = deps.fetchImpl || ((...args) => window.fetch(...args));
     const redirect = deps.redirect || ((url) => window.location.assign(url));
@@ -311,11 +335,35 @@
       layer.push(payload);
     };
     const photos = deps.photos || bindPhotos(form);
-    const markPhotosLost = deps.markPhotosLost || ((count) => {
-      try { window.sessionStorage.setItem(PHOTOS_LOST_KEY, String(count)); } catch (error) { /* stockage désactivé */ }
+    const markPhotosLost = deps.markPhotosLost || ((count, total) => {
+      try {
+        window.sessionStorage.setItem(PHOTOS_LOST_KEY, count + "-" + total);
+        return true;
+      } catch (error) { return false; }
     });
     const guard = deps.guard || createGuard(form);
     let sending = false;
+    // L’empreinte reste dans cette fermeture, jamais dans le DOM ou un stockage persistant.
+    const accueil = sourceDevis();
+    let previousFingerprint = null;
+    let submissionId = "";
+    let received = null;
+    const alreadySent = "Votre demande a déjà été reçue. Pour une nouvelle demande, modifiez les informations.";
+    const release = () => {
+      const button = form.querySelector('[type="submit"]');
+      if (button) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      }
+      sending = false;
+    };
+    // Le cache de page peut restaurer un formulaire encore marqué « envoi en cours ».
+    window.addEventListener?.("pageshow", (event) => {
+      if (!event.persisted || !received) return;
+      release();
+      guard.reset();
+      if (received.until > Date.now()) setStatus(form.querySelector(".js-form-status"), alreadySent);
+    });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -333,15 +381,25 @@
       // Conservé entre deux tentatives : Resend dédoublonne si la première a en fait abouti. Si le visiteur a modifié sa saisie
       // (ou changé de mode) depuis la tentative précédente, le contenu n'est plus le même : nouvel identifiant.
       const fields = readForm(form);
+      // Certains widgets ajoutent aussi un champ temporaire renouvelé entre les essais.
+      delete fields["cf-turnstile-response"];
+      if (accueil && fields["form-name"] === "lead_contact") fields["form-name"] = accueil;
       const chosen = photos && fields.lead_priority !== "RAPPEL_30_MIN" ? await photos.collect() : [];
       const fingerprint = JSON.stringify(chosen.length ? { ...fields, photos: chosen.map((photo) => photo.id) } : fields);
-      if (!form.dataset.submissionId || form.dataset.submissionFingerprint !== fingerprint) {
-        form.dataset.submissionId = newSubmissionId();
-        form.dataset.submissionFingerprint = fingerprint;
+      if (received && received.until <= Date.now()) received = null;
+      if (received && received.fingerprint === fingerprint) {
+        setStatus(status, alreadySent);
+        release();
+        return;
+      }
+      if (!submissionId || previousFingerprint !== fingerprint) {
+        submissionId = newSubmissionId();
+        form.dataset.submissionId = submissionId;
+        previousFingerprint = fingerprint;
       }
       // Jeton anti-robot (vide si la protection est inactive ou inaccessible : le serveur décide). Un jeton ne sert qu'une fois.
       const robotToken = await guard.token();
-      const request = { ...fields, submission_id: form.dataset.submissionId, ...(robotToken ? { turnstile_token: robotToken } : {}) };
+      const request = { ...fields, submission_id: submissionId, ...(robotToken ? { turnstile_token: robotToken } : {}) };
       let delivered = chosen.length
         ? await deliver(fetchImpl, { ...request, photos: chosen.map((photo) => photo.data) }, PHOTO_TIMEOUT_MS)
         : await deliver(fetchImpl, request);
@@ -357,33 +415,51 @@
         const priority = fields.lead_priority === "RAPPEL_30_MIN" ? "RAPPEL_30_MIN" : "STANDARD";
         // Demande transmise mais mise en quarantaine par le serveur (vérification indisponible ou suspecte) : le visiteur voit la même
         // confirmation, mais rien n'est compté comme demande commerciale validée (ni événement, ni conversion publicitaire).
-        if (!delivered.held) pushEvent({
-          event: priority === "RAPPEL_30_MIN" ? "form_submit_callback" : "form_submit_devis",
-          lead_priority: priority
-        });
-        if (!delivered.held && delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
-          window.StyleDecoAds?.registerQuote(form.dataset.submissionId);
+        if (!delivered.held) {
           try {
-            window.StyleDecoChatGPTAds?.registerQuote(form.dataset.submissionId);
+            pushEvent({
+              event: priority === "RAPPEL_30_MIN" ? "form_submit_callback" : "form_submit_devis",
+              lead_priority: priority
+            });
+          } catch (error) { /* la mesure reste facultative */ }
+        }
+        if (!delivered.held && delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
+          try { window.StyleDecoAds?.registerQuote(submissionId); } catch (error) { /* mesure facultative */ }
+          try {
+            window.StyleDecoChatGPTAds?.registerQuote(submissionId);
           } catch (error) { /* la mesure ne doit jamais bloquer la confirmation */ }
         }
-        if (photosLost) markPhotosLost(photosLost);
+        let next = delivered.next;
+        if (photosLost && chosen.length && next === SUCCESS_URL) {
+          photosLost = Math.min(chosen.length, Math.max(1, Math.trunc(photosLost)));
+          // Stockage désactivé : le fragment transitoire ne contient que deux nombres, jamais une photo.
+          if (markPhotosLost(photosLost, chosen.length) === false) next += "#photos=" + photosLost + "-" + chosen.length;
+        } else {
+          try { window.sessionStorage.removeItem(PHOTOS_LOST_KEY); } catch (error) { /* stockage désactivé */ }
+        }
         try {
           if (delivered.held) window.sessionStorage.setItem(HELD_KEY, String(Date.now() + HELD_DURATION_MS));
           else window.sessionStorage.removeItem(HELD_KEY);
         } catch (error) { /* stockage désactivé : la demande part quand même */ }
-        redirect(delivered.next);
+        // Fenêtre limitée à cette page en mémoire. Aucun contenu n’est écrit dans l’historique.
+        received = { fingerprint, until: Date.now() + 10 * 60 * 1000 };
+        previousFingerprint = null;
+        redirect(next);
         return;
       }
 
       guard.reset();
-      window.StyleDecoAudience?.sendFailed(form);
+      try { window.StyleDecoAudience?.sendFailed(form); } catch (error) { /* ne pas empêcher une nouvelle tentative */ }
       setStatus(status, delivered && delivered.rejected ? REJECTED[delivered.rejected] : ERROR_MESSAGE);
-      if (submit) {
-        submit.disabled = false;
-        submit.removeAttribute("aria-busy");
+      if (delivered && delivered.rejected === "invalid_email") {
+        const email = form.querySelector('[name="email"]');
+        if (email) {
+          email.setAttribute("aria-invalid", "true");
+          if (status && status.id) email.setAttribute("aria-errormessage", status.id);
+          email.focus();
+        }
       }
-      sending = false;
+      release();
     });
   };
 

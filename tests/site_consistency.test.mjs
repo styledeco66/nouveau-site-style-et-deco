@@ -112,6 +112,7 @@ test("sameAs : le profil Google reste en premier, suivi des seuls profils vérif
     "https://www.facebook.com/style.deco66/",
     "https://www.instagram.com/styleetdeco66/",
     "https://www.tiktok.com/@lerefletdevosenvies",
+    "https://www.youtube.com/@Styleetdeco",
   ]);
   assert.equal(node.hasMap, google);
   assert.ok(read("index.html").includes(`href="${google}"`));

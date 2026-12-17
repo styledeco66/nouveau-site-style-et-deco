@@ -97,6 +97,8 @@ test("l'empreinte change quand le contenu change, et seules les pages concernée
     const updated = run({ siteRoot: site, write: true });
     assert.deepEqual(updated.problems, []);
     const loading = [
+      "conseils/calcul-surface-peinture/index.html", "revetements-de-sol/index.html",
+      "realisations/peinture-appartement-saint-cyprien/index.html",
       "index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "peinture-interieure-perpignan/index.html", "ravalement-facade-perpignan/index.html", "realisations/index.html",
       "realisations/ravalement-facade-immeuble-perpignan/index.html", "realisations/peinture-interieure-maison-standing-perpignan/index.html", "realisations/sol-aspect-parquet-local-commercial-perpignan/index.html", "realisations/pose-sol-maison-estagel/index.html", "realisations/peinture-express-local-commercial-saint-nazaire/index.html", "realisations/peinture-piece-de-vie-saint-cyprien/index.html",
       "legal/mentions-legales.html", "legal/politique-confidentialite.html", "en-bref/index.html", "conseils/index.html", "conseils/preparer-mur-apres-detapissage/index.html", "conseils/traces-plafond-peinture/index.html", "conseils/peinture-arrachee-autocollant-mur/index.html", "conseils/placo-neuf-avant-peinture/index.html", "realisations/ravalement-facade-maison-rodes/index.html",

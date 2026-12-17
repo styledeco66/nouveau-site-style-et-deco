@@ -3,29 +3,27 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://styleetdeco.fr/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://styleetdeco.fr/assets/images/interieur-sejour-murs-blancs-baie-vitree.webp</image:loc>
-      <image:title>Grand séjour ouvert aux murs blancs avec baie vitrée coulissante</image:title>
+      <image:title>Grand séjour ouvert aux murs grège avec baie vitrée coulissante</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://styleetdeco.fr/assets/images/facade-immeuble-balcons-enduit-creme-bande-grise.webp</image:loc>
-      <image:title>Façade d'immeuble avec balcons, enduit crème et bande grise</image:title>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-perpignan/resultat-ensemble-960.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://styleetdeco.fr/assets/images/grand-local-sol-clair-murs-placo.webp</image:loc>
+      <image:loc>https://styleetdeco.fr/assets/images/grand-local-sol-clair-murs-placo-960.webp</image:loc>
       <image:title>Grand local aux murs en plaques de plâtre et au sol clair aspect bois</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://styleetdeco.fr/assets/images/interieur-murs-placo-joints-enduits.webp</image:loc>
-      <image:title>Murs et plafonds en plaques de plâtre aux joints enduits</image:title>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-interieure-maison-perpignan/ratissage-sejour-volume-720.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/perpignan.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -36,16 +34,19 @@
       <image:loc>https://styleetdeco.fr/assets/images/peinture-plafond-perpignan-apres-1280.webp</image:loc>
       <image:title>Chantier de peinture de plafond à Perpignan : plafond après peinture</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-interieure-maison-perpignan/ratissage-sejour-niche-720.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/conseils/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/conseils/traces-plafond-peinture/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -73,51 +74,81 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/conseils/placo-neuf-avant-peinture/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-chantier-vue-1280.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-chantier-joints-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-schema-planeite.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-mur-lumiere-900.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-schema-joint.svg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-plafond-croisements-800.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/conseils/placo-chantier-protection-960.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/conseils/preparer-mur-apres-detapissage/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/peintre-saint-cyprien/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://styleetdeco.fr/assets/images/chantier-st-cyprien.webp</image:loc>
       <image:title>Mur intérieur à l'enduit écaillé en préparation avant peinture à Saint-Cyprien</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-piece-de-vie-saint-cyprien/protection-sejour-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-piece-de-vie-saint-cyprien/resultat-cheminee-960.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/ravalement-facade-perpignan/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/facade-saint-cyprien/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-perpignan/resultat-ensemble-1600.webp</image:loc>
       <image:title>Immeuble résidentiel de Perpignan après ravalement de façade</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/sejour-renove-960.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/ravalement-facade-immeuble-perpignan/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -154,8 +185,47 @@
     </image:image>
   </url>
   <url>
+    <loc>https://styleetdeco.fr/realisations/peinture-appartement-saint-cyprien/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/sejour-renove-1600.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/sejour-avant-travaux-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/protection-carrelage-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/egrenage-crepi-plafond-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/lissage-enduit-plafond-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/cuisine-sous-film-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/protection-sols-plinthes-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/reprise-angle-mur-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/peinture-mur-pistolet-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/finition-raccord-plafond-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-appartement-saint-cyprien/finition-retour-cuisine-960.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://styleetdeco.fr/realisations/peinture-interieure-maison-standing-perpignan/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -205,7 +275,7 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/sol-aspect-parquet-local-commercial-perpignan/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -227,7 +297,7 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/pose-sol-maison-estagel/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -249,7 +319,7 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/peinture-express-local-commercial-saint-nazaire/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -271,7 +341,7 @@
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/peinture-piece-de-vie-saint-cyprien/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -298,28 +368,34 @@
       <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-piece-de-vie-saint-cyprien/resultat-cuisine-960.webp</image:loc>
       <image:title>Pièce de vie repeinte vue depuis la cuisine</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-piece-de-vie-saint-cyprien/murs-en-cours-escalier-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/peinture-piece-de-vie-saint-cyprien/protection-cuisine-960.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://styleetdeco.fr/en-bref/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/legal/mentions-legales.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/legal/politique-confidentialite.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://styleetdeco.fr/realisations/ravalement-facade-maison-rodes/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -333,6 +409,28 @@
     <image:image>
       <image:loc>https://styleetdeco.fr/assets/images/realisations/ravalement-facade-maison-rodes/echafaudage-960.webp</image:loc>
       <image:title>Maison à Rodès sous échafaudage</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://styleetdeco.fr/conseils/calcul-surface-peinture/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/interieur-sejour-murs-blancs-baie-vitree-960.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://styleetdeco.fr/revetements-de-sol/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/sol-maison-estagel/resultat-ensemble-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/sol-maison-estagel/ragreage-sejour-960.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://styleetdeco.fr/assets/images/realisations/sol-aspect-parquet-local-perpignan/pose-en-cours-poteaux-960.webp</image:loc>
     </image:image>
   </url>
 </urlset>

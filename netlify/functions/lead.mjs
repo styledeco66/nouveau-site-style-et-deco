@@ -50,7 +50,13 @@ const ORIGIN_LABELS = {
   lead_saint_cyprien: "Page Peintre Saint-Cyprien",
   lead_facades: "Page Façades Saint-Cyprien",
   lead_realisations: "Pages Réalisations",
-  lead_autres_pages: "Autres pages (mentions légales, confidentialité)",
+  lead_sols: "Revêtements de sol",
+  lead_calcul_surface: "Calculateur de surface",
+  lead_conseils: "Conseils",
+  lead_sols_accueil: "Revêtements de sol via l’accueil",
+  lead_calcul_surface_accueil: "Calculateur de surface via l’accueil",
+  lead_conseils_accueil: "Conseils via l’accueil",
+  lead_autres_pages: "Autres pages",
 };
 const SUBJECT_DEVIS_PERPIGNAN = "📩 DEMANDE DE DEVIS - Perpignan";
 const REVIEW_PREFIX = "[À VÉRIFIER] "; // mise de côté (boîte de quarantaine, sans alerte)
@@ -63,13 +69,24 @@ const BLOCKED_EMAILS = new Set(["boutrevor@outlook.com", "vinceweis@hotmail.com"
 // Signature exacte observée dans la campagne : reste bloquée si le robot change d'adresse.
 const BLOCKED_NAMES = new Set(["robertjal"]);
 const MAX_LENGTH = { name: 100, email: 254, city: 100, subject: 150, details: 3000 };
-const EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+const EMAIL_MESSAGE = "Indiquez un e-mail valide, sans accent ni espace, par exemple nom@exemple.fr. Vérifiez aussi les points.";
+// Identique au contrôle du navigateur dans app.js.
+function mailValide(v){
+  var email = v.trim(), parties = email.split("@");
+  if (email.length > 254 || parties.length !== 2 || parties[0].length > 64) return false;
+  if (!/^[A-Za-z0-9!#$%&'*+/=?^_~{|}\x60-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_~{|}\x60-]+)*$/.test(parties[0])) return false;
+  var labels = parties[1].split(".");
+  return labels.length >= 2 && labels.every(function(label){
+    return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label);
+  });
+}
 const SUBMISSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 const errorResponse = (status, code, wantsHtml, extraHeaders = {}) => {
   const headers = { "Cache-Control": "no-store", ...extraHeaders };
   if (wantsHtml) {
-    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>Envoi impossible | Style &amp; Deco</title></head><body><main><p role="alert">${ERROR_MESSAGE.replace(PHONE_TEXT, `<a href="tel:+33650756242">${PHONE_TEXT}</a>`)}</p><p><a href="/">Retour à l’accueil</a></p></main></body></html>`;
+    const message = code === "invalid_email" ? EMAIL_MESSAGE+" Vous pouvez aussi appeler le "+PHONE_TEXT+"." : ERROR_MESSAGE;
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>Envoi impossible | Style &amp; Deco</title></head><body><main><p role="alert">${message.replace(PHONE_TEXT, `<a href="tel:+33650756242">${PHONE_TEXT}</a>`)}</p><p><a href="/">Retour à l’accueil</a></p></main></body></html>`;
     return new Response(html, { status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
   }
   return Response.json({ ok: false, error: code }, { status, headers });
@@ -143,8 +160,7 @@ const isValidPhone = (phone) => {
 };
 
 // Ne retient que la liste blanche de champs ; renvoie { lead } ou { invalid: true }.
-// Les trois formulaires (accueil, contact, Perpignan) suivent exactement les mêmes règles ; le formulaire d'origine
-// ne sert qu'à identifier la page de provenance. Le sujet est toujours fixé côté serveur.
+// Les origines sont limitées aux codes du site. Le sujet est toujours fixé côté serveur.
 const validateLead = (raw) => {
   const form = cleanLine(raw["form-name"]);
   if (!FORMS.has(form)) return { invalid: true };
@@ -163,14 +179,12 @@ const validateLead = (raw) => {
   };
 
   if (!isValidPhone(lead.phone)) return { invalid: true };
+  if ((!callback && !lead.email) || (lead.email && !mailValide(lead.email))) return { invalid: true, reason: "invalid_email" };
   for (const [field, max] of Object.entries(MAX_LENGTH)) {
     if (lead[field].length > max) return { invalid: true };
   }
   if (!lead.name) return { invalid: true };
-  if (lead.email && !EMAIL_PATTERN.test(lead.email)) return { invalid: true };
-  if (!callback) {
-    if (!lead.details || !lead.city || !lead.email) return { invalid: true };
-  }
+  if (!callback && (!lead.details || !lead.city)) return { invalid: true };
   return { lead };
 };
 
@@ -322,6 +336,23 @@ const deliverMain = async (email, key, env, fetchImpl, timing) => {
   return { ok: false };
 };
 
+// Décompte opérationnel dans le journal existant, distinct des conversions du site.
+// La mémoire de l’instance limite les relectures d’une même décision. Aucun identifiant n’est journalisé.
+const recentReviews = new Map();
+const recordReview = (key, aside, callback, origin) => {
+  const now = Date.now();
+  const token = createHash("sha256").update(key).digest("hex");
+  for (const [k, until] of recentReviews) if (until <= now) recentReviews.delete(k);
+  if (recentReviews.has(token)) return;
+  if (recentReviews.size >= 256) recentReviews.delete(recentReviews.keys().next().value);
+  recentReviews.set(token, now + IDEMPOTENCY_WINDOW_MS);
+  console.info("lead_tri", {
+    etat: aside ? "a_verifier" : "a_confirmer",
+    demande: callback ? "rappel" : "devis",
+    origine: origin
+  });
+};
+
 const flagOn = (value) => ["on", "true", "1", "yes", "oui"].includes(String(value || "").trim().toLowerCase());
 
 // Envois secondaires (confirmation client, rappel programmé) : désactivés SAUF contexte explicitement « production ».
@@ -467,8 +498,8 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     return fail(400, "invalid_request");
   }
 
-  const { lead, invalid } = validateLead(raw);
-  if (invalid) return fail(400, "invalid_request");
+  const { lead, invalid, reason } = validateLead(raw);
+  if (invalid) return fail(400, reason || "invalid_request");
 
   if (BLOCKED_EMAILS.has(lead.email.toLowerCase())) {
     console.warn("lead: demande écartée (code: blocked_email)");
@@ -564,6 +595,9 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     main = await deliverMain(email, mainKey, env, fetchImpl, { deadline: Date.now() + MAIN_BUDGET_MS, sleep });
   }
   if (!main.ok) return fail(502, "delivery_failed");
+  if (review && !main.replay) {
+    try { recordReview(key, aside, isCallback, lead.form); } catch { /* Le journal ne doit pas retarder la confirmation. */ }
+  }
 
   // La notification principale est acceptée : le visiteur reçoit SA confirmation tout de suite. Les envois secondaires
   // (confirmation client, rappel programmé) ne le retardent pas et ne peuvent pas provoquer de faux échec : ils continuent après la
@@ -586,7 +620,7 @@ export const handleLead = async (request, { env = {}, fetchImpl = fetch, now = (
     return new Response(null, { status: 303, headers: { Location: next, "Cache-Control": "no-store" } });
   }
   // `held` : la demande est transmise mais en quarantaine ; le navigateur ne la compte alors PAS comme conversion commerciale validée.
-  return Response.json({ ok: true, kind: isCallback ? "callback" : "devis", next, ...(photosLost ? { photosLost } : {}), ...(review ? { held: true } : {}) }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ok: true, kind: isCallback ? "callback" : "devis", next, ...(main.replay ? { replay: true } : {}), ...(photosLost ? { photosLost } : {}), ...(review ? { held: true } : {}) }, { headers: { "Cache-Control": "no-store" } });
 };
 
 export const config = {

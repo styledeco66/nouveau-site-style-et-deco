@@ -12,6 +12,7 @@
 //
 // Aucune dépendance : modules intégrés de Node uniquement.
 
+import { verifierSite } from "./video-externe.mjs";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -133,6 +134,14 @@ const main = () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const siteRoot = siteIndex >= 0 ? path.resolve(args[siteIndex + 1]) : path.join(root, "sitesite-template");
 
+  if (check && (siteIndex < 0 || args.includes("--publication"))) {
+    try {
+      verifierSite(siteRoot, args.includes("--publication") || process.env.NETLIFY === "true");
+    } catch (error) {
+      console.error(error.message);
+      process.exit(1);
+    }
+  }
   const result = run({ siteRoot, write: !check });
   for (const file of result.unreferenced) console.warn(`Avertissement : ${file} n'est référencé par aucune page.`);
 

@@ -15,7 +15,8 @@ const fiches = readdirSync(RACINE, { withFileTypes: true })
   .map((d) => d.name);
 
 test("il existe des fiches de réalisations à contrôler", () => {
-  assert.ok(fiches.length >= 7);
+  assert.equal(fiches.length, 8);
+  assert.ok(fiches.includes("peinture-appartement-saint-cyprien"));
 });
 
 for (const slug of fiches) {

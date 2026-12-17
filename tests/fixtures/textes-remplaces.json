@@ -56,7 +56,13 @@
   "Analytics: sans objet à date (pas d’outil de mesure d’audience actif).",
   "À date, aucun cookie de mesure d’audience non essentiel n’est activé sur ce site.",
   "Si un outil analytics (ex. Google Analytics via Google Tag Manager) est activé ultérieurement, son déclenchement sera conditionné au recueil du consentement préalable de l’utilisateur.",
-  "Le consentement pourra être retiré à tout moment via l’outil de gestion du consentement qui sera mis en place, ainsi que via les paramètres du navigateur."
+  "Le consentement pourra être retiré à tout moment via l’outil de gestion du consentement qui sera mis en place, ainsi que via les paramètres du navigateur.",
+  "Le site propose trois formulaires (deux sur la page d’accueil, un sur la page Perpignan). Leurs données sont transmises par une fonction Netlify, qui les envoie par e-mail à Style & Déco via le service Resend.",
+  "Demande de devis: votre adresse e-mail (obligatoire), votre ville ou zone et les détails de votre projet. L’adresse e-mail sert à répondre à votre demande.",
+  "Demande de rappel: votre adresse e-mail est facultative; votre ville ou zone n’est transmise que si elle est renseignée (sur la page Perpignan, elle est préremplie et modifiable).",
+  "Données techniques d’un envoi: le formulaire utilisé, le type de demande (devis ou rappel), un identifiant aléatoire généré par votre navigateur pour éviter les envois en double, et un champ anti-spam invisible, non destiné à être rempli.",
+  "Notifications internes: chaque demande nous est transmise par e-mail. Pour une demande de rappel reçue en dehors de nos horaires d’ouverture, un second e-mail interne est programmé auprès de notre prestataire d’envoi (Resend) quelques minutes avant la prochaine ouverture, afin de ne pas oublier de vous rappeler. Il contient votre nom, votre numéro de téléphone et, si renseignées, votre ville.",
+  "Tri des demandes: un contrôle automatique repère les messages manifestement publicitaires ou automatisés. Ces messages ne sont pas supprimés: ils sont placés dans une boîte de vérification que nous consultons manuellement, et ne déclenchent aucune confirmation automatique."
  ],
  "legal/mentions-legales.html": [
   "EI Style et Deco SIRET: 79325004400047 Adresse: 18 rue Madame de la Fayette, 66750 Saint-Cyprien, France Email: style.deco66@gmail.com Téléphone: +33 6 50 75 62 42 Site: https://styleetdeco.fr",

@@ -66,7 +66,7 @@ test("défilé de photos : Saint-Nazaire et Estagel y figurent, le grand local u
     const figures = [...piste.matchAll(/<figure( aria-hidden="true")?><img[^>]*src="([^"]+)"/g)];
     const visibles = figures.filter((f) => !f[1]).map((f) => f[2]);
     const copies = figures.filter((f) => f[1]).map((f) => f[2]);
-    assert.equal(visibles.length, 11, page);
+    assert.equal(visibles.length, ["index.html", "realisations/index.html"].includes(page) ? 12 : 11, page);
     assert.deepEqual(copies, visibles, `${page} : copie identique`);
     for (const dossier of ["peinture-local-saint-nazaire", "sol-maison-estagel"]) {
       assert.ok(visibles.some((s) => s.includes(dossier)), `${page} : ${dossier}`);

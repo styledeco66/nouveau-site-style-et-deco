@@ -101,6 +101,7 @@ test("page façade et fiches : liens de rééquilibrage vers la galerie, le chan
 test("conversion : barre du bas à trois boutons (appel, rappel, devis) et bouton devis du menu sur toutes les pages à barre", () => {
   const pages = ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "en-bref/index.html", "realisations/index.html", "legal/mentions-legales.html", "legal/politique-confidentialite.html",
     "realisations/ravalement-facade-immeuble-perpignan/index.html", "realisations/peinture-interieure-maison-standing-perpignan/index.html", "realisations/peinture-piece-de-vie-saint-cyprien/index.html",
+    "realisations/peinture-appartement-saint-cyprien/index.html",
     "realisations/pose-sol-maison-estagel/index.html", "realisations/sol-aspect-parquet-local-commercial-perpignan/index.html", "realisations/peinture-express-local-commercial-saint-nazaire/index.html"];
   for (const page of pages) {
     const html = read(page);

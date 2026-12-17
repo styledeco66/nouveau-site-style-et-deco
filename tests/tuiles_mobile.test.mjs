@@ -12,7 +12,10 @@ test("cartes de prestations : règles du téléphone dans une requête max-width
   assert.ok(css.includes(".tuile img{width:100%;height:100%;min-height:280px;object-fit:cover}"), "photo ordinateur inchangée");
   const debut = css.indexOf("Cartes de prestations de l'accueil sur téléphone");
   assert.ok(debut > 0, "bloc présent");
-  const bloc = css.slice(debut);
+  const fin = css.indexOf("/* Contrôle anti-robot des formulaires", debut);
+  assert.ok(fin > debut);
+  const bloc = css.slice(debut,fin);
+  assert.doesNotMatch(css.slice(fin), /\.tuile(?:s|__|[: .{])/, "aucun remplacement ultérieur des règles des cartes");
   assert.match(bloc, /^[^@]*@media \(max-width: 720px\)\{/, "le bloc est une requête téléphone");
   assert.equal([...bloc.matchAll(/@media/g)].length, 1, "une seule requête, rien hors du téléphone");
   assert.match(bloc, /\.tuiles \.tuile img\{position:absolute;inset:0;[^}]*object-fit:cover;z-index:-1\}/, "photo en fond, positionnée explicitement (même rendu dans Safari et Chrome)");

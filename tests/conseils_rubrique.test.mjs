@@ -199,7 +199,9 @@ test("guide détapissage : guide pratique, photos gratuites Unsplash créditées
     assert.match(l, /recadrée/, "mention du recadrage");
     assert.doesNotMatch(l, /notre chantier|nous avons/i, "aucune attribution à Style & Déco");
   }
-    assert.doesNotMatch(main, /realisations\/|Saint-Cyprien|20 ans|Toupret|Tollens/);
+  const renvoi = 'Sur un autre chantier, le papier était déjà retiré à notre arrivée. <a class="lien" href="/realisations/peinture-piece-de-vie-saint-cyprien/#platre-sejour">Voir le ratissage du séjour à Saint-Cyprien</a>.';
+  assert.ok(main.includes(renvoi), "illustrations du guide et chantier explicitement distincts");
+  assert.doesNotMatch(main.replace(renvoi, ""), /realisations\/|Saint-Cyprien|20 ans|Toupret|Tollens/);
   const recit = texte(main.slice(0, main.indexOf('class="guide-docs"')));
   assert.match(recit, /eau chaude et un décolleur à papier peint/, "geste confirmé par le dirigeant");
   assert.doesNotMatch(recit, /Dissoucol|Quelyd|SEMIN|HALOPRIM|HALOFIX|GORI|DTU|€|\bm²/, "ni marque, ni prix, ni surface dans le récit");

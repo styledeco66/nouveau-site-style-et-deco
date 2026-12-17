@@ -31,17 +31,18 @@ test("papier peint : la prestation balisée est bien affichée sur le site", () 
   assert.ok(/papier peint/i.test(texte(read("index.html"))));
 });
 
-test("sameAs : les trois réseaux vérifiés s'ajoutent à la fin, sans doublon ni horaires d'ouverture", () => {
+test("sameAs : les quatre réseaux vérifiés s'ajoutent à la fin, sans doublon ni horaires d'ouverture", () => {
   const n = graphe(read("index.html")).find((x) => x["@id"] === BIZ);
-  assert.deepEqual(n.sameAs.slice(-3), [
+  assert.deepEqual(n.sameAs.slice(-4), [
     "https://www.facebook.com/style.deco66/",
     "https://www.instagram.com/styleetdeco66/",
     "https://www.tiktok.com/@lerefletdevosenvies",
+    "https://www.youtube.com/@Styleetdeco",
   ]);
-  assert.equal(n.sameAs.length, 11);
-  assert.deepEqual(n.sameAs.slice(-5, -3), [
+  assert.equal(n.sameAs.length, 12);
+  assert.deepEqual(n.sameAs.slice(-6, -4), [
     "https://www.houzz.fr/professionnels/peintre-et-poseur-de-revetements-muraux/style-et-deco-pfvwfr-pf~508883836",
     "https://travauxsereins.fr/artisans/style-et-deco",
-  ]); // E07 : Houzz et Travaux Sereins, avant les trois réseaux
+  ]); // E07 : Houzz et Travaux Sereins, avant les quatre réseaux
   assert.ok(!("openingHoursSpecification" in n), "les horaires restent des horaires de contact");
 });

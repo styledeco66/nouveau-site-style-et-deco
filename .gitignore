@@ -8,3 +8,11 @@
 # Artefacts de tests Python
 __pycache__/
 *.pyc
+
+# Dossiers de travail privés, à conserver uniquement sur le poste.
+/audits/
+/docs/referencement/
+/output/
+/docs/regularisation/
+/docs/signatures-email/
+/visuels-chantier/

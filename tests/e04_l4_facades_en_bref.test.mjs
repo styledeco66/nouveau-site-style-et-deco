@@ -42,7 +42,7 @@ test("changement 3 : Façade Saint-Cyprien, les deux légendes nomment l'immeubl
 
 test("changement 4 : En bref, prestations de sols détaillées", () => {
   const html = read("en-bref/index.html");
-  assert.ok(html.includes("<li>Sols : pose de parquet massif, de parquet contrecollé, de stratifié, de sols souples dont le LVT, et de plinthes ; ragréage, ponçage et ravivage des parquets qui s’y prêtent ; peinture de sols intérieurs</li>"));
+  assert.ok(html.includes("<li><a href=\"/revetements-de-sol/\">Sols</a> : pose de parquet massif, de parquet contrecollé, de stratifié, de sols souples dont le LVT, et de plinthes ; ragréage, ponçage et ravivage des parquets qui s’y prêtent ; peinture de sols intérieurs</li>"));
   assert.ok(!html.includes("<li>Parquets, sols souples et revêtements LVT</li>"));
   assert.ok(!/béton ciré/i.test(html));
 });
