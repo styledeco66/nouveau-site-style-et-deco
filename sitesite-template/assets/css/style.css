@@ -1210,6 +1210,11 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
   .recit--mosaique figcaption{font-size:13px;line-height:1.35}
 }
 
+/* Maintenir le contraste sur les parties claires des photos, sans assombrir toute la pièce. */
+.heros--ambiance h1,.heros--ambiance h1+p,.heros--ambiance p:has(+ h1),.heros--ambiance .heros__sous{
+  text-shadow:0 0 2px #071a31,0 1px 5px #071a31,0 0 6px #071a31;
+}
+
 /* Accueil, Réalisations, Saint-Cyprien, Perpignan et Façade, téléphone uniquement : photo d'ambiance fixe en haut du premier écran, voile bleu nuit plus dense à gauche
    (sous les textes) qui laisse voir la pièce à droite, puis fondu dans le bleu nuit. L'ordinateur garde ses photos. */
 @media (max-width: 720px){
@@ -1219,10 +1224,6 @@ h3 .h-suite{font-size:.78em;font-weight:600;margin-top:.3em}
   .heros--ambiance .heros__fond picture:first-child img{opacity:1;animation:zoomlent 4s ease-out forwards}
   .heros--ambiance .heros__fond picture:not(:first-child),.heros--ambiance .heros__chantier{display:none}
   .heros--ambiance .heros__voile{bottom:auto;height:min(var(--photo-h), 100%);background:linear-gradient(180deg, rgba(11,35,65,0) 55%, var(--nuit) 100%), linear-gradient(90deg, rgba(11,35,65,.88) 0%, rgba(11,35,65,.7) 45%, rgba(11,35,65,.36) 75%, rgba(11,35,65,.18) 100%)}
-  /* Maintenir le contraste sur les parties claires des photos, sans assombrir toute la pièce. */
-  .heros--ambiance h1,.heros--ambiance h1+p,.heros--ambiance p:has(+ h1),.heros--ambiance .heros__sous{
-    text-shadow:0 0 2px #071a31,0 1px 5px #071a31,0 0 6px #071a31;
-  }
   /* Façade : cadrage sur le ciel et la toiture. */
   .heros--ambiance.heros--facade .heros__fond img{object-position:50% 0%}
 }
