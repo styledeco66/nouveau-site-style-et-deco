@@ -81,14 +81,15 @@ test("cinq étapes, onze illustrations, fil d’Ariane, image principale et site
   const part = xml.split("<url>").filter(x=>x.includes("<loc>"+web.url+"</loc>"));
   assert.equal(part.length,1);
   const declared = [...part[0].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
-  assert.deepEqual(declared.sort(), photos.map(f=>site+f[1]).sort());
+  assert.deepEqual(declared.sort(), [...photos.map(f=>site+f[1]),site+dir+"video-lissage-720.webp"].sort());
   assert.equal(photos.filter(f=>f[0].includes('loading="lazy"')).length,11);
 });
 
-test("les quinze ressources du chantier sont des WebP sans données EXIF, XMP ni autre bloc annexe", () => {
+test("les quinze photos et la miniature du chantier sont des WebP sans données EXIF, XMP ni autre bloc annexe", () => {
   const thumbs="/assets/images/vignettes/";
   const paths = [dir,thumbs].flatMap(d=>readdirSync(file(d)).filter(f=>d===dir || f.startsWith(slug+"-")).map(f=>d+f));
-  assert.equal(paths.length,15);
+  assert.equal(paths.filter(p=>p!==dir+"video-lissage-720.webp").length,15);
+  assert.equal(paths.length,16);
   for (const path of paths){
     assert.ok((page+gallery).includes(path));
     const b=readFileSync(file(path));
@@ -106,14 +107,36 @@ test("les quinze ressources du chantier sont des WebP sans données EXIF, XMP ni
   }
 });
 
-test("publication photo de l’appartement, sans lien de film, annonce ni miniature inutilisée", () => {
+test("film de 59 secondes du bon chantier, miniature et bouton identiques au modèle de Rodès", () => {
   verifierSite(fileURLToPath(root), true);
+  const base = html("/realisations/ravalement-facade-maison-rodes/");
+  const styles = x => x.match(/<style>[\s\S]*?\.video-chantier\{[\s\S]*?<\/style>/)[0];
+  assert.equal(styles(page), styles(base));
+  const lien = "https://www.youtube.com/shorts/ccE4PsFgaFM";
+  const carte = page.split('id="video-appartement"')[1].split('</section>')[0];
+  assert.equal(page.split(lien).length,2);
+  assert.ok(carte.includes('href="'+lien+'" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(page.includes('href="#video-appartement"'));
+  assert.ok(page.indexOf('id="video-appartement"') < page.indexOf('id="recit"'));
+  assert.match(carte,/loading="lazy"[\s\S]*video-chantier__lecture[\s\S]*0:59[\s\S]*59 secondes[\s\S]*btn btn--orange[\s\S]*Regarder sur YouTube/);
+  assert.ok(readFileSync(file(dir+"video-lissage-720.webp")).length<30000);
+  assert.doesNotMatch(page,/1:29|1 min 29|CVSarQ_q3Vw|data-attente-youtube|paroles explicites|<iframe|<video|\.mp4/i);
+  assert.throws(()=>verifierCarte(page.replace(lien,"https://www.youtube.com/shorts/CVSarQ_q3Vw"),true));
+  assert.throws(()=>verifierCarte(page.replace('video-chantier__lecture"','bouton-absent"'),true));
+});
+
+test("repli photo de l’appartement, sans lien de film, annonce ni miniature inutilisée", () => {
+  const page = html(url)
+    .replace(/  <style>[\s\S]*?<\/style>\n/, "")
+    .replace(/  <section class="sec real video-section"[\s\S]*?<\/section>\n\n/, "")
+    .replace('<main id="haut">','<main id="haut" data-reportage="photos">')
+    .replace('href="#video-appartement">Voir la vidéo et les étapes','href="#recit">Voir le chantier étape par étape');
+  verifierCarte(page,true);
   assert.match(page, /<main id="haut" data-reportage="photos">/);
   assert.match(page, /href="#recit"/);
   assert.ok(page.includes("joint acrylique") && page.includes("deux couches de peinture"));
   assert.equal(graph(page)[0].description.replace("&","&amp;"),page.match(/name="description" content="([^"]+)"/)[1]);
   assert.doesNotMatch(page,/video-appartement|video-lissage|lecture locale|en vidéo|data-attente-youtube|paroles explicites/i);
-  assert.doesNotMatch(readFileSync(file("sitemap.xml"),"utf8"),/video-lissage/);
   for(const erreur of ['<iframe></iframe>','<video></video>', 'Vidéo à venir', '<a href="#video-appartement">Film</a>', '<a href="https://youtu.be/aaaaaaaaaaa">Lien</a>', '<div data-attente-youtube></div>']){
     assert.throws(()=>verifierCarte(page.replace("</main>",erreur+"</main>"),true),/Présentation|reportage photo/);
   }
