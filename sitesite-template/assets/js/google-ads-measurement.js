@@ -1,6 +1,8 @@
 (() => {
   const ADS_TAG_ID = "AW-18396032487";
   const QUOTE_LABEL = "DFs4CJqrvr8dEOfb9MNE";
+  // Action « Demande de rappel envoyée » : libellé à recopier depuis Google Ads une fois l'action créée (vide = rien n'est envoyé).
+  const CALLBACK_LABEL = "";
   const CALL_LABEL = "";
   const CONSENT_KEY = "styledeco-ads-consent-v2";
   const LEGACY_CONSENT_KEY = "styledeco-ads-consent-v1";
@@ -16,7 +18,12 @@
   const preview = /^deploy-preview-\d+--[a-z0-9-]+\.netlify\.app$/.test(window.location.hostname);
   const validLabel = (value) => /^[\w-]{8,}$/.test(value);
   const validSubmission = (value) => typeof value === "string" && /^[\w-]{10,80}$/.test(value);
-  const configured = /^AW-\d+$/.test(ADS_TAG_ID) && (validLabel(QUOTE_LABEL) || validLabel(CALL_LABEL));
+  const configured = /^AW-\d+$/.test(ADS_TAG_ID) && (validLabel(QUOTE_LABEL) || validLabel(CALLBACK_LABEL) || validLabel(CALL_LABEL));
+  // Une demande confirmée n'est comptée que sur sa propre page de confirmation.
+  const LEADS = {
+    devis: { label: QUOTE_LABEL, page: /^\/merci(?:\.html|\/)?$/ },
+    callback: { label: CALLBACK_LABEL, page: /^\/merci-rappel(?:\.html|\/)?$/ },
+  };
   let tagStarted = false;
 
   const read = (storageName, key) => {
@@ -83,11 +90,13 @@
   };
 
   const reportPendingQuote = () => {
-    if (!/^\/merci(?:\.html|\/)?$/.test(window.location.pathname) || !validLabel(QUOTE_LABEL)) return;
+    const kind = Object.keys(LEADS).find((name) => LEADS[name].page.test(window.location.pathname));
+    if (!kind || !validLabel(LEADS[kind].label)) return;
     const quote = read("sessionStorage", QUOTE_KEY);
     remove("sessionStorage", QUOTE_KEY);
+    if ((quote?.kind ?? "devis") !== kind) return;
     if (!validSubmission(quote?.id) || !Number.isFinite(quote.expires) || quote.expires <= Date.now()) return;
-    window.gtag("event", "conversion", { send_to: `${ADS_TAG_ID}/${QUOTE_LABEL}`, transaction_id: quote.id, user_data: {} });
+    window.gtag("event", "conversion", { send_to: `${ADS_TAG_ID}/${LEADS[kind].label}`, transaction_id: quote.id, user_data: {} });
   };
 
   const startTag = () => {
@@ -125,11 +134,13 @@
     });
   };
 
+  const registerLead = (id, kind) => {
+    if (!LEADS[kind] || !tagStarted || consent !== "granted" || !hasActivePaidVisit() || !validLabel(LEADS[kind].label) || !validSubmission(id)) return;
+    write("sessionStorage", QUOTE_KEY, { id, kind, expires: Date.now() + QUOTE_DURATION });
+  };
   window.StyleDecoAds = {
-    registerQuote(id) {
-      if (!tagStarted || consent !== "granted" || !hasActivePaidVisit() || !validLabel(QUOTE_LABEL) || !validSubmission(id)) return;
-      write("sessionStorage", QUOTE_KEY, { id, expires: Date.now() + QUOTE_DURATION });
-    },
+    registerQuote(id) { registerLead(id, "devis"); },
+    registerCallback(id) { registerLead(id, "callback"); },
   };
 
   // Une page directe restaurée peut précéder dans l'historique le clic Ads qui a créé la preuve.
@@ -150,7 +161,8 @@
   const panel = document.createElement("section");
   panel.className = "ads-consent";
   panel.setAttribute("aria-labelledby", "ads-consent-title");
-  const actions = validLabel(CALL_LABEL) ? "les devis et les appels" : "les demandes de devis";
+  const demandes = validLabel(CALLBACK_LABEL) ? "les demandes de devis et de rappel" : "les demandes de devis";
+  const actions = validLabel(CALL_LABEL) ? `${demandes} et les appels` : demandes;
   panel.innerHTML = paidPath ? `
     <h2 id="ads-consent-title">Mesure publicitaire</h2>
     <p>Vous arrivez depuis un lien de nos annonces. Avec votre accord, Google Ads mesure ${actions} pendant cette visite. Vous pouvez changer votre choix à tout moment.</p>
@@ -191,6 +203,10 @@
   panel.querySelectorAll("[data-choice]").forEach((button) => button.addEventListener("click", () => {
     if (button.dataset.choice === "granted" && !paidPath) return;
     consent = button.dataset.choice;
+    // Compteur anonyme (sans cookie) du taux d'accord, pour savoir combien de demandes Google ne peut pas voir.
+    if (paidPath) {
+      try { window.StyleDecoAudience?.adsConsent(consent); } catch (_) { /* mesure facultative */ }
+    }
     write("localStorage", CONSENT_KEY, { choice: consent, expires: Date.now() + CONSENT_DURATION });
     remove("localStorage", LEGACY_CONSENT_KEY);
     if (consent === "granted") startTag();

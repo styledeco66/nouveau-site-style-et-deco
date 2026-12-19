@@ -7,6 +7,7 @@ const SOURCE = new URL("../sitesite-template/assets/js/google-ads-measurement.js
 const TAG = "AW-123456789";
 const QUOTE = "test_quote_label";
 const CALL = "test_call_label";
+const CALLBACK = "test_callback_label";
 const CAMPAIGN_QUERY = "?gclid=MockClickAbc123";
 const LEGACY_PREF = "styledeco-ads-consent-v1";
 const CURRENT_PREF = "styledeco-ads-consent-v2";
@@ -19,7 +20,8 @@ const ORIGINAL_TEL = "tel:+33650756242";
 const script = readFileSync(SOURCE, "utf8")
   .replace(/const ADS_TAG_ID = "[^"]*";/, `const ADS_TAG_ID = "${TAG}";`)
   .replace(/const QUOTE_LABEL = "[^"]*";/, `const QUOTE_LABEL = "${QUOTE}";`)
-  .replace(/const CALL_LABEL = "[^"]*";/, `const CALL_LABEL = "${CALL}";`);
+  .replace(/const CALL_LABEL = "[^"]*";/, `const CALL_LABEL = "${CALL}";`)
+  .replace(/const CALLBACK_LABEL = "[^"]*";/, `const CALLBACK_LABEL = "${CALLBACK}";`);
 
 const storage = () => {
   const items = new Map();
@@ -60,6 +62,7 @@ function load({
   panel.querySelectorAll = () => panel.innerHTML.includes('data-choice="granted"') ? [denied, granted] : [denied];
   const scripts = [];
   const changes = {};
+  const consentEvents = [];
   let reloads = 0;
   let settings;
   let rendered = false;
@@ -84,11 +87,14 @@ function load({
     localStorage,
     sessionStorage,
     addEventListener(name, listener) { changes[name] = listener; },
+    StyleDecoAudience: { adsConsent: (choice) => consentEvents.push(choice) },
   };
   vm.runInNewContext(script, { window, document, URLSearchParams, NodeFilter: { SHOW_TEXT: 4 } });
   return {
     localStorage, sessionStorage, phone, phoneText, panel, granted, denied, dismiss, settings, scripts, rendered,
     registerQuote: (id) => window.StyleDecoAds?.registerQuote(id),
+    registerCallback: (id) => window.StyleDecoAds?.registerCallback(id),
+    consentEvents,
     changes,
     commands: () => Array.from(window.dataLayer ?? [], (args) => Array.from(args)),
     reloads: () => reloads,
@@ -258,4 +264,58 @@ test("mesure Ads : le choix enregistré s’applique à un nouveau clic Ads et s
   const after = load({ search: CAMPAIGN_QUERY, localStorage: landing.localStorage });
   assert.equal(after.phone.getAttribute("href"), ORIGINAL_TEL);
   assert.deepEqual(after.scripts, []);
+});
+
+test("mesure Ads : une demande de rappel confirmée compte une fois, seulement sur sa page de confirmation", () => {
+  const landing = load({ search: CAMPAIGN_QUERY });
+  landing.granted.click();
+  const tab = { localStorage: landing.localStorage, sessionStorage: landing.sessionStorage };
+  const contact = load({ ...tab, pathname: "/peinture-interieure-perpignan/", referrer: SITE + "/" });
+
+  for (const pathname of ["/merci-rappel.html", "/merci-rappel", "/merci-rappel/"]) {
+    const confirmation = { ...tab, pathname, referrer: SITE + "/peinture-interieure-perpignan/" };
+    contact.registerCallback(QUOTE_ID);
+    const received = conversions(load(confirmation));
+    assert.equal(received.length, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(received[0][2])), {
+      send_to: `${TAG}/${CALLBACK}`, transaction_id: QUOTE_ID, user_data: {},
+    });
+    assert.equal(conversions(load(confirmation)).length, 0, "actualisation après le premier envoi");
+  }
+
+  // Un rappel ne compte jamais comme devis, et inversement.
+  contact.registerCallback(QUOTE_ID);
+  assert.equal(conversions(load({ ...tab, pathname: "/merci.html", referrer: SITE + "/" })).length, 0);
+  contact.registerQuote(QUOTE_ID);
+  assert.equal(conversions(load({ ...tab, pathname: "/merci-rappel.html", referrer: SITE + "/" })).length, 0);
+});
+
+test("mesure Ads : sans accord, aucune demande de rappel n’est enregistrée ni envoyée", () => {
+  const landing = load({ search: CAMPAIGN_QUERY });
+  landing.denied.click();
+  landing.registerCallback(QUOTE_ID);
+  assert.equal(landing.sessionStorage.getItem(QUOTE_MARKER), null);
+  const confirmation = load({ localStorage: landing.localStorage, sessionStorage: landing.sessionStorage, pathname: "/merci-rappel.html", referrer: SITE + "/" });
+  assert.deepEqual(confirmation.scripts, []);
+  assert.equal(conversions(confirmation).length, 0);
+});
+
+test("mesure Ads : le choix fait dans l’encart est compté de façon anonyme, une fois par clic", () => {
+  const accepted = load({ search: CAMPAIGN_QUERY });
+  accepted.granted.click();
+  assert.deepEqual(accepted.consentEvents, ["granted"]);
+  const refused = load({ search: CAMPAIGN_QUERY });
+  refused.denied.click();
+  assert.deepEqual(refused.consentEvents, ["denied"]);
+
+  // Le retrait d'un accord depuis une visite directe n'est pas un choix sur une visite issue d'une annonce.
+  const direct = load({ localStorage: accepted.localStorage });
+  direct.settings.click();
+  direct.denied.click();
+  assert.deepEqual(direct.consentEvents, []);
+});
+
+test("mesure Ads : l’encart annonce les demandes de rappel quand leur mesure est configurée", () => {
+  const page = load({ search: CAMPAIGN_QUERY });
+  assert.match(page.panel.innerHTML, /les demandes de devis et de rappel et les appels/);
 });
