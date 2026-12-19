@@ -153,6 +153,11 @@
   window.StyleDecoAudience = {
     // Appelé par lead-form.js quand une demande n'a pas pu être envoyée.
     sendFailed(form) { track("formulaire-echec-envoi", { formulaire: formName(form) }); },
+    // Appelé par google-ads-measurement.js : choix fait dans l'encart « Mesure publicitaire » (aucune donnée personnelle).
+    adsConsent(choice) {
+      if (choice === "granted") track("mesure-pub-acceptee");
+      else if (choice === "denied") track("mesure-pub-refusee");
+    },
   };
 
   if (typeof window.IntersectionObserver === "function") {
