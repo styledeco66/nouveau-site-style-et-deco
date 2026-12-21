@@ -258,7 +258,7 @@ test("maillage interne : tous les liens locaux pointent vers une page ou une anc
   for (const page of pages) {
     const html = readFileSync(page, "utf8");
     for (const [, href] of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
-      if (/^(?:https?:|mailto:|tel:|javascript:)/.test(href)) continue;
+      if (/^(?:https?:|mailto:|tel:|sms:|javascript:)/.test(href)) continue;
       const [target, hash] = href.split("#");
       let file = page;
       if (target) {

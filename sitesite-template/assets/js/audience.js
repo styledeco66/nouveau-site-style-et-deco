@@ -127,6 +127,9 @@
     if (target.closest(PHONE_LINKS)) {
       // Sur téléphone, le numéro se compose ; sur ordinateur, il s'affiche seulement.
       track(window.matchMedia("(pointer: coarse)").matches ? "clic-appel-mobile" : "clic-numero-ordinateur");
+    } else if (target.closest('a[href^="sms:"]')) {
+      // Intention seulement : le SMS s'ouvre dans le téléphone, rien ne dit qu'il a été envoyé.
+      track("clic-sms");
     } else if (target.closest('a[href^="mailto:"]')) {
       track("clic-email");
     } else if (target.closest(".js-ouvrir-rappel")) {
@@ -153,6 +156,11 @@
   window.StyleDecoAudience = {
     // Appelé par lead-form.js quand une demande n'a pas pu être envoyée.
     sendFailed(form) { track("formulaire-echec-envoi", { formulaire: formName(form) }); },
+    // Appelé par google-ads-measurement.js : choix fait dans l'encart « Mesure publicitaire » (aucune donnée personnelle).
+    adsConsent(choice) {
+      if (choice === "granted") track("mesure-pub-acceptee");
+      else if (choice === "denied") track("mesure-pub-refusee");
+    },
   };
 
   if (typeof window.IntersectionObserver === "function") {

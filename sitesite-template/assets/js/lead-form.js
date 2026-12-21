@@ -423,6 +423,9 @@
             });
           } catch (error) { /* la mesure reste facultative */ }
         }
+        if (!delivered.held && delivered.kind === "callback" && /^\/merci-rappel\.html(?:\?s=[0-9]{2,8})?$/.test(delivered.next)) {
+          try { window.StyleDecoAds?.registerCallback(submissionId); } catch (error) { /* mesure facultative */ }
+        }
         if (!delivered.held && delivered.kind === "devis" && delivered.next === SUCCESS_URL) {
           try { window.StyleDecoAds?.registerQuote(submissionId); } catch (error) { /* mesure facultative */ }
           try {
