@@ -127,6 +127,9 @@
     if (target.closest(PHONE_LINKS)) {
       // Sur téléphone, le numéro se compose ; sur ordinateur, il s'affiche seulement.
       track(window.matchMedia("(pointer: coarse)").matches ? "clic-appel-mobile" : "clic-numero-ordinateur");
+    } else if (target.closest('a[href^="sms:"]')) {
+      // Intention seulement : le SMS s'ouvre dans le téléphone, rien ne dit qu'il a été envoyé.
+      track("clic-sms");
     } else if (target.closest('a[href^="mailto:"]')) {
       track("clic-email");
     } else if (target.closest(".js-ouvrir-rappel")) {

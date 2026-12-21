@@ -13,13 +13,13 @@ const url=f=>'/'+f.replace(/(^|\/)index\.html$/,'$1');
 const liste=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html')&&!/^google\w+\.html$/.test(f));
 const pages=new Map(liste.map(f=>[url(f),lire(f)]));
 const ld=h=>[...h.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>JSON.parse(m[1])).flatMap(j=>j['@graph']||[j]);
-const exceptions=['/404.html','/lead-rate-limited.html','/merci-rappel.html','/merci.html','/peinture-interieure-perpignan/'];
+const exceptions=['/404.html','/artisan-peintre-perpignan/','/lead-rate-limited.html','/merci-rappel.html','/merci.html','/peinture-interieure-perpignan/'];
 const sitemap=lire('sitemap.xml');
 const locs=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 const canon=h=>h.match(/<link rel="canonical" href="(.*?)"/)?.[1];
 const indexables=[...pages].filter(([,h])=>!/<meta name="robots" content="[^"]*noindex/.test(h));
 test('sitemap exhaustif, directives, adresses et identifiants de toutes les pages',()=>{
- assert.equal(liste.length,29);
+ assert.equal(liste.length,30);
  assert.deepEqual([...pages.keys()].filter(k=>!indexables.some(([a])=>a===k)).sort(),exceptions);
  assert.deepEqual(locs.slice().sort(),indexables.map(([k])=>host+k).sort());
  assert.equal(locs.length,24);
@@ -43,7 +43,7 @@ test('JSON-LD complet, fil visible et URL des guides, entreprise unique et stabl
      if(node['@type']==='HousePainter')b++;
      if(node['@type']==='BreadcrumbList'){
        assert.equal(node.itemListElement.at(-1).item,canon(h),k);
-       node.itemListElement.forEach((v,i)=>{assert.equal(v.position,i+1,k);assert.ok(locs.includes(v.item)||(k==='/peinture-interieure-perpignan/'&&v.item===host+k&&i===node.itemListElement.length-1),k+' '+v.item)});
+       node.itemListElement.forEach((v,i)=>{assert.equal(v.position,i+1,k);assert.ok(locs.includes(v.item)||(['/peinture-interieure-perpignan/','/artisan-peintre-perpignan/'].includes(k)&&v.item===host+k&&i===node.itemListElement.length-1),k+' '+v.item)});
      }
      if(node.primaryImageOfPage?.contentUrl)assert.ok(h.includes('property="og:image" content="'+node.primaryImageOfPage.contentUrl+'"'),k);
    }
@@ -110,7 +110,7 @@ test('toutes les demandes avec détails ont un repli devis, tous les rappels rap
    assert.ok(!h.includes('/perpignan.html#contact'),k);
   }
  }
- assert.deepEqual([mixtes,rappels],[16,32]);
+ assert.deepEqual([mixtes,rappels],[17,34]);
  const appartement=pages.get('/realisations/peinture-appartement-saint-cyprien/');
  const formulaires=[...appartement.matchAll(/<form\b[\s\S]*?<\/form>/g)].map(([f])=>f);
  assert.equal(formulaires.length,2);

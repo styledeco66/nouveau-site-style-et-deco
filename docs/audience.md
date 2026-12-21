@@ -17,6 +17,7 @@ confidentialité, rubrique 9), ni si le navigateur demande à ne pas être suivi
 |---|---|
 | `clic-appel-mobile` | Numéro touché sur un écran tactile (ne prouve pas que l'appel a abouti) |
 | `clic-numero-ordinateur` | Bouton ou numéro cliqué sur ordinateur |
+| `clic-sms` | Bouton « Envoyer un SMS » touché (page d'annonce) : intention seulement, le SMS reçu reste la seule preuve d'un contact. Jamais envoyé à Google Ads |
 | `clic-email` | Adresse e-mail cliquée |
 | `ouverture-rappel` | Bouton « Être rappelé » |
 | `formulaire-vu` | Un formulaire affiché au moins à moitié (premier de la page) |

@@ -22,7 +22,7 @@ function delai(html){
   assert.doesNotMatch(txt,/\bdevis (?:gratuit )?(?:(?:garanti|remis|envoyé|disponible|fourni|chiffré) )?(?:(?:en|sous|dans les) )?(?:moins de )?24 ?h/i);
 }
 test('Pages complètes — scripts locaux, données JSON et formulation du délai',()=>{
-  assert.equal(pages.filter(p=>!/^google[0-9a-f]*\.html$/.test(p)).length,29);
+  assert.equal(pages.filter(p=>!/^google[0-9a-f]*\.html$/.test(p)).length,30);
   for (const page of pages) { try{scripts(read(page));delai(read(page))}catch(e){throw Error(page+' '+e.message.slice(0,175),{cause:e})} }
 });
 test('Les contrôles détectent aussi des exemples volontairement défectueux',()=>{
@@ -41,7 +41,7 @@ test('Affectation des téléphones et absence du fixe de l’office',()=>{
     }
     for (const obj of ld(html))JSON.stringify(obj,(k,v)=>{if(k==='telephone'){assert.equal(v,'+33650756242');pro++}return v});
   }
-  assert.deepEqual([total,pro,hebergeur],[171,2,1]);
+  assert.deepEqual([total,pro,hebergeur],[177,2,1]);
   assert.equal((read('realisations/peinture-appartement-saint-cyprien/index.html').match(/href="tel:/g)||[]).length,7);
   assert.doesNotMatch(read('en-bref/index.html'),/Disponible maintenant|sous 30 min/i);
 });
@@ -86,7 +86,7 @@ test('Logo adapté à la densité et régions de façade nommées distinctement'
       assert.match(tag,/sizes="/);logos++;
     }
   }
-  assert.equal(logos,31);
+  assert.equal(logos,33);
   assert.equal((read('realisations/peinture-appartement-saint-cyprien/index.html').match(/<img\b[^>]*src="[^"]*logo-fin-640\.webp"[^>]*>/g)||[]).length,1);
   for(const f of ['facade-saint-cyprien/index.html','ravalement-facade-perpignan/index.html']){
     const names=[...read(f).matchAll(/role="region" aria-label(?:ledby)?="([^"]+)"/g)].map(m=>m[1]);

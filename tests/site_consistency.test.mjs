@@ -17,12 +17,13 @@ const PUBLIC_PAGES = {
   "perpignan.html": `${ORIGIN}/perpignan.html`,
   "peintre-saint-cyprien/index.html": `${ORIGIN}/peintre-saint-cyprien/`,
   "facade-saint-cyprien/index.html": `${ORIGIN}/facade-saint-cyprien/`,
+  "artisan-peintre-perpignan/index.html": `${ORIGIN}/artisan-peintre-perpignan/`,
   "peinture-interieure-perpignan/index.html": `${ORIGIN}/peinture-interieure-perpignan/`,
   "ravalement-facade-perpignan/index.html": `${ORIGIN}/ravalement-facade-perpignan/`,
   "en-bref/index.html": `${ORIGIN}/en-bref/`,
 };
 // Lot E02-L1 (décision du dirigeant, 03/12/2026) : page réservée aux annonces, non indexée et hors sitemap.
-const ANNONCES_SEULEMENT = ["peinture-interieure-perpignan/index.html"];
+const ANNONCES_SEULEMENT = ["peinture-interieure-perpignan/index.html", "artisan-peintre-perpignan/index.html"];
 const OTHER_PAGES = ["merci.html", "merci-rappel.html", "lead-rate-limited.html", "legal/mentions-legales.html", "legal/politique-confidentialite.html"];
 
 const read = (file) => readFileSync(path.join(SITE, file), "utf8");
@@ -258,7 +259,7 @@ test("maillage interne : tous les liens locaux pointent vers une page ou une anc
   for (const page of pages) {
     const html = readFileSync(page, "utf8");
     for (const [, href] of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
-      if (/^(?:https?:|mailto:|tel:|javascript:)/.test(href)) continue;
+      if (/^(?:https?:|mailto:|tel:|sms:|javascript:)/.test(href)) continue;
       const [target, hash] = href.split("#");
       let file = page;
       if (target) {

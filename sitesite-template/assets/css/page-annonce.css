@@ -1,0 +1,79 @@
+/* Page réservée aux annonces Google (/artisan-peintre-perpignan/). Aucune autre page ne charge cette feuille. */
+.heros--annonce{padding-block:56px 120px}
+.annonce__grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;align-items:center}
+.annonce__texte{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.heros--annonce h1{font-size:clamp(38px, 4.8vw, 64px);max-width:11ch}
+.annonce__actions{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+.annonce__actions .js-devis,.annonce__actions .js-devis:hover{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.heros--annonce .annonce__texte > *{order:0}
+.annonce__actions .btn{white-space:nowrap}
+.annonce__faits{margin:0;font-size:15px;color:var(--brume)}
+.annonce__faits a{color:#fff;text-underline-offset:4px}
+.annonce__photo{margin:0;position:relative}
+.annonce__photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:18px}
+.annonce__photo figcaption{margin-top:10px;font-size:14px;color:var(--brume)}
+/* Un SMS s'écrit depuis un téléphone : bouton absent sur ordinateur. */
+@media (hover: hover) and (pointer: fine){ .annonce-sms{display:none} }
+
+.annonce-rappel{position:relative;margin-top:-72px}
+.annonce-rappel__carte{background:var(--blanc);border-radius:18px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px 40px;align-items:center;box-shadow:0 30px 70px -35px rgba(7,26,49,.55)}
+.annonce-rappel h2{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--nuit)}
+.annonce-rappel__titre p{margin:0;color:var(--ardoise);font-size:16px}
+.annonce-rappel__titre b{color:var(--nuit)}
+.annonce-rappel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;align-items:end}
+.annonce-rappel .champ{font-size:15px}
+.annonce-rappel .champ input{min-height:56px;font-size:17px}
+.annonce-rappel form .btn{min-height:56px;padding-inline:20px;font-size:16px}
+.annonce-rappel form .erreur,.annonce-rappel form .turnstile-slot{grid-column:1 / -1}
+
+.annonce-avis__liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.annonce-avis .carte-avis{width:auto;background:var(--pierre)}
+.annonce-avis .carte-avis p{-webkit-line-clamp:unset;display:block;overflow:visible}
+.annonce-avis .carte-avis footer{flex-wrap:wrap}
+.annonce-avis .carte-avis .verifier{min-height:30px;font-size:12px}
+
+.annonce-preuve{background:var(--pierre)}
+.annonce-preuve__photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.annonce-preuve figure{margin:0}
+.annonce-preuve img{width:100%;height:auto;border-radius:14px}
+.annonce-preuve figcaption{margin-top:10px;font-weight:700;color:var(--nuit)}
+
+.annonce-travaux__liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
+.annonce-travaux article{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.annonce-travaux img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:8px}
+.annonce-travaux h3{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.annonce-travaux p{margin:0;color:var(--ardoise)}
+.annonce-travaux .lien{margin-top:auto;min-height:32px}
+.page-annonce .carte-appel .annonce-sms{color:#fff}
+
+@media (max-width: 1000px){
+  .heros--annonce{padding-block:40px 110px}
+  .annonce__grille{grid-template-columns:minmax(0,1fr);gap:28px}
+  .heros--annonce h1{max-width:none}
+  .annonce-rappel__carte{grid-template-columns:minmax(0,1fr)}
+  .annonce-avis__liste{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 720px){
+  .heros--annonce{display:block;padding-block:20px 84px}
+  .annonce__texte{gap:14px}
+  .heros--annonce .note-haut{padding:6px 14px 6px 6px;gap:10px}
+  .heros--annonce .note-haut__txt{font-size:13px}
+  .heros--annonce h1{font-size:clamp(36px, 10.6vw, 46px);line-height:1.05}
+  .annonce__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .annonce__actions .btn{padding-inline:8px;font-size:15.5px;gap:8px}
+  .annonce__actions .annonce__appel{grid-column:1 / -1;min-height:60px;font-size:19px}
+  .heros--annonce .annonce__actions .js-devis{display:inline-flex;line-height:1.2}
+  .annonce__photo{margin-inline:calc(-1 * var(--gx)) calc(-1 * var(--gxr))}
+  .annonce__photo img{border-radius:0}
+  .annonce__photo figcaption{padding-inline:var(--gx)}
+  .annonce-rappel{margin-top:-60px}
+  .annonce-rappel__carte{padding:22px 20px}
+  .annonce-rappel form{grid-template-columns:minmax(0,1fr)}
+  .annonce-preuve__photos,.annonce-travaux__liste{grid-template-columns:minmax(0,1fr)}
+  .annonce-travaux__liste{gap:44px}
+}
+/* Petit téléphone : les boutons passent avant le texte pour rester au-dessus du bandeau de consentement. */
+@media (max-width: 720px) and (max-height: 700px){
+  .heros--annonce .annonce__texte > .heros__sous{order:1}
+  .heros--annonce .annonce__texte > .annonce__faits{order:2}
+}

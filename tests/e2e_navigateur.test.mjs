@@ -174,7 +174,7 @@ const PAGES = [
   "/", "/peintre-saint-cyprien/", "/facade-saint-cyprien/", "/perpignan.html", "/realisations/", "/en-bref/",
   "/realisations/peinture-appartement-saint-cyprien/",
   "/realisations/ravalement-facade-immeuble-perpignan/", "/realisations/peinture-interieure-maison-standing-perpignan/", "/realisations/sol-aspect-parquet-local-commercial-perpignan/", "/realisations/pose-sol-maison-estagel/", "/realisations/peinture-express-local-commercial-saint-nazaire/", "/realisations/peinture-piece-de-vie-saint-cyprien/",
-  "/404.html", "/lead-rate-limited.html", "/ravalement-facade-perpignan/", "/peinture-interieure-perpignan/",
+  "/404.html", "/lead-rate-limited.html", "/ravalement-facade-perpignan/", "/peinture-interieure-perpignan/", "/artisan-peintre-perpignan/",
   "/realisations/ravalement-facade-maison-rodes/", "/revetements-de-sol/", "/conseils/", "/conseils/calcul-surface-peinture/",
   "/conseils/peinture-arrachee-autocollant-mur/", "/conseils/placo-neuf-avant-peinture/", "/conseils/preparer-mur-apres-detapissage/", "/conseils/traces-plafond-peinture/",
   "/legal/mentions-legales.html", "/legal/politique-confidentialite.html", "/merci.html", "/merci-rappel.html?s=30",
