@@ -1,8 +1,9 @@
 (() => {
   const ADS_TAG_ID = "AW-18396032487";
   const QUOTE_LABEL = "DFs4CJqrvr8dEOfb9MNE";
-  // Action « Demande de rappel envoyée » : libellé à recopier depuis Google Ads une fois l'action créée (vide = rien n'est envoyé).
-  const CALLBACK_LABEL = "";
+  // Action secondaire « Style & Déco · Rappel demandé sur le site » : observée, sans effet sur les enchères.
+  const CALLBACK_LABEL = "L6XzCPqVxdEdEOfb9MNE";
+  // Vide = le numéro du site n'est jamais remplacé. À remplir seulement après un essai réussi du transfert d'appel Google.
   const CALL_LABEL = "";
   const CONSENT_KEY = "styledeco-ads-consent-v2";
   const LEGACY_CONSENT_KEY = "styledeco-ads-consent-v1";

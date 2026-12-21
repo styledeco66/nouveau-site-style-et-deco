@@ -98,12 +98,12 @@ test("téléphone : le bandeau de mesure se pose au-dessus de la barre d'actions
   assert.match(css, /\.barre-mobile \.btn\{min-height:5[24]px/);
 });
 
-test("téléphone : le bouton « Obtenir mon devis gratuit » est affiché sur la page Peinture intérieure à Perpignan seulement", () => {
+test("téléphone : le bouton « Obtenir mon devis gratuit » ou « Demander un devis à Perpignan » est affiché sur les deux pages Perpignan des annonces seulement", () => {
   assert.match(mobileBlock, /\.heros__actions \.js-devis\.heros__devis--mobile[^{]*\{display:inline-flex/);
   assert.match(css, /@media \(max-width: 720px\)\{ \.heros__actions \.js-devis\{display:none\} \}/, "la règle d'origine des autres pages est conservée");
   const users = ["index.html", "perpignan.html", "peintre-saint-cyprien/index.html", "facade-saint-cyprien/index.html", "ravalement-facade-perpignan/index.html", "realisations/peinture-interieure-maison-standing-perpignan/index.html", "peinture-interieure-perpignan/index.html"]
     .filter((file) => read(file).includes("heros__devis--mobile"));
-  assert.deepEqual(users, ["peinture-interieure-perpignan/index.html"]);
+  assert.deepEqual(users, ["perpignan.html", "peinture-interieure-perpignan/index.html"]);
   const page = read("peinture-interieure-perpignan/index.html");
   assert.match(page, /<a class="btn btn--ligne js-devis heros__devis--mobile" href="#contact">Obtenir mon devis gratuit<\/a>/);
   assert.ok(page.indexOf("Appeler maintenant") < page.indexOf("heros__devis--mobile"), "l'appel reste le premier bouton");
