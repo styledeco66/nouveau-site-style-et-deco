@@ -51,11 +51,11 @@
     .panneau{position:fixed;z-index:60;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:384px;height:min(620px,calc(100vh - 48px));height:min(620px,calc(100dvh - 48px));display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#0B1A2E;border-radius:20px;box-shadow:0 0 0 1px #DCE3EC,0 30px 70px -20px rgba(11,35,65,.5);animation:entrer .28s cubic-bezier(.2,.8,.2,1)}
     @keyframes entrer{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
     .tete{display:flex;align-items:center;gap:12px;padding:16px 16px 14px 18px;background:#0B2341;color:#fff;border-bottom:3px solid #F2611D}
-    .logo{flex:none;display:flex;align-items:center;justify-content:center;width:82px;height:56px;overflow:hidden;border-radius:12px;background:#fff}
-    .logo img{flex:none;display:block;width:98px;height:auto}
+    .logo{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;overflow:hidden;border-radius:50%;background:#fff}
+    .logo img{flex:none;display:block;width:60px;height:auto}
     .tete__texte{flex:1;min-width:0}
     .tete h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
-    .tete p{font-size:12.5px;color:#C3CFE2}
+    .tete p{font-size:12.5px;color:#F2611D}
     .fermer{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:#fff}
     .fermer:hover{background:rgba(255,255,255,.12)}
     .essai{padding:6px 18px;background:#FFF1EA;color:#B43D08;font-size:12.5px;font-weight:700;text-align:center}
