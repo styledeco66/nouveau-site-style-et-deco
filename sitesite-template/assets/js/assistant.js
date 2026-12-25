@@ -18,16 +18,24 @@
   const garder = () => ecrire("sessionStorage", ETAT, etat);
   const mesurer = (nom) => window.umami?.track(nom);
 
-  // Numéro aléatoire pour le quota : créé seulement au premier message, jamais à la simple visite.
+  // Numéro aléatoire pour le quota du jour : créé au premier message, jamais à la simple visite, et valable 24 heures.
   let visiteur = null;
+  const numeroGarde = () => {
+    const garde = lire("localStorage", VISITEUR);
+    // Une conversation encore ouverte dans l'onglet garde son numéro : sans lui, le serveur ne la retrouverait pas.
+    return typeof garde?.n === "string" && (etat.id || Date.now() - garde.t < 86400000) ? garde.n : null;
+  };
   const idVisiteur = () => {
     if (visiteur) return visiteur;
-    visiteur = lire("localStorage", VISITEUR);
-    if (typeof visiteur !== "string") {
+    visiteur = numeroGarde();
+    if (!visiteur) {
       visiteur = window.crypto?.randomUUID ? window.crypto.randomUUID() : `v-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-      ecrire("localStorage", VISITEUR, visiteur);
+      ecrire("localStorage", VISITEUR, { n: visiteur, t: Date.now() });
     }
     return visiteur;
+  };
+  const oublierNumeroPerime = () => {
+    if (!numeroGarde()) { try { window.localStorage.removeItem(VISITEUR); } catch (_) { /* stockage indisponible */ } }
   };
 
   const etroit = window.matchMedia("(max-width: 720px)");
@@ -285,7 +293,7 @@
           <button type="button" data-agir="rappel">Être rappelé</button>
           <button type="button" data-agir="devis">Devis</button>
         </div>
-        <p class="mention">Assistant automatique, il peut se tromper. Vos messages sont enregistrés.<br><a href="/legal/politique-confidentialite.html#assistant">En savoir plus</a></p>
+        <p class="mention">Réponses d'une intelligence artificielle, qui peut se tromper. Messages enregistrés : n'y mettez pas vos coordonnées.<br><a href="/legal/politique-confidentialite.html#assistant">En savoir plus</a></p>
       </div>`;
 
     racine.append(lanceur, voile, panneau);
@@ -347,6 +355,7 @@
   };
 
   const demarrer = async () => {
+    oublierNumeroPerime();
     try {
       const reponse = await fetch(etat.id ? `${API}?suite=1` : API, { headers: { Accept: "application/json" } });
       if (!reponse.ok) return;

@@ -163,13 +163,13 @@
         Quand vous envoyez un message, nous enregistrons vos messages et les réponses, leur date et leur heure, la page où la conversation a commencé, le type d’appareil, et le fait de toucher ensuite « Appeler », « Être rappelé » ou « Devis ». Nous relisons ces conversations pour comprendre les demandes et améliorer le site.
       </p>
       <p>
-        Pour limiter les abus, votre navigateur garde un numéro aléatoire à partir de votre premier message. Nous n’en conservons qu’une empreinte, avec la conversation. Une empreinte de votre adresse IP sert aussi à compter les messages du jour.
+        Pour limiter les abus, votre navigateur crée un numéro aléatoire à votre premier message et le renouvelle au bout de 24 heures. Nous n’en conservons qu’une empreinte, avec la conversation. Une empreinte de votre adresse IP sert aussi à compter les messages du jour.
       </p>
       <p>
         N’écrivez pas dans la conversation de nom, de numéro, d’adresse ni d’information sensible, par exemple de santé. La conversation ne nous prévient pas : pour être contacté, utilisez « Être rappelé » ou « Devis ».
       </p>
       <p>
-        Anthropic reçoit le texte de la conversation pour rédiger la réponse. Anthropic indique l’effacer sous 30 jours, sauf exceptions (notamment le non-respect de ses règles d’usage ou une obligation légale), et ne pas s’en servir pour entraîner ses modèles.
+        Anthropic reçoit le texte de la conversation pour rédiger la réponse. Anthropic indique l’effacer sous 30 jours, sauf exceptions : un message signalé comme contraire à ses règles d’usage peut être conservé jusqu’à deux ans, et la loi peut imposer une conservation. Ses conditions lui interdisent d’entraîner ses modèles avec ces textes.
       </p>
 
       <h2>3. Finalités du traitement</h2>
@@ -214,7 +214,7 @@
         <li>Statistiques d’audience : six mois.</li>
         <li>Votre choix Clarity est enregistré sur votre navigateur pendant 180 jours. Microsoft indique conserver les relectures ordinaires pendant 30 jours, et les cartes de chaleur et les relectures mises en favori ou annotées jusqu’à neuf mois.</li>
         <li>Votre refus de la mesure d’audience reste enregistré sur votre navigateur tant que vous ne l’effacez pas.</li>
-        <li>Conversations avec l’assistant automatique : 90 jours. Compteurs anti-abus, dont l’empreinte de l’adresse IP : trois jours au plus. Le numéro aléatoire reste sur votre navigateur tant que vous ne l’effacez pas.</li>
+        <li>Conversations avec l’assistant automatique : 90 jours. Compteurs anti-abus, dont l’empreinte de l’adresse IP : trois jours au plus. Le numéro aléatoire sert pendant 24 heures ; il est ensuite effacé à votre visite suivante ou remplacé.</li>
       </ul>
 
       <h2>7. Hébergement et transferts hors UE</h2>
@@ -235,7 +235,7 @@
 
       <p>Microsoft indique que les données Clarity peuvent être traitées hors de l’Espace économique européen. Sa déclaration de confidentialité décrit les garanties utilisées pour ces transferts, notamment les décisions d’adéquation et les clauses contractuelles types.</p>
 
-      <p>Les conversations avec l’assistant peuvent être traitées aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types prévues par l’<a href="https://www.anthropic.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">accord de traitement des données d’Anthropic</a> (en anglais).</p>
+      <p>Les conversations avec l’assistant sont enregistrées chez Netlify et leur texte est envoyé à Anthropic ; elles peuvent être traitées aux États-Unis. Pour Netlify, les garanties sont celles indiquées au début de cette rubrique. Pour Anthropic, ces transferts sont encadrés par les clauses contractuelles types prévues par l’<a href="https://www.anthropic.com/legal/data-processing-addendum" target="_blank" rel="noopener noreferrer">accord de traitement des données d’Anthropic</a> (en anglais).</p>
 
       <h2>8. Vos droits (RGPD)</h2>
       <p>
@@ -278,7 +278,7 @@
 
       <h3>Assistant automatique</h3>
       <p>
-        Pour retrouver la conversation d’une page à l’autre, l’assistant la garde dans votre navigateur jusqu’à la fermeture de l’onglet. À partir de votre premier message, il garde aussi un numéro aléatoire qui sert à limiter les abus. Ces données ne servent pas à la publicité.
+        Pour retrouver la conversation d’une page à l’autre, l’assistant la garde dans votre navigateur jusqu’à la fermeture de l’onglet. À partir de votre premier message, il crée aussi un numéro aléatoire, renouvelé au bout de 24 heures, qui sert à limiter les abus. Ces données ne servent pas à la publicité.
       </p>
 
       <h2>10. Contact</h2>
@@ -338,7 +338,7 @@
   <script src="/assets/js/google-ads-measurement.js?v=9b73c379cb"></script>
   <script src="/assets/js/chatgpt-ads-measurement.js?v=fee959e1db"></script>
   <script src="/assets/js/audience.js?v=ccfed32b0b"></script>
-  <script defer src="/assets/js/assistant.js?v=82994f1817"></script>
+  <script defer src="/assets/js/assistant.js?v=3edf0662f6"></script>
   <script src="/assets/js/clarity-pilot.js?v=8215df3691"></script>
 </body>
 </html>

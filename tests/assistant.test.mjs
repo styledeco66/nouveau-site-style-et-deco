@@ -335,3 +335,14 @@ test("pages : aucun texte de visiteur n'est inséré comme du code", () => {
   const bulle = readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8");
   assert.equal(bulle.match(/innerHTML/g).length, 2); // l'icône et le cadre fixes, rien d'autre
 });
+
+test("assistant : la bulle annonce une intelligence artificielle et la politique donne les mêmes durées que le code", () => {
+  const bulle = readFileSync(new URL("../sitesite-template/assets/js/assistant.js", import.meta.url), "utf8");
+  assert.match(bulle, /class="mention">Réponses d'une intelligence artificielle/);
+  // Le numéro du navigateur ne doit pas rester indéfiniment.
+  assert.match(bulle, /Date\.now\(\) - garde\.t < 86400000/);
+  assert.match(bulle, /removeItem\(VISITEUR\)/);
+  const politique = readFileSync(new URL("../sitesite-template/legal/politique-confidentialite.html", import.meta.url), "utf8");
+  assert.ok(politique.includes(`Conversations avec l’assistant automatique : ${LIMITES.conservationJours} jours.`));
+  assert.ok(politique.includes("renouvelle au bout de 24 heures"));
+});
