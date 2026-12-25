@@ -9,6 +9,10 @@ export const LONGUEUR_MINIMALE = 16;
 const ESSAIS_PAR_HEURE = 8;
 const STATUTS = ["nouveau", "vu", "a-traiter"];
 
+// Refusé : ce qu'on devine en connaissant l'entreprise, et les suites les plus courantes.
+const DEVINABLE = /style|d[eé]co|peint|cyprien|perpignan|nicolas|pluchart|66750|azerty|qwerty|123456|motdepasse|password/i;
+export const motDePasseSolide = (v) => v.length >= LONGUEUR_MINIMALE && new Set(v).size >= 8 && !DEVINABLE.test(v);
+
 const hacher = (v) => createHash("sha256").update(v).digest();
 const signer = (motDePasse, expire) => createHmac("sha256", motDePasse).update(`assistant-session:${expire}`).digest("hex");
 const cookie = (valeur, duree) => `${NOM_JETON}=${valeur}; Path=/api/assistant-admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${duree}`;
@@ -53,11 +57,11 @@ export const handleAdmin = async (request, deps) => {
   const corps = await lireJson(request, 2000);
   if (!corps) return json({ erreur: "demande" }, 400);
   const motDePasse = String(env.ASSISTANT_MOT_DE_PASSE || "");
-  const configure = motDePasse.length >= LONGUEUR_MINIMALE;
+  const configure = motDePasseSolide(motDePasse);
   const quand = maintenant();
 
   // Sur un aperçu sans mot de passe : deux conversations inventées, pour voir la page. Aucune vraie donnée.
-  if (!configure && deploy?.context !== "production") {
+  if (!motDePasse && deploy?.context !== "production") {
     if (corps.action === "liste") return json({ essai: true, actif: true, depense: 0.12, reponses: 6, conversations: EXEMPLES.map(resume) });
     if (corps.action === "lire") {
       const exemple = EXEMPLES.find((c) => c.id === corps.id);

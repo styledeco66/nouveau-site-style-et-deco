@@ -36,7 +36,7 @@
     alerte({
       "mot-de-passe": "Mot de passe incorrect.",
       "trop-d-essais": "Trop d'essais. Réessayez dans une heure.",
-      "mot-de-passe-absent": "Aucun mot de passe n'est installé. Ajoutez ASSISTANT_MOT_DE_PASSE (16 caractères au moins) dans Netlify, puis redéployez.",
+      "mot-de-passe-absent": "Aucun mot de passe assez solide n'est installé. Dans Netlify, ASSISTANT_MOT_DE_PASSE doit faire 16 caractères au moins, sans le nom de l'entreprise, le vôtre ni la ville. Celui que propose votre iPhone convient. Puis redéployez.",
       exemple: "Sur cet exemple, les boutons ne changent rien.",
     }[erreur.code] || "La page n'arrive pas à joindre le serveur. Réessayez.");
   };

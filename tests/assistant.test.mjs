@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { handleAdmin } from "../netlify/lib/assistant-admin-core.mjs";
+import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
 import { COUT_MAX, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, purger } from "../netlify/lib/assistant-core.mjs";
 import { contexte } from "../netlify/lib/assistant-prompt.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
@@ -261,8 +261,13 @@ test("messages : sans mot de passe, un aperçu montre des exemples et la product
   assert.equal((await gerer(apercu.deps, { action: "effacer", id: liste.conversations[0].id })).statut, 403);
   const production = monde({ env: {} });
   assert.equal((await gerer(production.deps, { action: "liste" })).statut, 503);
-  const court = monde({ env: { ASSISTANT_MOT_DE_PASSE: "court" } });
-  assert.equal((await gerer(court.deps, { action: "connexion", motDePasse: "court" })).statut, 503);
+  for (const faible of ["court", "StyleEtDeco66750", "aaaaaaaaaaaaaaaaaaaa"]) {
+    for (const contexteNetlify of ["production", "deploy-preview"]) {
+      const { deps } = monde({ env: { ASSISTANT_MOT_DE_PASSE: faible }, contexteNetlify });
+      assert.equal((await gerer(deps, { action: "connexion", motDePasse: faible })).statut, 503, faible);
+    }
+  }
+  assert.ok(motDePasseSolide("xubzed-3gyrky-Qivbaf"));
 });
 
 test("messages : mot de passe exigé, essais limités, autre site refusé", async () => {
