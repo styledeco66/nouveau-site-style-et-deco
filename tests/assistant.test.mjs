@@ -346,3 +346,15 @@ test("assistant : la bulle annonce une intelligence artificielle et la politique
   assert.ok(politique.includes(`Conversations avec l’assistant automatique : ${LIMITES.conservationJours} jours.`));
   assert.ok(politique.includes("renouvelle au bout de 24 heures"));
 });
+
+test("assistant : le micro n'existe que là où le navigateur sait dicter, est autorisé sur nos pages et est expliqué", () => {
+  const bulle = readFileSync(new URL("../sitesite-template/assets/js/assistant.js", import.meta.url), "utf8");
+  assert.match(bulle, /window\.SpeechRecognition \|\| window\.webkitSpeechRecognition/);
+  assert.match(bulle, /class="micro" type="button" aria-label="Parler" aria-pressed="false" hidden/);
+  assert.match(bulle, /nous ne recevons que le texte/);
+  const entetes = readFileSync(new URL("../sitesite-template/_headers", import.meta.url), "utf8");
+  assert.match(entetes, /Permissions-Policy: geolocation=\(\), microphone=\(self\), camera=\(\)/);
+  const politique = readFileSync(new URL("../sitesite-template/legal/politique-confidentialite.html", import.meta.url), "utf8");
+  assert.match(politique, /toucher le micro pour parler/);
+  assert.match(politique, /Consentement pour le micro de l’assistant/);
+});

@@ -12,6 +12,17 @@
 
   if (!window.fetch || !document.body.attachShadow) return;
 
+  // Dictée : c'est le navigateur qui transforme la voix en texte. Là où il ne sait pas le faire, pas de micro.
+  const Dictee = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ECOUTE = "Je vous écoute… Le message part quand vous vous arrêtez. Votre voix est transcrite par votre navigateur ou son éditeur : nous ne recevons que le texte.";
+  const PANNE_MICRO = "La dictée ne fonctionne pas ici. Écrivez votre question.";
+  const PANNES_MICRO = {
+    "not-allowed": "Le micro n'est pas autorisé. Autorisez-le dans les réglages de votre navigateur, ou écrivez votre question.",
+    "service-not-allowed": "La dictée est désactivée sur cet appareil. Activez-la dans les réglages, ou écrivez votre question.",
+    "audio-capture": "Aucun micro trouvé. Écrivez votre question.",
+    "no-speech": "Je n'ai rien entendu. Touchez le micro pour réessayer.",
+  };
+
   const lire = (stockage, cle) => { try { return JSON.parse(window[stockage].getItem(cle)); } catch (_) { return null; } };
   const ecrire = (stockage, cle, valeur) => { try { window[stockage].setItem(cle, JSON.stringify(valeur)); } catch (_) { /* stockage indisponible */ } };
   const etat = Object.assign({ id: null, messages: [], restants: null, fini: false }, lire("sessionStorage", ETAT) || {});
@@ -85,6 +96,12 @@
     .saisie{display:flex;align-items:flex-end;gap:8px;padding:5px 5px 5px 14px;border-radius:26px;box-shadow:inset 0 0 0 1.5px #DCE3EC}
     .saisie:focus-within{box-shadow:inset 0 0 0 1.5px #0B2341}
     .saisie textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.4;padding:9px 0;max-height:96px}
+    .voix{margin-bottom:8px;font-size:12.5px;line-height:1.4;color:#8F2F05;text-align:center}
+    .micro{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#F2F5F9;color:#0B2341}
+    .micro:hover{background:#E6ECF4}
+    .micro:disabled{opacity:.4;cursor:default}
+    .micro[aria-pressed="true"]{background:#F2611D;color:#fff;animation:ecoute 1.4s infinite}
+    @keyframes ecoute{0%{box-shadow:0 0 0 0 rgba(242,97,29,.55)}70%{box-shadow:0 0 0 9px rgba(242,97,29,0)}100%{box-shadow:0 0 0 0 rgba(242,97,29,0)}}
     .envoyer{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#C9480E;color:#fff}
     .envoyer:disabled{opacity:.4;cursor:default}
     .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
@@ -103,7 +120,8 @@
 
   const ICONE_BULLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.900-.9L3 20.5l1.500-4.600a8.4 8.4 0 0 1-1-4.400 8.5 8.5 0 0 1 17.500 0z"/></svg>';
 
-  let hote, racine, lanceur, panneau, voile, fil, saisie, envoi, reste, essai = false, occupe = false, ouvertMesure = false;
+  let hote, racine, lanceur, panneau, voile, fil, saisie, envoi, micro, reste, essai = false, occupe = false, ouvertMesure = false;
+  let dictee = null; // écoute en cours : { terminer(), annuler() }
 
   const el = (balise, classe, texte) => {
     const e = document.createElement(balise);
@@ -138,6 +156,70 @@
     reste.hidden = etat.fini || n === null || n > 3;
     if (!reste.hidden) reste.textContent = n > 1 ? `Il vous reste ${n} messages.` : "Il vous reste 1 message.";
     envoi.disabled = occupe || !saisie.value.trim();
+    micro.disabled = occupe;
+  };
+
+  const ajuster = () => {
+    saisie.style.height = "auto";
+    saisie.style.height = `${Math.min(saisie.scrollHeight, 96)}px`;
+    rafraichir();
+  };
+
+  const voix = (texte) => {
+    const ligne = racine.querySelector(".voix");
+    ligne.textContent = texte || "";
+    ligne.hidden = !texte;
+  };
+
+  // Un toucher : on écoute. Le message part après un silence, ou au second toucher.
+  // Écrire, envoyer ou fermer la bulle arrête l'écoute sans rien envoyer de plus.
+  const dicter = () => {
+    if (dictee) { dictee.terminer(); return; }
+    if (occupe || etat.fini) return;
+    let reco;
+    let texte = "", panne = "", clos = false, minuterie = 0;
+    const clore = (envoyerTexte) => {
+      if (clos) return;
+      clos = true;
+      window.clearTimeout(minuterie);
+      dictee = null;
+      micro.setAttribute("aria-pressed", "false");
+      micro.setAttribute("aria-label", "Parler");
+      voix("");
+      if (!envoyerTexte) return;
+      if (texte && !panne) envoyer(texte);
+      else if (!texte) voix(PANNES_MICRO[panne || "no-speech"] || PANNE_MICRO);
+      defiler();
+    };
+    const terminer = () => {
+      window.clearTimeout(minuterie);
+      try { reco.stop(); } catch (_) { /* déjà arrêtée */ }
+      minuterie = window.setTimeout(() => clore(true), 2000); // certains téléphones ne signalent pas la fin
+    };
+    try {
+      reco = new Dictee();
+      reco.lang = "fr-FR";
+      reco.interimResults = true;
+      reco.onresult = (e) => {
+        if (clos) return;
+        texte = Array.from(e.results, (r) => r[0].transcript).join("").trim().slice(0, MAX);
+        saisie.value = texte;
+        ajuster();
+        window.clearTimeout(minuterie);
+        minuterie = window.setTimeout(terminer, 1800);
+      };
+      reco.onerror = (e) => { panne = e.error; };
+      reco.onend = () => clore(true);
+      reco.start();
+    } catch (_) { voix(PANNE_MICRO); return; }
+    dictee = { terminer, annuler: () => { clore(false); try { reco.abort(); } catch (_) { /* déjà arrêtée */ } } };
+    minuterie = window.setTimeout(terminer, 8000);
+    if (tactile.matches) saisie.blur(); // le clavier se ferme pendant qu'on parle
+    micro.setAttribute("aria-pressed", "true");
+    micro.setAttribute("aria-label", "Arrêter et envoyer");
+    voix(ECOUTE);
+    defiler();
+    mesurer("assistant-micro");
   };
 
   const evenement = (nom) => {
@@ -166,6 +248,8 @@
   const attendre = (ms) => new Promise((suite) => window.setTimeout(suite, ms));
 
   const envoyer = async (texte) => {
+    dictee?.annuler();
+    voix("");
     const message = texte.trim().slice(0, MAX);
     if (!message || occupe || etat.fini) return;
     occupe = true;
@@ -232,6 +316,8 @@
   };
 
   const fermer = () => {
+    dictee?.annuler();
+    voix("");
     panneau.hidden = true;
     voile.hidden = true;
     lanceur.setAttribute("aria-expanded", "false");
@@ -283,9 +369,11 @@
       <div class="fil" role="log" aria-live="polite"></div>
       <div class="bas">
         <p class="reste" role="status" hidden></p>
+        <p class="voix" role="status" hidden></p>
         <form class="saisie">
           <label class="sr" for="q">Votre question</label>
           <textarea id="q" rows="1" maxlength="${MAX}" placeholder="Écrivez votre question…"></textarea>
+          <button class="micro" type="button" aria-label="Parler" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="envoyer" type="submit" aria-label="Envoyer" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </form>
         <div class="actions">
@@ -300,6 +388,12 @@
     fil = racine.querySelector(".fil");
     saisie = racine.querySelector("textarea");
     envoi = racine.querySelector(".envoyer");
+    micro = racine.querySelector(".micro");
+    if (Dictee) {
+      micro.hidden = false;
+      saisie.placeholder = "Écrivez ou parlez…";
+      micro.addEventListener("click", dicter);
+    }
     reste = racine.querySelector(".reste");
     racine.querySelector(".essai").hidden = !essai;
 
@@ -325,9 +419,8 @@
       if (e.key === "Enter" && !e.shiftKey && !tactile.matches && !e.isComposing) { e.preventDefault(); envoyer(saisie.value); }
     });
     saisie.addEventListener("input", () => {
-      saisie.style.height = "auto";
-      saisie.style.height = `${Math.min(saisie.scrollHeight, 96)}px`;
-      rafraichir();
+      dictee?.annuler();
+      ajuster();
     });
     racine.querySelectorAll("[data-agir]").forEach((b) => b.addEventListener("click", (e) => agir(b.dataset.agir, e)));
     rafraichir();
