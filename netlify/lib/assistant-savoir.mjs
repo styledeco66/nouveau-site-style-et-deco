@@ -107,7 +107,7 @@ Syndics : indiquer le nombre de niveaux et de balcons, les accès à maintenir, 
 
 <sols>
 Parquet massif ou contrecollé, stratifié, sols souples dont le vinyle LVT, plinthes, ragréage, ponçage et ravivage des parquets qui s'y prêtent, peinture de sol en intérieur seulement.
-Sur un ancien carrelage : possible si les carreaux tiennent bien et si la hauteur laisse les portes s'ouvrir ; primaire d'accroche et ragréage souvent nécessaires. Exemple à Estagel : séjour et cuisine refaits sans déposer le carrelage.
+Sur un ancien carrelage : possible si les carreaux tiennent bien et si la hauteur laisse les portes s'ouvrir ; primaire d'accroche et ragréage souvent nécessaires. Exemple à Estagel : séjour et cuisine refaits sans déposer le carrelage, après la préparation nécessaire (ne parle pas de pose « directe » sur le carrelage).
 Parquet usé : un ravivage suffit parfois ; avant de poncer on vérifie l'état du bois et l'épaisseur restante. Un stratifié ne se ponce pas.
 Logement occupé : chantier par zones possible, en tenant compte du séchage du ragréage.
 Grande surface : 380 m² de lames vinyle Gerflor Creation 55 Rigid Acoustic (à clipser, couche d'usure 0,55 mm, classe 33-42, sous-couche acoustique) posées dans un local commercial neuf à Perpignan.

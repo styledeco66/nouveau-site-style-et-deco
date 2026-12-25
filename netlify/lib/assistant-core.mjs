@@ -146,8 +146,9 @@ const reponseExemple = (texte) => {
   });
 };
 
-const demander = async (client, historique, systeme) => {
-  const reponse = await client.beta.messages.create({
+// Une réponse illisible arrive de temps en temps : on redemande une fois, si le temps et le budget le permettent.
+const demander = async (client, historique, systeme, redemander) => {
+  const appeler = () => client.beta.messages.create({
     model: MODELE,
     max_tokens: MAX_JETONS,
     betas: ["server-side-fallback-2026-07-01"],
@@ -159,13 +160,28 @@ const demander = async (client, historique, systeme) => {
     ],
     messages: historique,
   });
-  const cout = coutDe(reponse.usage);
-  if (reponse.stop_reason === "refusal") return { ...simple(SECOURS), cout };
-  let lu = null;
-  if (reponse.stop_reason === "end_turn") {
-    try { lu = mettreAuPropre(JSON.parse(reponse.content.filter((b) => b.type === "text").at(-1)?.text ?? "")); } catch { /* réponse illisible */ }
+  const debut = Date.now();
+  let cout = 0;
+  for (let essai = 1; essai <= 2; essai += 1) {
+    let reponse;
+    try {
+      reponse = await appeler();
+    } catch (erreur) {
+      if (essai === 1) throw erreur;
+      if (!Number.isInteger(erreur?.status)) cout += COUT_MAX; // second appel sans réponse : il a pu être facturé
+      break;
+    }
+    cout += coutDe(reponse.usage);
+    if (reponse.stop_reason === "refusal") return { ...simple(SECOURS), cout };
+    let lu = null;
+    if (reponse.stop_reason === "end_turn") {
+      try { lu = mettreAuPropre(JSON.parse(reponse.content.filter((b) => b.type === "text").at(-1)?.text ?? "")); } catch { /* réponse illisible */ }
+    }
+    if (lu) return { ...lu, cout };
+    console.warn("assistant: réponse inutilisable", reponse.stop_reason, `essai ${essai}`);
+    if (!redemander || Date.now() - debut > 12000) break;
   }
-  return { ...(lu ?? simple(REFORMULER)), cout };
+  return { ...simple(REFORMULER), cout };
 };
 
 export const handleAssistant = async (request, deps) => {
@@ -288,7 +304,7 @@ export const handleAssistant = async (request, deps) => {
   try {
     resultat = essai
       ? { ...reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page, restants));
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants), depense + 2 * COUT_MAX <= limites.budgetMois);
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.

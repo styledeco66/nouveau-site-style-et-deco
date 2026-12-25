@@ -34,10 +34,11 @@ const faux = (reponse = {}) => {
         messages: {
           create: async (parametres) => {
             demandes.push(structuredClone(parametres));
-            if (reponse.erreur) throw Object.assign(new Error("panne"), reponse.erreur === "delai" ? {} : { status: 529 });
+            const r = Array.isArray(reponse) ? reponse[demandes.length - 1] ?? reponse.at(-1) : reponse;
+            if (r.erreur) throw Object.assign(new Error("panne"), r.erreur === "delai" ? {} : { status: 529 });
             return {
-              stop_reason: reponse.stop_reason ?? "end_turn",
-              content: [{ type: "thinking", thinking: "" }, { type: "text", text: reponse.texte ?? enJson(reponse.suite?.[demandes.length - 1]) }],
+              stop_reason: r.stop_reason ?? "end_turn",
+              content: [{ type: "thinking", thinking: "" }, { type: "text", text: r.texte ?? enJson(r.suite?.[demandes.length - 1]) }],
               usage: { input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 2000, cache_read_input_tokens: 0 },
             };
           },
@@ -142,6 +143,27 @@ test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible 
     assert.deepEqual(recu.choix, []);
     assert.equal(recu.devisPret, false);
   }
+});
+
+test("assistant : une réponse illisible est redemandée une fois, et les deux appels sont comptés", async () => {
+  const unAppel = coutDe({ input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 2000 });
+  const depense = async (magasin) => (await magasin.lire(clesDuJour(LUNDI).mois)).donnees.cout;
+
+  const rattrape = monde({ claude: faux([{ stop_reason: "schema_enforcement_failed" }, {}]) });
+  assert.match((await dire(rattrape.deps, "Bonjour")).reponse, /Elne/);
+  assert.equal(rattrape.claude.demandes.length, 2);
+  assert.ok(Math.abs((await depense(rattrape.magasin)) - 2 * unAppel) < 1e-9);
+
+  const coupe = monde({ claude: faux([{ texte: "{" }, { erreur: "delai" }]) });
+  assert.match((await dire(coupe.deps, "Bonjour")).reponse, /Pouvez-vous me redire/);
+  assert.ok(Math.abs((await depense(coupe.magasin)) - (unAppel + COUT_MAX)) < 1e-9);
+
+  // Près du plafond, on ne redemande pas.
+  const juste = monde({ claude: faux([{}, { texte: "{" }]) });
+  const { conversationId } = await dire(juste.deps, "Bonjour");
+  await juste.magasin.ecrire(clesDuJour(LUNDI).mois, { cout: LIMITES.budgetMois - 1.5 * COUT_MAX });
+  await dire(juste.deps, "Et à Elne ?", { conversationId });
+  assert.equal(juste.claude.demandes.length, 2);
 });
 
 test("assistant : sans travaux connus, aucune demande de devis n'est proposée", async () => {
