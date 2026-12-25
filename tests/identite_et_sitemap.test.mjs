@@ -42,7 +42,7 @@ test("mentions légales : immatriculation et TVA affichées ; la clé de TVA cor
   assert.ok(tva, "numéro de TVA intracommunautaire");
   assert.equal(tva[2], "793250044", "le numéro de TVA contient le SIREN");
   assert.equal(Number(tva[1].slice(2)), (12 + 3 * (793250044 % 97)) % 97, "clé de TVA française");
-  assert.match(html, /Dernière mise à jour : 17\/12\/2026/);
+  assert.match(html, /Dernière mise à jour : 25\/12\/2026/);
 });
 
 test("données structurées : nom légal ajouté au nœud de l'entreprise, nom commercial et identifiant inchangés", () => {

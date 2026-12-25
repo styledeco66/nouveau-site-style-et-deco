@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 const dir = new URL('../sitesite-template/', import.meta.url);
 const read = f => readFileSync(new URL(f, dir), 'utf8');
-const pages = readdirSync(dir,{recursive:true}).filter(p=>p.endsWith('.html')).sort();
+// La page privée « Messages » n'est pas une page du site : voir tests/assistant.test.mjs.
+const pages = readdirSync(dir,{recursive:true}).filter(p=>p.endsWith('.html')&&!p.startsWith('messages/')).sort();
 const ld = html => [...html.matchAll(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>JSON.parse(m[1]));
 function scripts(html){
   assert.doesNotMatch(html,/<[a-z][^>]*\son[a-z]+\s*=|\s(?:href|src|action)\s*=\s*['"]?\s*javascript:/i);
