@@ -2,7 +2,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const STATUTS = { nouveau: "Nouvelle", vu: "Vue", "a-traiter": "À traiter" };
-  const CLICS = { appel: "a touché « Appeler »", rappel: "a ouvert « Être rappelé »", devis: "est allé vers « Devis »" };
+  const CLICS = { appel: "a touché « Appeler »", rappel: "a ouvert « Être rappelé »", devis: "est allé vers « Devis »", preremplir: "a fait remplir sa demande de devis" };
+  const PROJET = { travaux: "Travaux", lieu: "Pièces ou zone", commune: "Commune", surface: "Surface", etat: "État", finition: "Finition ou couleur", echeance: "Échéance", a_preciser: "À préciser" };
   const date = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const APPAREILS = { telephone: "téléphone", tablette: "tablette", ordinateur: "ordinateur" };
   let donnees = null;
@@ -53,8 +54,11 @@
       haut.append(el("span", "", `${date.format(new Date(c.debut))} · ${APPAREILS[c.appareil] || c.appareil}`), el("span", "", c.page));
       const puces = el("span", "puces");
       puces.append(el("span", `puce puce--${c.statut}`, STATUTS[c.statut] || c.statut), el("span", "puce", `${c.questions} message${c.questions > 1 ? "s" : ""}`));
+      if (c.devisPret) puces.append(el("span", "puce puce--clic", "projet prêt"));
       c.clics.forEach((clic) => puces.append(el("span", "puce puce--clic", CLICS[clic] || clic)));
-      carte.append(haut, el("span", "conv__q", c.question), puces);
+      carte.append(haut, el("span", "conv__q", c.question));
+      if (c.travaux) carte.append(el("span", "conv__projet", c.travaux));
+      carte.append(puces);
       carte.addEventListener("click", () => lire(c.id));
       boite.append(carte);
     });
@@ -82,6 +86,11 @@
     } catch (erreur) { expliquer(erreur); return; }
     const clics = ouverte.clics.map((c) => CLICS[c] || c).join(", ");
     $("infos").textContent = `${date.format(new Date(ouverte.debut))} · ${APPAREILS[ouverte.appareil] || ouverte.appareil} · page ${ouverte.page}${clics ? ` · Ensuite : ${clics}` : ""}`;
+    const projet = $("projet");
+    const lignes = Object.entries(PROJET).filter(([champ]) => ouverte.projet?.[champ]);
+    projet.textContent = "";
+    projet.hidden = !lignes.length;
+    if (lignes.length) projet.append(el("b", "", "Projet compris par l'assistant"), ...lignes.map(([champ, nom]) => el("p", "", `${nom} : ${ouverte.projet[champ]}`)));
     const fil = $("fil");
     fil.textContent = "";
     ouverte.messages.forEach((m) => {

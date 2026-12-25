@@ -7,8 +7,12 @@
   const TELEPHONE = "+33650756242";
   const NUMERO = "06 50 75 62 42";
   const MAX = 500;
-  const ACCUEIL = "Bonjour ! Une question sur vos travaux de peinture, de décoration ou de sol ? Je réponds avec les informations de Style & Déco.";
-  const SUGGESTIONS = ["Vous venez dans ma commune ?", "Comment se passe un devis ?", "Quand pouvez-vous commencer ?"];
+  const ACCUEIL = "Bonjour ! Ici Style & Déco : peinture, décoration, façades et sols autour de Saint-Cyprien. Quel projet avez-vous en tête ?";
+  const SUGGESTIONS = ["Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor", "Refaire un sol"];
+  const AUTRE = "Une autre question";
+  const ATTENTE_DEVIS = "sd-assistant-devis";
+  // Résumé montré au visiteur, puis recopié dans la demande de devis à sa demande.
+  const PROJET = [["travaux", "Travaux"], ["lieu", "Pièces ou zone"], ["commune", "Commune"], ["surface", "Surface"], ["etat", "État"], ["finition", "Finition ou couleur"], ["echeance", "Échéance"], ["a_preciser", "À préciser"]];
 
   if (!window.fetch || !document.body.attachShadow) return;
 
@@ -25,7 +29,7 @@
 
   const lire = (stockage, cle) => { try { return JSON.parse(window[stockage].getItem(cle)); } catch (_) { return null; } };
   const ecrire = (stockage, cle, valeur) => { try { window[stockage].setItem(cle, JSON.stringify(valeur)); } catch (_) { /* stockage indisponible */ } };
-  const etat = Object.assign({ id: null, messages: [], restants: null, fini: false }, lire("sessionStorage", ETAT) || {});
+  const etat = Object.assign({ id: null, messages: [], restants: null, fini: false, choix: [], projet: {}, pret: false }, lire("sessionStorage", ETAT) || {});
   const garder = () => ecrire("sessionStorage", ETAT, etat);
   const mesurer = (nom) => window.umami?.track(nom);
 
@@ -78,8 +82,8 @@
     .fermer{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:#fff}
     .fermer:hover{background:rgba(255,255,255,.12)}
     .essai{padding:6px 18px;background:#FFF1EA;color:#B43D08;font-size:12.5px;font-weight:700;text-align:center}
-    .fil{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
-    .msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+    .fil{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+    .msg{flex:none;max-width:86%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
     .msg--a{align-self:flex-start;background:#F2F5F9;border-bottom-left-radius:5px}
     .msg--v{align-self:flex-end;background:#0B2341;color:#fff;border-bottom-right-radius:5px}
     .msg--info{align-self:stretch;max-width:100%;background:#FFF1EA;color:#8F2F05;font-size:14px;font-weight:600;border-radius:12px}
@@ -88,9 +92,15 @@
     .points i:nth-child(2){animation-delay:.15s}
     .points i:nth-child(3){animation-delay:.3s}
     @keyframes saut{0%,70%,100%{opacity:.3;transform:none}35%{opacity:1;transform:translateY(-4px)}}
-    .idees{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}
+    .idees{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
     .idees button{padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #DCE3EC;font-size:14px;font-weight:600;color:#0B2341;text-align:left}
     .idees button:hover{box-shadow:inset 0 0 0 1.5px #F2611D;background:#FFF1EA}
+    .projet{flex:none;padding:12px 14px;border-radius:14px;background:#FFF9F6;box-shadow:inset 0 0 0 1.5px #F2611D;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+    .projet h3{margin-bottom:4px;font-size:14.5px;font-weight:800;color:#0B2341}
+    .projet li{list-style:none;color:#55627A}
+    .projet li b{color:#0B1A2E;font-weight:700}
+    .projet button{width:100%;min-height:44px;margin-top:10px;border-radius:10px;background:#C9480E;color:#fff;font-weight:800;font-size:14.5px}
+    .projet p{margin-top:6px;font-size:12px;color:#55627A;text-align:center}
     .bas{border-top:1px solid #DCE3EC;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
     .reste{margin-bottom:8px;font-size:13px;font-weight:700;color:#B43D08;text-align:center}
     .saisie{display:flex;align-items:flex-end;gap:8px;padding:5px 5px 5px 14px;border-radius:26px;box-shadow:inset 0 0 0 1.5px #DCE3EC}
@@ -141,6 +151,82 @@
     garder();
     bulle(role, texte);
     defiler();
+  };
+
+  // Sous la dernière réponse : le résumé du projet quand il est assez clair, puis les réponses rapides.
+  const suites = () => {
+    fil.querySelectorAll(".idees, .projet").forEach((e) => e.remove());
+    if (etat.pret) {
+      const carte = el("div", "projet");
+      const liste = el("ul");
+      PROJET.filter(([champ]) => etat.projet[champ]).forEach(([champ, nom]) => {
+        const item = el("li");
+        item.append(el("b", "", `${nom} : `), document.createTextNode(etat.projet[champ]));
+        liste.append(item);
+      });
+      const bouton = el("button", "", "Préparer ma demande de devis");
+      bouton.type = "button";
+      bouton.addEventListener("click", preparer);
+      carte.append(el("h3", "", "Votre projet"), liste, bouton, el("p", "", "Vous vérifiez, ajoutez vos coordonnées, puis envoyez."));
+      fil.append(carte);
+    }
+    const choix = etat.fini ? [] : etat.messages.length ? etat.choix : [...SUGGESTIONS, AUTRE];
+    if (!choix.length) return;
+    const idees = el("div", "idees");
+    choix.forEach((question) => {
+      const b = el("button", "", question);
+      b.type = "button";
+      b.addEventListener("click", () => (question === AUTRE ? saisie.focus() : envoyer(question)));
+      idees.append(b);
+    });
+    fil.append(idees);
+  };
+
+  const formulaireDevis = () => document.querySelector("form.js-lead-form:not([data-fixed-mode]) textarea[name=details]")?.form;
+
+  // Remplit la demande de devis de la page. Rien n'est envoyé : le visiteur vérifie et envoie lui-même.
+  const remplir = (demande) => {
+    const form = formulaireDevis();
+    if (!form) return false;
+    const bouton = document.querySelector(".barre-mobile .js-devis, .tete .js-devis");
+    if (bouton) bouton.click(); // ouvre l'onglet « devis » et y amène, comme le bouton du site
+    else form.scrollIntoView({ block: "start" });
+    window.setTimeout(() => {
+      const details = form.querySelector("textarea[name=details]");
+      const ville = form.querySelector("input[name=city]");
+      const avant = details.value.trim();
+      if (!avant.includes(demande.details.trim())) {
+        // Ce que le visiteur a déjà écrit est gardé ; seule la suggestion automatique du site est remplacée.
+        details.value = avant && !/^Projet : [^\n]*\.$/.test(avant) ? `${avant}\n\n${demande.details}` : demande.details;
+        details.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (ville && demande.commune && (!ville.value || ville.value === ville.defaultValue)) {
+        ville.value = demande.commune;
+        ville.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }, 0);
+    return true;
+  };
+
+  const preparer = () => {
+    const demande = {
+      commune: etat.projet.commune || "",
+      details: ["Mon projet, préparé avec l'assistant du site :", ...PROJET.filter(([champ]) => etat.projet[champ]).map(([champ, nom]) => `- ${nom} : ${etat.projet[champ]}`)].join("\n") + "\n",
+      t: Date.now(),
+    };
+    evenement("preremplir");
+    fermer();
+    if (remplir(demande)) return;
+    // Page sans formulaire : le résumé suit le visiteur jusqu'à la page d'accueil, puis il est effacé.
+    ecrire("sessionStorage", ATTENTE_DEVIS, demande);
+    window.location.assign("/#demande-devis");
+  };
+
+  const reprendreDemande = () => {
+    const demande = lire("sessionStorage", ATTENTE_DEVIS);
+    if (!demande || !formulaireDevis()) return;
+    try { window.sessionStorage.removeItem(ATTENTE_DEVIS); } catch (_) { /* stockage indisponible */ }
+    if (typeof demande.details === "string" && Date.now() - demande.t < 1800000) remplir(demande);
   };
 
   const terminer = (texte) => {
@@ -253,7 +339,8 @@
     const message = texte.trim().slice(0, MAX);
     if (!message || occupe || etat.fini) return;
     occupe = true;
-    racine.querySelector(".idees")?.remove();
+    fil.querySelectorAll(".idees, .projet").forEach((e) => e.remove());
+    etat.choix = [];
     ajouter("v", message);
     saisie.value = "";
     saisie.style.height = "";
@@ -287,6 +374,9 @@
     if (statut === 200 && corps.reponse) {
       const avant = etat.restants;
       etat.restants = corps.restants;
+      etat.choix = Array.isArray(corps.choix) ? corps.choix : [];
+      etat.projet = corps.projet || {};
+      etat.pret = Boolean(corps.devisPret);
       ajouter("a", corps.reponse);
       if (corps.restants === 0) terminer("La conversation est terminée pour aujourd'hui. Pour la suite, appelez-nous ou demandez un devis avec les boutons ci-dessous.");
       else if (corps.restants <= 3 && (avant === null || avant > 3)) {
@@ -301,8 +391,13 @@
       ajouter("info", `Un problème technique empêche de répondre. Réessayez dans un moment ou appelez-nous au ${NUMERO}.`);
       saisie.value = message;
     }
+    garder();
+    suites();
     rafraichir();
-    defiler(); // la ligne « il vous reste… » réduit la zone des messages
+    // La nouvelle réponse reste visible en entier, même quand le résumé et les choix s'ajoutent dessous.
+    const derniere = [...fil.querySelectorAll(".msg--a")].pop();
+    if (statut === 200 && derniere && fil.scrollHeight - derniere.offsetTop > fil.clientHeight) fil.scrollTop = derniere.offsetTop - 12;
+    else defiler(); // la ligne « il vous reste… » réduit la zone des messages
   };
 
   const ouvrir = () => {
@@ -399,16 +494,7 @@
 
     bulle("a", ACCUEIL);
     etat.messages.forEach((m) => bulle(m.r, m.t));
-    if (!etat.messages.length) {
-      const idees = el("div", "idees");
-      SUGGESTIONS.forEach((question) => {
-        const b = el("button", "", question);
-        b.type = "button";
-        b.addEventListener("click", () => envoyer(question));
-        idees.append(b);
-      });
-      fil.append(idees);
-    }
+    suites();
 
     lanceur.addEventListener("click", ouvrir);
     voile.addEventListener("click", fermer);
@@ -449,6 +535,7 @@
 
   const demarrer = async () => {
     oublierNumeroPerime();
+    reprendreDemande();
     try {
       const reponse = await fetch(etat.id ? `${API}?suite=1` : API, { headers: { Accept: "application/json" } });
       if (!reponse.ok) return;

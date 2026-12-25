@@ -27,17 +27,20 @@ const resume = (c) => ({
   id: c.id, debut: c.debut, maj: c.maj, page: c.page, appareil: c.appareil, statut: c.statut, clics: c.clics,
   question: (c.messages.find((m) => m.r === "v")?.t ?? "").slice(0, 140),
   questions: c.messages.filter((m) => m.r === "v").length,
+  travaux: [c.projet?.travaux, c.projet?.commune].filter(Boolean).join(" · "),
+  devisPret: Boolean(c.devisPret),
 });
 
 const EXEMPLES = [
   {
     id: "20261224101500-00000000-0000-4000-8000-000000000001", debut: "2026-12-24T09:15:00.000Z", maj: "2026-12-24T09:18:00.000Z",
-    page: "/peintre-saint-cyprien/", appareil: "telephone", statut: "a-traiter", clics: ["appel"],
+    page: "/peintre-saint-cyprien/", appareil: "telephone", statut: "a-traiter", clics: ["preremplir"], devisPret: true,
+    projet: { travaux: "Pose de papier peint", lieu: "Salon", commune: "Argelès-sur-Mer", surface: "environ 30 m² de murs" },
     messages: [
       { r: "v", t: "Bonjour, vous posez du papier peint à Argelès ?", h: "2026-12-24T09:15:00.000Z" },
       { r: "a", t: "Oui, nous posons et déposons du papier peint, et Argelès-sur-Mer fait partie de nos communes. S'agit-il d'une pièce ou de tout le logement ?", h: "2026-12-24T09:15:08.000Z" },
       { r: "v", t: "Juste le salon", h: "2026-12-24T09:17:00.000Z" },
-      { r: "a", t: "Très bien. Le devis est gratuit : indiquez la surface des murs et joignez une photo avec le bouton « Devis ».", h: "2026-12-24T09:17:09.000Z" },
+      { r: "a", t: "Très bien, un salon à Argelès. Voulez-vous que je prépare votre demande de devis ? Il ne vous restera qu'à ajouter vos coordonnées.", h: "2026-12-24T09:17:09.000Z" },
     ],
   },
   {

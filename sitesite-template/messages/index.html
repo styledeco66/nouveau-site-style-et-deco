@@ -43,6 +43,8 @@
     .conv{display:block;width:100%;text-align:left;cursor:pointer}
     .conv__haut{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--ardoise);overflow-wrap:anywhere}
     .conv__q{display:block;margin:6px 0 8px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+    .conv__projet{display:block;margin:0 0 8px;font-size:13.5px;color:var(--ardoise);overflow-wrap:anywhere}
+    #projet p{margin:4px 0 0;font-size:14.5px;overflow-wrap:anywhere}
     .puces{display:flex;gap:6px;flex-wrap:wrap}
     .puce{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--pierre);color:var(--nuit)}
     .puce--nouveau{background:var(--orange-action);color:#fff}
@@ -83,6 +85,7 @@
     <div class="pile" id="detail" hidden>
       <div><button class="bouton" type="button" id="retour">← Toutes les conversations</button></div>
       <p class="carte" id="infos"></p>
+      <div class="carte" id="projet" hidden></div>
       <div class="pile" id="fil"></div>
       <div class="choix">
         <button class="bouton bouton--nuit" type="button" data-statut="vu">Marquer « vu »</button>
@@ -91,6 +94,6 @@
       </div>
     </div>
   </main>
-  <script src="/assets/js/messages.js?v=11a0e18098"></script>
+  <script src="/assets/js/messages.js?v=6c6ea5a133"></script>
 </body>
 </html>

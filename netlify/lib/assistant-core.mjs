@@ -17,10 +17,15 @@ export const LIMITES = {
   conservationJours: 90,
 };
 
+// Sur un aperçu, plus de messages par personne, pour pouvoir essayer. La dépense reste plafonnée pareil.
+export const limitesPour = (deploy) => (deploy?.context === "production" ? LIMITES : {
+  ...LIMITES, messagesParVisiteur: 30, messagesParAdresse: 100, reponsesAvantFermeture: 150, reponsesMaxParJour: 200,
+});
+
 export const MODELE = "claude-sonnet-5-6";
 // Dollars par million de jetons.
 const PRIX = { entree: 2, ecriture: 2.5, lecture: 0.1, sortie: 10 };
-export const MAX_JETONS = 2000; // longueur maximale d'une réponse, réflexion comprise
+export const MAX_JETONS = 4000; // longueur maximale d'une réponse, réflexion comprise
 
 export const coutDe = (usage) =>
   ((usage?.input_tokens ?? 0) * PRIX.entree +
@@ -29,10 +34,11 @@ export const coutDe = (usage) =>
     (usage?.output_tokens ?? 0) * PRIX.sortie) / 1e6;
 
 // Coût maximal d'un appel : compté AVANT d'appeler Claude, puis remplacé par le coût réel.
-export const COUT_MAX = coutDe({ cache_creation_input_tokens: 8000, output_tokens: MAX_JETONS });
+export const COUT_MAX = coutDe({ cache_creation_input_tokens: 14000, output_tokens: MAX_JETONS });
 
 const SECOURS = "Je ne peux pas répondre à cela. Pour vos travaux, utilisez « Appeler » ou « Devis ».";
-const EVENEMENTS = ["appel", "rappel", "devis"];
+const REFORMULER = "Je n'ai pas réussi à formuler ma réponse. Pouvez-vous me redire cela autrement ?";
+const EVENEMENTS = ["appel", "rappel", "devis", "preremplir"];
 const APPAREILS = ["telephone", "tablette", "ordinateur"];
 export const FORMAT_ID = /^\d{14}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -100,12 +106,44 @@ export const clesDuJour = (maintenant) => {
 
 const jourVide = () => ({ reponses: 0, visiteurs: {}, adresses: {}, pannes: {} });
 
+// Résumé du projet du visiteur : il sert à pré-remplir la demande de devis et à la page Messages.
+export const CHAMPS_PROJET = ["travaux", "lieu", "commune", "surface", "etat", "finition", "echeance", "a_preciser"];
+
+const objet = (properties) => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
+export const FORME = objet({
+  reponse: { type: "string" },
+  choix: { type: "array", items: { type: "string" } },
+  projet: objet(Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, { type: "string" }]))),
+  devis_pret: { type: "boolean" },
+});
+
+const ligne = (valeur, maximum) => (typeof valeur === "string" ? valeur.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, maximum) : "");
+
+// Ce que Claude renvoie n'est jamais repris tel quel : longueurs bornées, champs connus seulement.
+export const mettreAuPropre = (brut) => {
+  const reponse = typeof brut?.reponse === "string" ? brut.reponse.replace(/\*\*/g, "").trim().slice(0, 1500) : "";
+  if (!reponse) return null;
+  const choix = [...new Set((Array.isArray(brut.choix) ? brut.choix : []).map((c) => ligne(c, 40)).filter(Boolean))].slice(0, 4);
+  const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, ligne(brut.projet?.[champ], 200)]));
+  return { reponse, choix, projet, devisPret: brut.devis_pret === true };
+};
+
+const simple = (reponse) => ({ reponse, choix: [], projet: {}, devisPret: false });
+
 // Réponses d'exemple, servies seulement sur un aperçu où aucune clé n'est installée.
 const reponseExemple = (texte) => {
-  if (/prix|combien|tarif|devis/i.test(texte)) return "Le devis est gratuit. Le tarif dépend de la surface, de l'état des supports et de la finition. Vous pouvez le demander avec le bouton « Devis ».";
-  if (/quand|délai|delai|commencer|semaine/i.test(texte)) return "Après validation du devis, le chantier démarre généralement sous 1 à 3 semaines, selon notre planning.";
-  if (/commune|intervene|venez|secteur|où/i.test(texte)) return "Nous sommes à Saint-Cyprien et nous intervenons jusqu'à Perpignan et dans les communes voisines. Dans quelle commune est votre chantier ?";
-  return "Ceci est un aperçu : les vraies réponses arriveront quand la clé Anthropic sera installée.";
+  if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
+    return mettreAuPropre({
+      reponse: "Très bien, on peut s'en occuper. Voulez-vous que je prépare votre demande de devis ? Il ne vous restera qu'à ajouter vos coordonnées.",
+      choix: ["J'ai une question"],
+      projet: { travaux: "Peinture intérieure", lieu: "Salon", commune: "Saint-Cyprien" },
+      devis_pret: true,
+    });
+  }
+  return mettreAuPropre({
+    reponse: "Ceci est un aperçu : les vraies réponses arrivent quand la clé Anthropic est installée. Quelle pièce voulez-vous refaire ?",
+    choix: ["Un salon", "Tout le logement"],
+  });
 };
 
 const demander = async (client, historique, systeme) => {
@@ -114,20 +152,26 @@ const demander = async (client, historique, systeme) => {
     max_tokens: MAX_JETONS,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort: "medium" },
+    output_config: { effort: "medium", format: { type: "json_schema", schema: FORME } },
     system: [
       { type: "text", text: CONSIGNES, cache_control: { type: "ephemeral" } },
       { type: "text", text: systeme },
     ],
     messages: historique,
   });
-  const texte = reponse.stop_reason === "refusal" ? "" : reponse.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  return { texte: texte.replace(/\*\*/g, "") || SECOURS, cout: coutDe(reponse.usage) };
+  const cout = coutDe(reponse.usage);
+  if (reponse.stop_reason === "refusal") return { ...simple(SECOURS), cout };
+  let lu = null;
+  if (reponse.stop_reason === "end_turn") {
+    try { lu = mettreAuPropre(JSON.parse(reponse.content.filter((b) => b.type === "text").at(-1)?.text ?? "")); } catch { /* réponse illisible */ }
+  }
+  return { ...(lu ?? simple(REFORMULER)), cout };
 };
 
 export const handleAssistant = async (request, deps) => {
   const { env, deploy, geo, ip, magasin, creerClient, maintenant = () => new Date() } = deps;
   const production = deploy?.context === "production";
+  const limites = limitesPour(deploy);
   // Nom propre à l'assistant : Netlify peut fournir de lui-même ANTHROPIC_API_KEY (payé en crédits Netlify), qu'on n'utilise pas.
   const cle = String(env.ASSISTANT_CLE_ANTHROPIC || "").trim();
   const essai = !cle && !production;
@@ -142,8 +186,8 @@ export const handleAssistant = async (request, deps) => {
     const depense = (await magasin.lire(cles.mois))?.donnees.cout ?? 0;
     const reponses = (await magasin.lire(cles.jour))?.donnees.reponses ?? 0;
     const disponible = enCours
-      ? depense < LIMITES.budgetMois
-      : depense < LIMITES.budgetSeuilNouvelles && reponses < LIMITES.reponsesAvantFermeture;
+      ? depense < limites.budgetMois
+      : depense < limites.budgetSeuilNouvelles && reponses < limites.reponsesAvantFermeture;
     return json({ disponible, essai });
   }
 
@@ -173,21 +217,21 @@ export const handleAssistant = async (request, deps) => {
   }
 
   const texte = typeof corps.message === "string" ? corps.message.trim() : "";
-  if (!texte || texte.length > LIMITES.caracteres) return json({ erreur: "demande" }, 400);
+  if (!texte || texte.length > limites.caracteres) return json({ erreur: "demande" }, 400);
   const page = typeof corps.page === "string" && /^\/[a-zA-Z0-9\-_./]{0,120}$/.test(corps.page) ? corps.page : "/";
   const appareil = APPAREILS.includes(corps.appareil) ? corps.appareil : "ordinateur";
 
   const depense = (await magasin.lire(cles.mois))?.donnees.cout ?? 0;
-  if (depense >= LIMITES.budgetMois || (!conversation && depense >= LIMITES.budgetSeuilNouvelles)) return json({ erreur: "pause" }, 503);
+  if (depense >= limites.budgetMois || (!conversation && depense >= limites.budgetSeuilNouvelles)) return json({ erreur: "pause" }, 503);
 
   // La place est réservée avant d'appeler Claude : deux demandes simultanées ne peuvent pas dépasser la limite.
   const adresse = empreinte(graine, blocAdresse(ip) || "inconnue");
   let motif = "";
   const deja = conversation ? conversation.messages.filter((m) => m.r === "v" && !m.echec).length : 0;
   const reservation = await modifier(magasin, cles.jour, jourVide, (j) => {
-    if (deja >= LIMITES.messagesParVisiteur || (j.visiteurs[moi] ?? 0) >= LIMITES.messagesParVisiteur || (j.adresses[adresse] ?? 0) >= LIMITES.messagesParAdresse) motif = "limite";
-    else if (j.reponses >= LIMITES.reponsesMaxParJour || (!conversation && j.reponses >= LIMITES.reponsesAvantFermeture)) motif = "pause";
-    else if ((j.pannes?.[adresse] ?? 0) >= LIMITES.pannesParAdresse) motif = "pause";
+    if (deja >= limites.messagesParVisiteur || (j.visiteurs[moi] ?? 0) >= limites.messagesParVisiteur || (j.adresses[adresse] ?? 0) >= limites.messagesParAdresse) motif = "limite";
+    else if (j.reponses >= limites.reponsesMaxParJour || (!conversation && j.reponses >= limites.reponsesAvantFermeture)) motif = "pause";
+    else if ((j.pannes?.[adresse] ?? 0) >= limites.pannesParAdresse) motif = "pause";
     else motif = "";
     if (motif) return false;
     j.reponses += 1;
@@ -202,11 +246,18 @@ export const handleAssistant = async (request, deps) => {
     .map((m) => ({ role: m.r === "v" ? "user" : "assistant", content: m.t }));
   historique.push({ role: "user", content: texte });
 
+  const restants = Math.max(0, Math.min(
+    limites.messagesParVisiteur - reservation.donnees.visiteurs[moi],
+    limites.messagesParAdresse - reservation.donnees.adresses[adresse],
+    limites.messagesParVisiteur - (deja + 1),
+  ));
+
   const id = conversation?.id ?? `${quand.toISOString().replace(/\D/g, "").slice(0, 14)}-${randomUUID()}`;
   const nouvelle = () => ({
     id, debut: quand.toISOString(), maj: quand.toISOString(), page, appareil, visiteur: moi, statut: "nouveau", clics: [], messages: [],
   });
-  const ranger = (messages) => modifier(magasin, `c/${id}`, nouvelle, (c) => {
+  const ranger = (messages, resume) => modifier(magasin, `c/${id}`, nouvelle, (c) => {
+    Object.assign(c, resume);
     c.messages.push(...messages);
     c.maj = quand.toISOString();
     c.statut = "nouveau";
@@ -223,7 +274,7 @@ export const handleAssistant = async (request, deps) => {
   const reserve = essai ? 0 : COUT_MAX;
   if (reserve) {
     const place = await modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => {
-      if (m.cout + reserve > LIMITES.budgetMois) return false;
+      if (m.cout + reserve > limites.budgetMois) return false;
       m.cout += reserve;
       return true;
     });
@@ -236,8 +287,8 @@ export const handleAssistant = async (request, deps) => {
   let resultat;
   try {
     resultat = essai
-      ? { texte: reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page));
+      ? { ...reponseExemple(texte), cout: 0 }
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants));
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.
@@ -254,17 +305,15 @@ export const handleAssistant = async (request, deps) => {
   }
 
   if (reserve) await compter(resultat.cout - reserve);
+  // Un champ déjà connu reste, tant que le visiteur ne l'a pas changé.
+  const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, resultat.projet[champ] || conversation?.projet?.[champ] || ""]));
+  const devisPret = Boolean((resultat.devisPret || conversation?.devisPret) && projet.travaux);
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
-    { r: "a", t: resultat.texte, h: maintenant().toISOString() },
-  ]);
+    { r: "a", t: resultat.reponse, h: maintenant().toISOString() },
+  ], { projet, devisPret });
 
-  const restants = Math.max(0, Math.min(
-    LIMITES.messagesParVisiteur - reservation.donnees.visiteurs[moi],
-    LIMITES.messagesParAdresse - reservation.donnees.adresses[adresse],
-    LIMITES.messagesParVisiteur - (deja + 1),
-  ));
-  return json({ reponse: resultat.texte, conversationId: id, restants });
+  return json({ reponse: resultat.reponse, choix: resultat.choix, projet, devisPret, conversationId: id, restants });
 };
 
 // Efface ce qui a dépassé sa durée de conservation : conversations (3 mois) et compteurs (2 jours).

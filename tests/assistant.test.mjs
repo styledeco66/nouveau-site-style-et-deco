@@ -4,8 +4,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
-import { COUT_MAX, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, purger } from "../netlify/lib/assistant-core.mjs";
-import { contexte } from "../netlify/lib/assistant-prompt.mjs";
+import { CHAMPS_PROJET, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
+import { CONSIGNES, contexte } from "../netlify/lib/assistant-prompt.mjs";
+import { SAVOIR } from "../netlify/lib/assistant-savoir.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
 
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sitesite-template");
@@ -20,7 +21,10 @@ const requete = (corps, { methode = "POST", origine = ORIGINE, chemin = "/api/as
     body: methode === "GET" ? undefined : JSON.stringify(corps),
   });
 
-// Client Claude factice : garde les demandes reçues, répond ce qu'on lui dit.
+const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"], projet = {}, devis_pret = false } = {}) =>
+  JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, devis_pret });
+
+// Client Claude factice : garde les demandes reçues, répond ce qu'on lui dit (une suite de réponses possible).
 const faux = (reponse = {}) => {
   const demandes = [];
   return {
@@ -33,7 +37,7 @@ const faux = (reponse = {}) => {
             if (reponse.erreur) throw Object.assign(new Error("panne"), reponse.erreur === "delai" ? {} : { status: 529 });
             return {
               stop_reason: reponse.stop_reason ?? "end_turn",
-              content: [{ type: "thinking", thinking: "" }, { type: "text", text: reponse.texte ?? "**Oui**, nous venons à Elne." }],
+              content: [{ type: "thinking", thinking: "" }, { type: "text", text: reponse.texte ?? enJson(reponse.suite?.[demandes.length - 1]) }],
               usage: { input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 2000, cache_read_input_tokens: 0 },
             };
           },
@@ -71,7 +75,8 @@ test("assistant : sur un aperçu sans clé, réponses d'exemple sans aucun appel
   const { deps, claude, magasin } = monde({ env: {}, contexteNetlify: "deploy-preview" });
   const reponse = await dire(deps, "Vous venez dans ma commune ?");
   assert.equal(reponse.statut, 200);
-  assert.match(reponse.reponse, /Saint-Cyprien/);
+  assert.match(reponse.reponse, /aperçu/);
+  assert.ok(reponse.choix.length >= 2);
   assert.equal(claude.demandes.length, 0);
   assert.equal(await magasin.lire(clesDuJour(LUNDI).mois), null);
 });
@@ -94,7 +99,7 @@ test("assistant : la demande à Claude utilise Sonnet en effort moyen, sans rég
   const demande = claude.demandes[1];
   assert.equal(demande.model, MODELE);
   assert.equal(MODELE, "claude-sonnet-5-6");
-  assert.deepEqual(demande.output_config, { effort: "medium" });
+  assert.deepEqual(demande.output_config, { effort: "medium", format: { type: "json_schema", schema: FORME } });
   assert.equal(demande.thinking, undefined);
   assert.equal(demande.fallbacks, "default");
   assert.deepEqual(demande.betas, ["server-side-fallback-2026-07-01"]);
@@ -103,6 +108,74 @@ test("assistant : la demande à Claude utilise Sonnet en effort moyen, sans rég
   assert.deepEqual(demande.messages.map((m) => m.content), ["Vous venez à Elne ?", "Oui, nous venons à Elne.", "Et pour un salon ?"]);
   const cout = (await magasin.lire(clesDuJour(LUNDI).mois)).donnees.cout;
   assert.ok(Math.abs(cout - 2 * coutDe({ input_tokens: 1000, output_tokens: 500, cache_creation_input_tokens: 2000 })) < 1e-9);
+});
+
+test("assistant : la réponse rend des choix bornés et un résumé du projet, gardé d'un message à l'autre", async () => {
+  const claude = faux({ suite: [
+    { reponse: "Très bien. Dans quelle commune ?", choix: ["Elne", "Elne", "  ", "Perpignan", "Saleilles", "Toulouges", "x".repeat(90)], projet: { travaux: "Peinture intérieure", lieu: "Salon" } },
+    { reponse: "Je peux préparer votre demande.", choix: [], projet: { travaux: "Peinture intérieure", commune: "Elne" }, devis_pret: true },
+    { reponse: "Oui, nous posons aussi le papier peint.", choix: ["J'ai fini"], projet: {} },
+  ] });
+  const { deps, magasin } = monde({ claude });
+  const un = await dire(deps, "Je veux repeindre mon salon");
+  assert.deepEqual(un.choix, ["Elne", "Perpignan", "Saleilles", "Toulouges"]);
+  assert.equal(un.devisPret, false);
+  const deux = await dire(deps, "Elne", { conversationId: un.conversationId });
+  assert.deepEqual([deux.devisPret, deux.projet.travaux, deux.projet.lieu, deux.projet.commune], [true, "Peinture intérieure", "Salon", "Elne"]);
+  const trois = await dire(deps, "Et le papier peint ?", { conversationId: un.conversationId });
+  assert.deepEqual([trois.devisPret, trois.projet.commune], [true, "Elne"]);
+  const fiche = (await magasin.lire(`c/${un.conversationId}`)).donnees;
+  assert.deepEqual([fiche.devisPret, fiche.projet.lieu], [true, "Salon"]);
+  const clic = await handleAssistant(requete({ visiteur: "visiteur-0001", conversationId: un.conversationId, evenement: "preremplir" }), deps);
+  assert.equal(clic.status, 200);
+});
+
+test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible donne une phrase de secours", async () => {
+  const propre = mettreAuPropre({ reponse: "**Oui**", choix: "non", projet: { travaux: "a".repeat(500), telephone: "0600000000", commune: 66 }, devis_pret: "oui" });
+  assert.deepEqual([propre.reponse, propre.choix, propre.devisPret, propre.projet.travaux.length, propre.projet.commune], ["Oui", [], false, 200, ""]);
+  assert.deepEqual(Object.keys(propre.projet), CHAMPS_PROJET);
+  assert.equal(mettreAuPropre({ reponse: "   " }), null);
+  for (const reponse of [{ texte: "{\"reponse\": \"coupé" }, { stop_reason: "max_tokens" }, { stop_reason: "schema_enforcement_failed" }]) {
+    const { deps } = monde({ claude: faux(reponse) });
+    const recu = await dire(deps, "Bonjour");
+    assert.match(recu.reponse, /Pouvez-vous me redire/);
+    assert.deepEqual(recu.choix, []);
+    assert.equal(recu.devisPret, false);
+  }
+});
+
+test("assistant : sans travaux connus, aucune demande de devis n'est proposée", async () => {
+  const { deps } = monde({ claude: faux({ suite: [{ devis_pret: true }] }) });
+  assert.equal((await dire(deps, "Bonjour")).devisPret, false);
+});
+
+test("assistant : un aperçu permet plus d'essais, la production garde ses limites", () => {
+  assert.equal(limitesPour({ context: "production" }), LIMITES);
+  const essais = limitesPour({ context: "deploy-preview" });
+  assert.ok(essais.messagesParVisiteur > LIMITES.messagesParVisiteur);
+  assert.equal(essais.budgetMois, LIMITES.budgetMois);
+});
+
+test("savoir : les sujets demandés sont couverts, sans donnée privée ni formule écartée", () => {
+  for (const sujet of [/airless/, /Graco Mark V/, /conditions générales/i, /50 % d'acompte/, /30 jours/, /rétractation de 14 jours/, /Responsabilité civile professionnelle/, /décennale/, /procès-verbal de réception/, /chantier laissé parfaitement propre/, /Marmorino/, /dégât des eaux/i, /Villeneuve-de-la-Raho/]) {
+    assert.match(SAVOIR, sujet);
+  }
+  const tout = CONSIGNES.split("\n").filter((l) => !l.includes("N'emploie jamais les mots")).join("\n");
+  assert.doesNotMatch(tout, /\bnett?e?s?\b|\b10 ans\b|\bdix ans\b|AXRCD|IBAN|09\/01\/2027/i);
+  assert.match(CONSIGNES, /devis_pret/);
+});
+
+test("pages : le résumé du projet ne remplit que le vrai formulaire de devis", () => {
+  const bulle = readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8");
+  assert.ok(bulle.includes('form.js-lead-form:not([data-fixed-mode]) textarea[name=details]'));
+  assert.doesNotMatch(bulle, /\.submit\(|requestSubmit/); // rien n'est envoyé à la place du visiteur
+  const avecFormulaire = readdirSync(SITE, { recursive: true }).filter((f) => f.endsWith(".html"))
+    .filter((f) => readFileSync(path.join(SITE, f), "utf8").includes("js-formulaire"));
+  assert.ok(avecFormulaire.length >= 8);
+  for (const page of avecFormulaire) {
+    const html = readFileSync(path.join(SITE, page), "utf8");
+    assert.ok([...html.matchAll(/<form[^>]*class="js-lead-form"[^>]*>[\s\S]*?<\/form>/g)].some(([f]) => !f.split(">")[0].includes("data-fixed-mode") && f.includes('name="details"')), page);
+  }
 });
 
 test("assistant : un refus de Claude donne une phrase de secours", async () => {
@@ -231,6 +304,7 @@ test("assistant : ni l'adresse IP ni le numéro du navigateur ne sont enregistr�
 
 test("assistant : les consignes précisent si l'entreprise est ouverte", () => {
   assert.match(contexte(LUNDI, "/"), /ouverte en ce moment/);
+  assert.match(contexte(LUNDI, "/", 1), /encore envoyer 1 message\./);
   assert.match(contexte(new Date("2026-12-25T09:00:00.000Z"), "/"), /fermée en ce moment \(jour férié : .+\)\. Prochaine ouverture : lundi 28 décembre/);
 });
 
