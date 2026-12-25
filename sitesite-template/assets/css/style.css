@@ -1458,3 +1458,6 @@ main figcaption .guide-credit{opacity:1}
 @media (max-width:375px) and (hover:none) and (pointer:coarse){
   .heros .heros__actions:has(.btn-sms) .js-appel ~ .btn{padding-inline:4px;font-size:14.5px;gap:6px}
 }
+
+/* Menu à huit entrées : une seule ligne entre 1001 et 1279 px */
+@media (min-width:1001px) and (max-width:1279px){.tete .wrap{gap:12px}.nav-principale{gap:11px}.nav-principale a{font-size:14px;white-space:nowrap}.tete__cta{gap:8px}.tete__cta .btn{white-space:nowrap;padding-left:11px;padding-right:11px}}
