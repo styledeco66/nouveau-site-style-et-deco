@@ -179,7 +179,8 @@ const demander = async (client, historique, systeme, redemander) => {
     }
     if (lu) return { ...lu, cout };
     console.warn("assistant: réponse inutilisable", reponse.stop_reason, `essai ${essai}`);
-    if (!redemander || Date.now() - debut > 12000) break;
+    // Le second appel n'a lieu que si sa dépense maximale a pu être réservée.
+    if (essai === 2 || Date.now() - debut > 12000 || !(await redemander().catch(() => false))) break;
   }
   return { ...simple(REFORMULER), cout };
 };
@@ -286,25 +287,27 @@ export const handleAssistant = async (request, deps) => {
   };
   const compter = (montant) => modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => { m.cout = Math.max(0, m.cout + montant); });
 
-  // La dépense maximale est réservée avant l'appel : si la réponse se perd en route, elle reste comptée.
-  const reserve = essai ? 0 : COUT_MAX;
-  if (reserve) {
+  // La dépense maximale est réservée avant chaque appel : si la réponse se perd en route, elle reste comptée.
+  let reserve = 0;
+  const reserver = async () => {
     const place = await modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => {
-      if (m.cout + reserve > limites.budgetMois) return false;
-      m.cout += reserve;
+      if (m.cout + COUT_MAX > limites.budgetMois) return false;
+      m.cout += COUT_MAX;
       return true;
     });
-    if (place.refuse) {
-      await modifier(magasin, cles.jour, jourVide, rendrePlace);
-      return json({ erreur: "pause" }, 503);
-    }
+    if (!place.refuse) reserve += COUT_MAX;
+    return !place.refuse;
+  };
+  if (!essai && !(await reserver())) {
+    await modifier(magasin, cles.jour, jourVide, rendrePlace);
+    return json({ erreur: "pause" }, 503);
   }
 
   let resultat;
   try {
     resultat = essai
       ? { ...reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page, restants), depense + 2 * COUT_MAX <= limites.budgetMois);
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants), reserver);
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.

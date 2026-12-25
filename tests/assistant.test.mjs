@@ -164,6 +164,14 @@ test("assistant : une réponse illisible est redemandée une fois, et les deux a
   await juste.magasin.ecrire(clesDuJour(LUNDI).mois, { cout: LIMITES.budgetMois - 1.5 * COUT_MAX });
   await dire(juste.deps, "Et à Elne ?", { conversationId });
   assert.equal(juste.claude.demandes.length, 2);
+
+  // Deux visiteurs en même temps : chaque second appel doit réserver sa place, le plafond n'est pas dépassé.
+  const ensemble = monde({ claude: faux([{}, {}, { texte: "{" }]) });
+  const premiers = [await dire(ensemble.deps, "Bonjour", { visiteur: "visiteur-0001" }), await dire(ensemble.deps, "Bonjour", { visiteur: "visiteur-0002" })];
+  await ensemble.magasin.ecrire(clesDuJour(LUNDI).mois, { cout: LIMITES.budgetMois - 2.5 * COUT_MAX });
+  await Promise.all(premiers.map((p, i) => dire(ensemble.deps, "Et à Elne ?", { visiteur: `visiteur-000${i + 1}`, conversationId: p.conversationId })));
+  assert.equal(ensemble.claude.demandes.length, 4);
+  assert.ok((await depense(ensemble.magasin)) <= LIMITES.budgetMois);
 });
 
 test("assistant : sans travaux connus, aucune demande de devis n'est proposée", async () => {
