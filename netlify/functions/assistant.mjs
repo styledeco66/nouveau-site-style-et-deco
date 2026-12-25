@@ -5,7 +5,7 @@ import { handleAssistant } from "../lib/assistant-core.mjs";
 import { magasinBlobs } from "../lib/assistant-store.mjs";
 
 // Adresse fixée ici : la clé de l'assistant ne part que chez Anthropic, jamais par un relais déduit de l'environnement.
-const creerClient = (apiKey) => new Anthropic({ apiKey, authToken: null, baseURL: "https://api.anthropic.com", timeout: 25000, maxRetries: 1 });
+const creerClient = (apiKey) => new Anthropic({ apiKey, authToken: null, baseURL: "https://api.anthropic.com", timeout: 25000, maxRetries: 0 }); // pas de nouvel essai automatique : il serait facturé deux fois
 
 export default (request, context) =>
   handleAssistant(request, {

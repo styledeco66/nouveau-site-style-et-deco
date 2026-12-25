@@ -13,18 +13,23 @@ export const LIMITES = {
   reponsesMaxParJour: 60, // butoir absolu
   budgetSeuilNouvelles: 4.5, // dollars par mois : plus de nouvelle conversation
   budgetMois: 5, // dollars par mois : arrêt
+  pannesParAdresse: 5, // par jour : au-delà, on n'essaie plus pour cette connexion
   conservationJours: 90,
 };
 
 export const MODELE = "claude-sonnet-5-6";
 // Dollars par million de jetons.
 const PRIX = { entree: 2, ecriture: 2.5, lecture: 0.1, sortie: 10 };
+export const MAX_JETONS = 2000; // longueur maximale d'une réponse, réflexion comprise
 
 export const coutDe = (usage) =>
   ((usage?.input_tokens ?? 0) * PRIX.entree +
     (usage?.cache_creation_input_tokens ?? 0) * PRIX.ecriture +
     (usage?.cache_read_input_tokens ?? 0) * PRIX.lecture +
     (usage?.output_tokens ?? 0) * PRIX.sortie) / 1e6;
+
+// Coût maximal d'un appel : compté AVANT d'appeler Claude, puis remplacé par le coût réel.
+export const COUT_MAX = coutDe({ cache_creation_input_tokens: 8000, output_tokens: MAX_JETONS });
 
 const SECOURS = "Je ne peux pas répondre à cela. Pour vos travaux, utilisez « Appeler » ou « Devis ».";
 const EVENEMENTS = ["appel", "rappel", "devis"];
@@ -71,6 +76,19 @@ const sel = async (magasin) => {
   return (await magasin.lire("reglages/sel")).donnees.valeur;
 };
 
+// En IPv6, une même connexion dispose d'innombrables adresses : on compte par bloc /64.
+export const blocAdresse = (ip) => {
+  const texte = String(ip || "").toLowerCase();
+  const v4 = texte.match(/(?:^|:)((?:\d{1,3}\.){3}\d{1,3})$/);
+  if (v4) return v4[1];
+  if (!texte.includes(":")) return texte;
+  const [debut, fin] = texte.split("::");
+  const gauche = debut ? debut.split(":") : [];
+  const droite = fin ? fin.split(":") : [];
+  const groupes = fin === undefined ? gauche : [...gauche, ...Array(Math.max(0, 8 - gauche.length - droite.length)).fill("0"), ...droite];
+  return groupes.slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(":");
+};
+
 export const empreinte = (graine, valeur) => createHash("sha256").update(`${graine}:${valeur}`).digest("hex").slice(0, 32);
 
 export const estActif = async (magasin) => (await magasin.lire("reglages/interrupteur"))?.donnees.actif !== false;
@@ -80,7 +98,7 @@ export const clesDuJour = (maintenant) => {
   return { jour: `jour/${date}`, mois: `mois/${date.slice(0, 7)}` };
 };
 
-const jourVide = () => ({ reponses: 0, visiteurs: {}, adresses: {} });
+const jourVide = () => ({ reponses: 0, visiteurs: {}, adresses: {}, pannes: {} });
 
 // Réponses d'exemple, servies seulement sur un aperçu où aucune clé n'est installée.
 const reponseExemple = (texte) => {
@@ -93,7 +111,7 @@ const reponseExemple = (texte) => {
 const demander = async (client, historique, systeme) => {
   const reponse = await client.beta.messages.create({
     model: MODELE,
-    max_tokens: 4000,
+    max_tokens: MAX_JETONS,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "medium" },
@@ -163,12 +181,13 @@ export const handleAssistant = async (request, deps) => {
   if (depense >= LIMITES.budgetMois || (!conversation && depense >= LIMITES.budgetSeuilNouvelles)) return json({ erreur: "pause" }, 503);
 
   // La place est réservée avant d'appeler Claude : deux demandes simultanées ne peuvent pas dépasser la limite.
-  const adresse = empreinte(graine, ip || "inconnue");
+  const adresse = empreinte(graine, blocAdresse(ip) || "inconnue");
   let motif = "";
   const deja = conversation ? conversation.messages.filter((m) => m.r === "v" && !m.echec).length : 0;
   const reservation = await modifier(magasin, cles.jour, jourVide, (j) => {
     if (deja >= LIMITES.messagesParVisiteur || (j.visiteurs[moi] ?? 0) >= LIMITES.messagesParVisiteur || (j.adresses[adresse] ?? 0) >= LIMITES.messagesParAdresse) motif = "limite";
     else if (j.reponses >= LIMITES.reponsesMaxParJour || (!conversation && j.reponses >= LIMITES.reponsesAvantFermeture)) motif = "pause";
+    else if ((j.pannes?.[adresse] ?? 0) >= LIMITES.pannesParAdresse) motif = "pause";
     else motif = "";
     if (motif) return false;
     j.reponses += 1;
@@ -193,6 +212,27 @@ export const handleAssistant = async (request, deps) => {
     c.statut = "nouveau";
   });
 
+  const rendrePlace = (j) => {
+    j.reponses = Math.max(0, j.reponses - 1);
+    j.visiteurs[moi] = Math.max(0, (j.visiteurs[moi] ?? 0) - 1);
+    j.adresses[adresse] = Math.max(0, (j.adresses[adresse] ?? 0) - 1);
+  };
+  const compter = (montant) => modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => { m.cout = Math.max(0, m.cout + montant); });
+
+  // La dépense maximale est réservée avant l'appel : si la réponse se perd en route, elle reste comptée.
+  const reserve = essai ? 0 : COUT_MAX;
+  if (reserve) {
+    const place = await modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => {
+      if (m.cout + reserve > LIMITES.budgetMois) return false;
+      m.cout += reserve;
+      return true;
+    });
+    if (place.refuse) {
+      await modifier(magasin, cles.jour, jourVide, rendrePlace);
+      return json({ erreur: "pause" }, 503);
+    }
+  }
+
   let resultat;
   try {
     resultat = essai
@@ -200,17 +240,20 @@ export const handleAssistant = async (request, deps) => {
       : await demander(creerClient(cle), historique, contexte(quand, page));
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
-    // La question est gardée (elle reste utile à lire) et la place est rendue au visiteur.
+    // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.
+    // Sans réponse (délai dépassé, coupure), l'appel a pu être facturé : les deux restent comptées.
+    const nonFacture = Number.isInteger(erreur?.status);
     await modifier(magasin, cles.jour, jourVide, (j) => {
-      j.reponses = Math.max(0, j.reponses - 1);
-      j.visiteurs[moi] = Math.max(0, (j.visiteurs[moi] ?? 0) - 1);
-      j.adresses[adresse] = Math.max(0, (j.adresses[adresse] ?? 0) - 1);
+      if (nonFacture) rendrePlace(j);
+      j.pannes = { ...j.pannes, [adresse]: (j.pannes?.[adresse] ?? 0) + 1 };
     });
+    if (nonFacture && reserve) await compter(-reserve);
+    // La question est gardée : elle reste utile à lire.
     await ranger([{ r: "v", t: texte, h: quand.toISOString(), echec: true }]);
     return json({ erreur: "panne", conversationId: id }, 502);
   }
 
-  if (resultat.cout) await modifier(magasin, cles.mois, () => ({ cout: 0 }), (m) => { m.cout += resultat.cout; });
+  if (reserve) await compter(resultat.cout - reserve);
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
     { r: "a", t: resultat.texte, h: maintenant().toISOString() },

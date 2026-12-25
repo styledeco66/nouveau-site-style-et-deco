@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin } from "../netlify/lib/assistant-admin-core.mjs";
-import { LIMITES, MODELE, clesDuJour, coutDe, handleAssistant, purger } from "../netlify/lib/assistant-core.mjs";
+import { COUT_MAX, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, purger } from "../netlify/lib/assistant-core.mjs";
 import { contexte } from "../netlify/lib/assistant-prompt.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
 
@@ -30,7 +30,7 @@ const faux = (reponse = {}) => {
         messages: {
           create: async (parametres) => {
             demandes.push(structuredClone(parametres));
-            if (reponse.erreur) throw Object.assign(new Error("panne"), { status: 529 });
+            if (reponse.erreur) throw Object.assign(new Error("panne"), reponse.erreur === "delai" ? {} : { status: 529 });
             return {
               stop_reason: reponse.stop_reason ?? "end_turn",
               content: [{ type: "thinking", thinking: "" }, { type: "text", text: reponse.texte ?? "**Oui**, nous venons à Elne." }],
@@ -118,6 +118,41 @@ test("assistant : en cas de panne, la question est gardée et la place est rendu
   const fiche = (await magasin.lire(`c/${reponse.conversationId}`)).donnees;
   assert.deepEqual(fiche.messages.map((m) => [m.r, m.echec]), [["v", true]]);
   assert.equal((await magasin.lire(clesDuJour(LUNDI).jour)).donnees.reponses, 0);
+  assert.equal((await magasin.lire(clesDuJour(LUNDI).mois)).donnees.cout, 0);
+});
+
+test("assistant : sans réponse d'Anthropic (délai dépassé), la dépense maximale et la place restent comptées", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { deps, magasin, claude } = monde({ claude: faux({ erreur: "delai" }) });
+  assert.equal((await dire(deps, "Écris-moi un très long texte")).statut, 502);
+  assert.equal(claude.demandes[0].max_tokens, MAX_JETONS);
+  assert.equal((await magasin.lire(clesDuJour(LUNDI).jour)).donnees.reponses, 1);
+  assert.equal((await magasin.lire(clesDuJour(LUNDI).mois)).donnees.cout, COUT_MAX);
+});
+
+test("assistant : les pannes répétées sont arrêtées pour une même connexion", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { deps, claude } = monde({ claude: faux({ erreur: true }) });
+  for (let i = 0; i < LIMITES.pannesParAdresse; i += 1) assert.equal((await dire(deps, "question")).statut, 502);
+  assert.equal((await dire(deps, "question")).erreur, "pause");
+  assert.equal(claude.demandes.length, LIMITES.pannesParAdresse);
+});
+
+test("assistant : près du plafond, l'appel n'est pas lancé s'il peut le dépasser", async () => {
+  const { deps, claude, magasin } = monde();
+  const ouverte = await dire(deps, "question");
+  await magasin.ecrire(clesDuJour(LUNDI).mois, { cout: LIMITES.budgetMois - COUT_MAX / 2 });
+  assert.equal((await dire(deps, "suite", { conversationId: ouverte.conversationId })).erreur, "pause");
+  assert.equal(claude.demandes.length, 1);
+  assert.equal((await magasin.lire(clesDuJour(LUNDI).jour)).donnees.reponses, 1);
+});
+
+test("assistant : les adresses IPv6 d'un même bloc comptent pour une seule connexion", () => {
+  assert.equal(blocAdresse("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), blocAdresse("2001:0db8:0001:0002::1"));
+  assert.notEqual(blocAdresse("2001:db8:1:2::1"), blocAdresse("2001:db8:1:3::1"));
+  assert.equal(blocAdresse("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(blocAdresse("::ffff:203.0.113.7"), "203.0.113.7");
+  assert.equal(blocAdresse("203.0.113.7"), "203.0.113.7");
 });
 
 test("assistant : le visiteur est compté à rebours puis arrêté à la limite", async () => {
@@ -236,6 +271,16 @@ test("messages : mot de passe exigé, essais limités, autre site refusé", asyn
   assert.equal((await gerer(deps, { action: "liste" }, { origine: "https://exemple.net" })).statut, 403);
   assert.equal((await gerer(deps, { action: "liste" }, { cookie: `assistant_session=9999999999.${"0".repeat(64)}` })).statut, 401);
   for (let i = 0; i < 8; i += 1) assert.equal((await gerer(deps, { action: "connexion", motDePasse: "faux" })).statut, 401);
+  assert.equal((await gerer(deps, { action: "connexion", motDePasse: MDP })).statut, 429);
+  // Un inconnu qui se trompe ne bloque pas l'entreprise, qui se connecte d'ailleurs.
+  assert.equal((await gerer({ ...deps, ip: "198.51.100.9" }, { action: "connexion", motDePasse: MDP })).statut, 200);
+});
+
+test("messages : des essais lancés en même temps ne dépassent pas la limite, et une réussite ne compte pas", async () => {
+  const { deps } = monde({ env: { ASSISTANT_MOT_DE_PASSE: MDP } });
+  for (let i = 0; i < 12; i += 1) assert.equal((await gerer(deps, { action: "connexion", motDePasse: MDP })).statut, 200);
+  const essais = await Promise.allSettled(Array.from({ length: 30 }, () => gerer(deps, { action: "connexion", motDePasse: "faux" })));
+  assert.equal(essais.filter((e) => e.value?.statut === 401).length, 8);
   assert.equal((await gerer(deps, { action: "connexion", motDePasse: MDP })).statut, 429);
 });
 

@@ -1,11 +1,12 @@
 // Page privée « Messages » : connexion par mot de passe, lecture, classement, effacement et interrupteur.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
-import { FORMAT_ID, LIMITES, clesDuJour, empreinte, estActif, json, lireJson, memeOrigine, modifier, purger } from "./assistant-core.mjs";
+import { FORMAT_ID, LIMITES, blocAdresse, clesDuJour, empreinte, estActif, json, lireJson, memeOrigine, modifier, purger } from "./assistant-core.mjs";
 
 const NOM_JETON = "assistant_session";
 const DUREE_JETON = 12 * 3600;
-export const LONGUEUR_MINIMALE = 10;
+export const LONGUEUR_MINIMALE = 16;
+const ESSAIS_PAR_HEURE = 8;
 const STATUTS = ["nouveau", "vu", "a-traiter"];
 
 const hacher = (v) => createHash("sha256").update(v).digest();
@@ -68,15 +69,18 @@ export const handleAdmin = async (request, deps) => {
 
   if (corps.action === "connexion") {
     const heure = `${hours.parisParts(quand).date}T${String(hours.parisParts(quand).hour).padStart(2, "0")}`;
-    const parAdresse = `echecs/${heure}-${empreinte(motDePasse, ip || "inconnue")}`;
-    const total = `echecs/${heure}-total`;
-    const nombre = async (cle) => (await magasin.lire(cle))?.donnees.n ?? 0;
-    if ((await nombre(parAdresse)) >= 8 || (await nombre(total)) >= 40) return json({ erreur: "trop-d-essais" }, 429);
+    const parAdresse = `echecs/${heure}-${empreinte(motDePasse, blocAdresse(ip) || "inconnue")}`;
+    // L'essai est compté AVANT la comparaison : des essais simultanés ne peuvent pas dépasser la limite.
+    // Pas de compteur commun à tous : un inconnu ne doit pas pouvoir bloquer l'accès de l'entreprise.
+    const place = await modifier(magasin, parAdresse, () => ({ n: 0 }), (f) => {
+      if (f.n >= ESSAIS_PAR_HEURE) return false;
+      f.n += 1;
+      return true;
+    });
+    if (place.refuse) return json({ erreur: "trop-d-essais" }, 429);
     const essaye = typeof corps.motDePasse === "string" ? corps.motDePasse : "";
-    if (!timingSafeEqual(hacher(essaye), hacher(motDePasse))) {
-      for (const cle of [parAdresse, total]) await modifier(magasin, cle, () => ({ n: 0 }), (f) => { f.n += 1; });
-      return json({ erreur: "mot-de-passe" }, 401);
-    }
+    if (!timingSafeEqual(hacher(essaye), hacher(motDePasse))) return json({ erreur: "mot-de-passe" }, 401);
+    await modifier(magasin, parAdresse, () => ({ n: 0 }), (f) => { f.n = Math.max(0, f.n - 1); });
     const expire = Math.floor(quand.getTime() / 1000) + DUREE_JETON;
     return json({ ok: true }, 200, { "Set-Cookie": cookie(`${expire}.${signer(motDePasse, expire)}`, DUREE_JETON) });
   }
