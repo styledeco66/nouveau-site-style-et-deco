@@ -6,19 +6,20 @@
   const VISITEUR = "sd-assistant-visiteur";
   const TELEPHONE = "+33650756242";
   const NUMERO = "06 50 75 62 42";
-  const MAX = 500;
-  const ACCUEIL = "Bonjour ! Ici Style & Déco : peinture, décoration, façades et sols autour de Saint-Cyprien. Quel projet avez-vous en tête ?";
+  const MAX = 1000;
+  const ACCUEIL = "Bonjour ! Peinture, façade, sol ou décoration : quel est votre projet ?";
   const SUGGESTIONS = ["Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor", "Refaire un sol"];
   const AUTRE = "Une autre question";
   const ATTENTE_DEVIS = "sd-assistant-devis";
   // Résumé montré au visiteur, puis recopié dans la demande de devis à sa demande.
-  const PROJET = [["travaux", "Travaux"], ["lieu", "Pièces ou zone"], ["commune", "Commune"], ["surface", "Surface"], ["etat", "État"], ["finition", "Finition ou couleur"], ["echeance", "Échéance"], ["a_preciser", "À préciser"]];
+  // Le champ « a_preciser » du serveur n'en fait pas partie : il n'est lu que par l'entreprise.
+  const PROJET = [["travaux", "Travaux"], ["lieu", "Pièces ou zone"], ["commune", "Commune"], ["surface", "Surface"], ["etat", "État"], ["finition", "Finition ou couleur"], ["echeance", "Échéance"]];
 
   if (!window.fetch || !document.body.attachShadow) return;
 
   // Dictée : c'est le navigateur qui transforme la voix en texte. Là où il ne sait pas le faire, pas de micro.
   const Dictee = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const ECOUTE = "Je vous écoute… Le message part quand vous vous arrêtez. Votre voix est transcrite par votre navigateur ou son éditeur : nous ne recevons que le texte.";
+  const ECOUTE = "Voix transcrite par votre navigateur ou son éditeur : nous ne recevons que le texte.";
   const PANNE_MICRO = "La dictée ne fonctionne pas ici. Écrivez votre question.";
   const PANNES_MICRO = {
     "not-allowed": "Le micro n'est pas autorisé. Autorisez-le dans les réglages de votre navigateur, ou écrivez votre question.",
@@ -26,6 +27,8 @@
     "audio-capture": "Aucun micro trouvé. Écrivez votre question.",
     "no-speech": "Je n'ai rien entendu. Touchez le micro pour réessayer.",
   };
+  const PAUSE_MICRO = 30000; // sans un mot pendant ce temps, le micro se coupe et le texte reste
+  const DUREE_MICRO = 180000;
 
   const lire = (stockage, cle) => { try { return JSON.parse(window[stockage].getItem(cle)); } catch (_) { return null; } };
   const ecrire = (stockage, cle, valeur) => { try { window[stockage].setItem(cle, JSON.stringify(valeur)); } catch (_) { /* stockage indisponible */ } };
@@ -96,16 +99,14 @@
     .idees button{padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #DCE3EC;font-size:14px;font-weight:600;color:#0B2341;text-align:left}
     .idees button:hover{box-shadow:inset 0 0 0 1.5px #F2611D;background:#FFF1EA}
     .projet{flex:none;padding:12px 14px;border-radius:14px;background:#FFF9F6;box-shadow:inset 0 0 0 1.5px #F2611D;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
-    .projet h3{margin-bottom:4px;font-size:14.5px;font-weight:800;color:#0B2341}
-    .projet li{list-style:none;color:#55627A}
-    .projet li b{color:#0B1A2E;font-weight:700}
+    .projet h3{margin-bottom:2px;font-size:14.5px;font-weight:800;color:#0B2341}
+    .projet .resume{color:#55627A}
     .projet button{width:100%;min-height:44px;margin-top:10px;border-radius:10px;background:#C9480E;color:#fff;font-weight:800;font-size:14.5px}
-    .projet p{margin-top:6px;font-size:12px;color:#55627A;text-align:center}
     .bas{border-top:1px solid #DCE3EC;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
     .reste{margin-bottom:8px;font-size:13px;font-weight:700;color:#B43D08;text-align:center}
     .saisie{display:flex;align-items:flex-end;gap:8px;padding:5px 5px 5px 14px;border-radius:26px;box-shadow:inset 0 0 0 1.5px #DCE3EC}
     .saisie:focus-within{box-shadow:inset 0 0 0 1.5px #0B2341}
-    .saisie textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.4;padding:9px 0;max-height:96px}
+    .saisie textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.4;padding:9px 0;max-height:min(184px,26vh);overflow-y:auto}
     .voix{margin-bottom:8px;font-size:12.5px;line-height:1.4;color:#8F2F05;text-align:center}
     .micro{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#F2F5F9;color:#0B2341}
     .micro:hover{background:#E6ECF4}
@@ -158,16 +159,11 @@
     fil.querySelectorAll(".idees, .projet").forEach((e) => e.remove());
     if (etat.pret) {
       const carte = el("div", "projet");
-      const liste = el("ul");
-      PROJET.filter(([champ]) => etat.projet[champ]).forEach(([champ, nom]) => {
-        const item = el("li");
-        item.append(el("b", "", `${nom} : `), document.createTextNode(etat.projet[champ]));
-        liste.append(item);
-      });
-      const bouton = el("button", "", "Préparer ma demande de devis");
+      const resume = PROJET.map(([champ]) => etat.projet[champ]).filter(Boolean).join(" · ");
+      const bouton = el("button", "", "Remplir ma demande de devis");
       bouton.type = "button";
       bouton.addEventListener("click", preparer);
-      carte.append(el("h3", "", "Votre projet"), liste, bouton, el("p", "", "Vous vérifiez, ajoutez vos coordonnées, puis envoyez."));
+      carte.append(el("h3", "", "Votre demande est prête"), el("p", "resume", resume), bouton);
       fil.append(carte);
     }
     const choix = etat.fini ? [] : etat.messages.length ? etat.choix : [...SUGGESTIONS, AUTRE];
@@ -203,6 +199,11 @@
       if (ville && demande.commune && (!ville.value || ville.value === ville.defaultValue)) {
         ville.value = demande.commune;
         ville.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (!form.querySelector(".sd-rempli")) {
+        const note = el("p", "sd-rempli seulement-devis", "Votre projet est rempli. Il ne reste que vos coordonnées.");
+        note.style.cssText = "margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#FFF1EA;color:#8F2F05;font-weight:700;font-size:14px;line-height:1.4";
+        form.prepend(note);
       }
     }, 0);
     return true;
@@ -247,7 +248,7 @@
 
   const ajuster = () => {
     saisie.style.height = "auto";
-    saisie.style.height = `${Math.min(saisie.scrollHeight, 96)}px`;
+    saisie.style.height = `${saisie.scrollHeight}px`; // la feuille de style fixe la hauteur maximale
     rafraichir();
   };
 
@@ -257,53 +258,92 @@
     ligne.hidden = !texte;
   };
 
-  // Un toucher : on écoute. Le message part après un silence, ou au second toucher.
-  // Écrire, envoyer ou fermer la bulle arrête l'écoute sans rien envoyer de plus.
+  // Un toucher : on écoute aussi longtemps que le visiteur parle. Rien ne part tout seul : il envoie
+  // avec la flèche ou la touche Entrée. Un second toucher sur le micro le coupe et garde le texte.
+  const joindre = (...morceaux) => morceaux.map((m) => m.trim()).filter(Boolean).join(" ");
+  // Certains téléphones répètent tout ce qui précède à chaque résultat : on ne le garde qu'une fois.
+  const entendu = (resultats) => Array.from(resultats, (r) => r[0].transcript.trim())
+    .reduce((tout, t) => (t.toLowerCase().startsWith(tout.toLowerCase()) ? t : joindre(tout, t)), "");
+
   const dicter = () => {
-    if (dictee) { dictee.terminer(); return; }
+    if (dictee) { dictee.finir(false); return; }
     if (occupe || etat.fini) return;
-    let reco;
-    let texte = "", panne = "", clos = false, minuterie = 0;
-    const clore = (envoyerTexte) => {
+    const ecrit = saisie.value;
+    const debut = Date.now();
+    let reco, avant = "", courant = "", panne = "", clos = false, demande = null, minuterie = 0, coupures = 0;
+    const clore = (message) => {
       if (clos) return;
       clos = true;
       window.clearTimeout(minuterie);
       dictee = null;
       micro.setAttribute("aria-pressed", "false");
       micro.setAttribute("aria-label", "Parler");
-      voix("");
-      if (!envoyerTexte) return;
-      if (texte && !panne) envoyer(texte);
-      else if (!texte) voix(PANNES_MICRO[panne || "no-speech"] || PANNE_MICRO);
-      defiler();
+      voix(message || "");
     };
-    const terminer = () => {
+    const couper = () => { try { reco.stop(); } catch (_) { /* déjà arrêtée */ } };
+    // Fin demandée par le visiteur : on attend les derniers mots avant d'envoyer.
+    const conclure = () => {
+      if (clos) return;
+      clore();
+      if (demande) envoyer(saisie.value);
+    };
+    const finir = (envoyerEnsuite) => {
+      demande = envoyerEnsuite;
       window.clearTimeout(minuterie);
-      try { reco.stop(); } catch (_) { /* déjà arrêtée */ }
-      minuterie = window.setTimeout(() => clore(true), 2000); // certains téléphones ne signalent pas la fin
+      couper();
+      minuterie = window.setTimeout(conclure, 1500); // certains téléphones ne signalent pas la fin
     };
-    try {
+    const patienter = () => {
+      window.clearTimeout(minuterie);
+      minuterie = window.setTimeout(() => {
+        clore(saisie.value.trim() ? "Micro coupé. Relisez puis envoyez." : PANNES_MICRO["no-speech"]);
+        couper();
+      }, PAUSE_MICRO);
+    };
+    const afficher = () => {
+      const texte = joindre(ecrit, avant, courant);
+      saisie.value = texte.slice(0, MAX);
+      ajuster();
+      saisie.scrollTop = saisie.scrollHeight; // les derniers mots restent visibles
+      defiler();
+      if (texte.length >= MAX) { clore("Message complet : envoyez-le, puis continuez."); couper(); }
+    };
+    const ecouter = () => {
+      const lancee = Date.now();
       reco = new Dictee();
       reco.lang = "fr-FR";
+      reco.continuous = true;
       reco.interimResults = true;
       reco.onresult = (e) => {
         if (clos) return;
-        texte = Array.from(e.results, (r) => r[0].transcript).join("").trim().slice(0, MAX);
-        saisie.value = texte;
-        ajuster();
-        window.clearTimeout(minuterie);
-        minuterie = window.setTimeout(terminer, 1800);
+        courant = entendu(e.results);
+        if (demande === null) patienter();
+        afficher();
       };
       reco.onerror = (e) => { panne = e.error; };
-      reco.onend = () => clore(true);
+      reco.onend = () => {
+        if (clos) return;
+        avant = joindre(avant, courant);
+        courant = "";
+        if (demande !== null) { conclure(); return; }
+        // Le navigateur coupe de lui-même après une pause : on reprend tant que le visiteur n'a pas fini.
+        coupures = Date.now() - lancee < 1000 ? coupures + 1 : 0;
+        if ((!panne || panne === "no-speech") && coupures < 3 && Date.now() - debut < DUREE_MICRO) {
+          panne = "";
+          try { ecouter(); return; } catch (_) { /* reprise impossible : on garde le texte */ }
+        }
+        clore(panne && panne !== "no-speech" ? PANNES_MICRO[panne] || PANNE_MICRO : saisie.value.trim() ? "Micro coupé. Relisez puis envoyez." : PANNES_MICRO["no-speech"]);
+        defiler();
+      };
       reco.start();
-    } catch (_) { voix(PANNE_MICRO); return; }
-    dictee = { terminer, annuler: () => { clore(false); try { reco.abort(); } catch (_) { /* déjà arrêtée */ } } };
-    minuterie = window.setTimeout(terminer, 8000);
+    };
+    try { ecouter(); } catch (_) { voix(PANNE_MICRO); return; }
+    dictee = { finir, annuler: () => { clore(); try { reco.abort(); } catch (_) { /* déjà arrêtée */ } } };
+    patienter();
     if (tactile.matches) saisie.blur(); // le clavier se ferme pendant qu'on parle
     micro.setAttribute("aria-pressed", "true");
-    micro.setAttribute("aria-label", "Arrêter et envoyer");
-    voix(ECOUTE);
+    micro.setAttribute("aria-label", "Couper le micro");
+    voix(`Je vous écoute. ${tactile.matches ? "Touchez la flèche" : "Appuyez sur Entrée"} pour envoyer. ${ECOUTE}`);
     defiler();
     mesurer("assistant-micro");
   };
@@ -320,6 +360,7 @@
     if (nom === "appel" && tactile.matches) return; // le lien compose le numéro
     event.preventDefault();
     if (nom === "devis") {
+      if (etat.projet.travaux) { preparer(); return; }
       const bouton = document.querySelector(".barre-mobile .js-devis, .tete .js-devis");
       fermer();
       if (bouton) bouton.click();
@@ -499,11 +540,14 @@
     lanceur.addEventListener("click", ouvrir);
     voile.addEventListener("click", fermer);
     racine.querySelector(".fermer").addEventListener("click", () => { fermer(); lanceur.focus(); });
-    panneau.addEventListener("keydown", (e) => { if (e.key === "Escape") { fermer(); lanceur.focus(); } });
-    racine.querySelector(".saisie").addEventListener("submit", (e) => { e.preventDefault(); envoyer(saisie.value); });
-    saisie.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey && !tactile.matches && !e.isComposing) { e.preventDefault(); envoyer(saisie.value); }
+    const valider = () => (dictee ? dictee.finir(true) : envoyer(saisie.value));
+    panneau.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { fermer(); lanceur.focus(); return; }
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+      // Pendant la dictée, Entrée envoie où que soit le curseur ; sinon, seulement depuis la zone d'écriture d'un ordinateur.
+      if (dictee || (e.composedPath()[0] === saisie && !tactile.matches)) { e.preventDefault(); valider(); }
     });
+    racine.querySelector(".saisie").addEventListener("submit", (e) => { e.preventDefault(); valider(); });
     saisie.addEventListener("input", () => {
       dictee?.annuler();
       ajuster();

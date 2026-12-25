@@ -76,7 +76,7 @@ test("assistant : sur un aperçu sans clé, réponses d'exemple sans aucun appel
   const { deps, claude, magasin } = monde({ env: {}, contexteNetlify: "deploy-preview" });
   const reponse = await dire(deps, "Vous venez dans ma commune ?");
   assert.equal(reponse.statut, 200);
-  assert.match(reponse.reponse, /aperçu/);
+  assert.match(reponse.reponse, /Aperçu/);
   assert.ok(reponse.choix.length >= 2);
   assert.equal(claude.demandes.length, 0);
   assert.equal(await magasin.lire(clesDuJour(LUNDI).mois), null);
@@ -187,12 +187,15 @@ test("assistant : un aperçu permet plus d'essais, la production garde ses limit
 });
 
 test("savoir : les sujets demandés sont couverts, sans donnée privée ni formule écartée", () => {
-  for (const sujet of [/airless/, /Graco Mark V/, /conditions générales/i, /50 % d'acompte/, /30 jours/, /rétractation de 14 jours/, /Responsabilité civile professionnelle/, /décennale/, /procès-verbal de réception/, /chantier laissé parfaitement propre/, /Marmorino/, /dégât des eaux/i, /Villeneuve-de-la-Raho/]) {
+  for (const sujet of [/airless/, /Graco Mark V/, /conditions générales/i, /50 % d'acompte/, /30 jours/, /rétractation de 14 jours/, /responsabilité civile professionnelle/i, /décennale/, /procès-verbal de réception/, /chantier laissé parfaitement propre/, /Marmorino/, /dégât des eaux/i, /Villeneuve-de-la-Raho/]) {
     assert.match(SAVOIR, sujet);
   }
   const tout = CONSIGNES.split("\n").filter((l) => !l.includes("N'emploie jamais les mots")).join("\n");
   assert.doesNotMatch(tout, /\bnett?e?s?\b|\b10 ans\b|\bdix ans\b|AXRCD|IBAN|09\/01\/2027/i);
   assert.match(CONSIGNES, /devis_pret/);
+  // Demandes de Nicolas (26/12) : réponses courtes, et rien qui inquiète sur les assurances.
+  assert.match(CONSIGNES, /35 mots au plus/);
+  assert.doesNotMatch(SAVOIR, /ne couvre|pas forcément|activités déclarées|périmètre exact/i);
 });
 
 test("pages : le résumé du projet ne remplit que le vrai formulaire de devis", () => {
@@ -459,6 +462,11 @@ test("assistant : le micro n'existe que là où le navigateur sait dicter, est a
   const entetes = readFileSync(new URL("../sitesite-template/_headers", import.meta.url), "utf8");
   assert.match(entetes, /Permissions-Policy: geolocation=\(\), microphone=\(self\), camera=\(\)/);
   const politique = readFileSync(new URL("../sitesite-template/legal/politique-confidentialite.html", import.meta.url), "utf8");
+  // Rien ne part tout seul : le visiteur envoie, et la politique le dit.
+  assert.match(bulle, /reco\.continuous = true/);
+  assert.match(politique, /seulement quand vous l’envoyez/);
+  assert.ok(bulle.includes(`const MAX = ${LIMITES.caracteres};`));
+  assert.doesNotMatch(bulle, /\["a_preciser"/);
   assert.match(politique, /toucher le micro pour parler/);
   assert.match(politique, /Consentement pour le micro de l’assistant/);
 });

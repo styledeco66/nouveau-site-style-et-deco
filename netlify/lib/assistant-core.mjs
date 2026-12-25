@@ -8,7 +8,7 @@ import { CONSIGNES, contexte } from "./assistant-prompt.mjs";
 export const LIMITES = {
   messagesParVisiteur: 10, // par jour et par navigateur ; aussi la longueur maximale d'une conversation
   messagesParAdresse: 20, // par jour et par connexion, si quelqu'un efface son navigateur
-  caracteres: 500,
+  caracteres: 1000, // assez pour un message dicté
   reponsesAvantFermeture: 30, // au-delà, plus de nouvelle conversation ; celles en cours vont au bout
   reponsesMaxParJour: 60, // butoir absolu
   budgetSeuilNouvelles: 4.5, // dollars par mois : plus de nouvelle conversation
@@ -134,14 +134,14 @@ const simple = (reponse) => ({ reponse, choix: [], projet: {}, devisPret: false 
 const reponseExemple = (texte) => {
   if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
     return mettreAuPropre({
-      reponse: "Très bien, on peut s'en occuper. Voulez-vous que je prépare votre demande de devis ? Il ne vous restera qu'à ajouter vos coordonnées.",
+      reponse: "Très bien. Je remplis votre demande de devis ? Il ne vous restera que vos coordonnées.",
       choix: ["J'ai une question"],
       projet: { travaux: "Peinture intérieure", lieu: "Salon", commune: "Saint-Cyprien" },
       devis_pret: true,
     });
   }
   return mettreAuPropre({
-    reponse: "Ceci est un aperçu : les vraies réponses arrivent quand la clé Anthropic est installée. Quelle pièce voulez-vous refaire ?",
+    reponse: "Aperçu : réponses d'exemple. Quelle pièce voulez-vous refaire ?",
     choix: ["Un salon", "Tout le logement"],
   });
 };
