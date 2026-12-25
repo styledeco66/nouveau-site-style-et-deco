@@ -51,7 +51,8 @@
     .panneau{position:fixed;z-index:60;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:384px;height:min(620px,calc(100vh - 48px));height:min(620px,calc(100dvh - 48px));display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#0B1A2E;border-radius:20px;box-shadow:0 0 0 1px #DCE3EC,0 30px 70px -20px rgba(11,35,65,.5);animation:entrer .28s cubic-bezier(.2,.8,.2,1)}
     @keyframes entrer{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
     .tete{display:flex;align-items:center;gap:12px;padding:16px 16px 14px 18px;background:#0B2341;color:#fff;border-bottom:3px solid #F2611D}
-    .sigle{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:#0B2341;font-weight:800;font-size:13px;letter-spacing:-.02em}
+    .logo{flex:none;display:flex;align-items:center;justify-content:center;width:82px;height:56px;overflow:hidden;border-radius:12px;background:#fff}
+    .logo img{flex:none;display:block;width:98px;height:auto}
     .tete__texte{flex:1;min-width:0}
     .tete h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
     .tete p{font-size:12.5px;color:#C3CFE2}
@@ -266,7 +267,7 @@
     panneau.setAttribute("aria-label", "Assistant de Style & Déco");
     panneau.innerHTML = `
       <div class="tete">
-        <span class="sigle" aria-hidden="true">S&amp;D</span>
+        <span class="logo"><img src="/assets/images/logo-fin-320.webp" alt="" width="320" height="214" decoding="async"></span>
         <div class="tete__texte"><h2>Style &amp; Déco</h2><p>Assistant automatique</p></div>
         <button class="fermer" type="button" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
