@@ -1458,3 +1458,33 @@ main figcaption .guide-credit{opacity:1}
 @media (max-width:375px) and (hover:none) and (pointer:coarse){
   .heros .heros__actions:has(.btn-sms) .js-appel ~ .btn{padding-inline:4px;font-size:14.5px;gap:6px}
 }
+
+/* Menu à huit entrées : une seule ligne entre 1001 et 1279 px */
+@media (min-width:1001px) and (max-width:1279px){.tete .wrap{gap:12px}.tete .nav-principale{gap:12px}.nav-principale a{font-size:14px;white-space:nowrap}.tete__cta{gap:8px}.tete__cta .btn{white-space:nowrap;padding-left:11px;padding-right:11px}.tete__logo{flex-shrink:0}}
+@media (min-width:1001px) and (max-width:1099px){.tete__logo img{width:140px;height:54px}}
+/* Sous 1060 px, « Contact » est masqué : le bouton « Devis gratuit » mène au même endroit */
+@media (min-width:1001px) and (max-width:1059px){.nav-principale a[href*="#contact"]{display:none}}
+/* Page décoration : récit long, texte de lecture plus grand */
+.histoire{background:var(--pierre);border-radius:18px;padding:40px 44px;margin-bottom:72px}
+.histoire h3{margin:0 0 18px;font-size:clamp(24px, 2.6vw, 34px);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.histoire__texte{columns:2 380px;column-gap:48px}
+.histoire__texte p{margin:0 0 16px;color:var(--ardoise);font-size:19px;line-height:1.72}
+.recit--histoire .recit__texte{position:static}
+.recit--histoire .recit__num{font-size:16px}
+.recit--histoire .recit__texte h3{margin:0;font-size:clamp(24px, 2.4vw, 31px);letter-spacing:-.025em;line-height:1.17}
+.recit--histoire .recit__texte p{font-size:19px;line-height:1.72}
+.recit--histoire figcaption{font-size:15px}
+.recit--histoire .haut img{aspect-ratio:4/5}
+.recit__duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.recit__carte{background:var(--pierre);border-radius:18px;padding:36px 34px}
+.duo-decor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.carte-decor{background:var(--pierre);border-radius:18px;padding:36px 34px}
+.carte-decor h3{margin:0 0 6px;font-size:clamp(24px, 2.4vw, 30px);font-weight:800;letter-spacing:-.02em}
+.carte-decor dl{margin:0}
+.carte-decor dt{margin-top:18px;font-size:15px;font-weight:700;color:var(--orange-fonce)}
+.carte-decor dd{margin:4px 0 0;color:var(--ardoise);font-size:18px;line-height:1.6}
+.carte-decor p{margin:24px 0 0}
+#choisir .sec__tete p,#marmorino .sec__tete p,#papier-peint .sec__tete p{font-size:19px;line-height:1.7;max-width:58ch}
+@media (min-width:1001px){.recit--histoire .recit__etape{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}}
+@media (max-width:1000px){.recit__duo,.duo-decor{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.histoire,.recit__carte,.carte-decor{padding:26px 20px}.histoire__texte p,.recit--histoire .recit__texte p,#choisir .sec__tete p,#marmorino .sec__tete p,#papier-peint .sec__tete p{font-size:18px}}

@@ -167,7 +167,7 @@ test("pages : tout formulaire de devis propose l'ajout de photos", () => {
     .filter(({ html }) => html.includes('name="details"'));
   // Les 14 destinations historiques restent protégées avec la page sols et l'appartement.
   assert.deepEqual(forms.map(({file})=>file.replaceAll("\\","/")).sort(), [
-    "facade-saint-cyprien/index.html", "index.html", "peintre-saint-cyprien/index.html",
+    "facade-saint-cyprien/index.html", "index.html", "peintre-decorateur-saint-cyprien/index.html", "peintre-saint-cyprien/index.html",
     "peinture-interieure-perpignan/index.html", "perpignan.html", "ravalement-facade-perpignan/index.html",
     "realisations/index.html", "realisations/peinture-appartement-saint-cyprien/index.html",
     "realisations/peinture-express-local-commercial-saint-nazaire/index.html",

@@ -19,11 +19,11 @@ const locs=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 const canon=h=>h.match(/<link rel="canonical" href="(.*?)"/)?.[1];
 const indexables=[...pages].filter(([,h])=>!/<meta name="robots" content="[^"]*noindex/.test(h));
 test('sitemap exhaustif, directives, adresses et identifiants de toutes les pages',()=>{
- assert.equal(liste.length,29);
+ assert.equal(liste.length,30);
  assert.deepEqual([...pages.keys()].filter(k=>!indexables.some(([a])=>a===k)).sort(),exceptions);
  assert.deepEqual(locs.slice().sort(),indexables.map(([k])=>host+k).sort());
- assert.equal(locs.length,24);
- assert.equal(new Set(indexables.map(([,h])=>h.match(/<title>(.+?)<\/title>/)[1])).size,24);
+ assert.equal(locs.length,25);
+ assert.equal(new Set(indexables.map(([,h])=>h.match(/<title>(.+?)<\/title>/)[1])).size,25);
  for(const [k,h] of indexables){
   assert.equal(canon(h),host+k,k);
   assert.equal([...h.matchAll(/<link rel="canonical"/g)].length,1,k);
@@ -110,7 +110,7 @@ test('toutes les demandes avec détails ont un repli devis, tous les rappels rap
    assert.ok(!h.includes('/perpignan.html#contact'),k);
   }
  }
- assert.deepEqual([mixtes,rappels],[16,32]);
+ assert.deepEqual([mixtes,rappels],[17,34]);
  const appartement=pages.get('/realisations/peinture-appartement-saint-cyprien/');
  const formulaires=[...appartement.matchAll(/<form\b[\s\S]*?<\/form>/g)].map(([f])=>f);
  assert.equal(formulaires.length,2);

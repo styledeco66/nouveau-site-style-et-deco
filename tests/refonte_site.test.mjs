@@ -260,7 +260,7 @@ test("ancres : les liens #… d'une page mènent à un identifiant existant (et 
 });
 
 test("navigation : mêmes entrées sur toutes les pages, menu mobile affiché sous 1000 px", () => {
-  const labels = ["Services", "Réalisations", "Saint-Cyprien", "Perpignan", "Façades", "FAQ", "Contact"];
+  const labels = ["Services", "Réalisations", "Saint-Cyprien", "Décoration", "Perpignan", "Façades", "FAQ", "Contact"];
   for (const page of PAGES) {
     const html = read(page);
     const nav = html.match(/<nav class="nav-principale"[\s\S]*?<\/nav>/)[0];

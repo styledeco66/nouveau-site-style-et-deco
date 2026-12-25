@@ -25,11 +25,11 @@ test("dates civiles réelles, années bissextiles et changement d’année", () 
   for (const s of ["2027-01-01","2028-02-29","2026-12-17"]) assert.equal(dateCivile(s),true,s);
 });
 
-test("sitemap : 24 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
+test("sitemap : 25 adresses uniques, chacune avec sa date AAAA-MM-JJ (page intérieure dédiée aux annonces exclue, lot E02-L1)", () => {
   const xml = read("sitemap.xml");
   const entrees = [...xml.matchAll(/<loc>(https:\/\/styleetdeco\.fr\/[^<]*)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
-  assert.equal(entrees.length, 24);
-  assert.equal(new Set(entrees.map((e) => e[1])).size, 24, "adresses uniques");
+  assert.equal(entrees.length, 25);
+  assert.equal(new Set(entrees.map((e) => e[1])).size, 25, "adresses uniques");
   for (const [, url, date] of entrees) {
     assert.ok(dateCivile(date), `${url} : date`);
   }
