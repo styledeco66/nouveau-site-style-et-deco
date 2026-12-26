@@ -76,7 +76,8 @@ test("audience : le bouton de la politique de confidentialité enregistre puis a
 });
 
 test("audience : le script est présent une seule fois sur chaque page du site", () => {
-  const pages = readdirSync(SITE, { recursive: true }).filter((file) => file.endsWith(".html") && !/^google[0-9a-f]+\.html$/.test(file));
+  // La page privée « Messages » (réservée à l'entreprise) n'est pas mesurée.
+  const pages = readdirSync(SITE, { recursive: true }).filter((file) => file.endsWith(".html") && !/^(?:google[0-9a-f]+\.html|messages\/)/.test(file));
   for (const page of pages) {
     const html = readFileSync(path.join(SITE, page), "utf8");
     assert.equal(html.match(/assets\/js\/audience\.js\?v=/g)?.length, 1, page);

@@ -1,0 +1,9 @@
+{
+  "name": "styleetdeco-site",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@netlify/blobs": "^11.1.15"
+  }
+}

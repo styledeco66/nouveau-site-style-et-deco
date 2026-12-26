@@ -10,7 +10,8 @@ const root=fileURLToPath(new URL('../sitesite-template/',import.meta.url));
 const lire=p=>readFileSync(join(root,p),'utf8');
 const host='https://styleetdeco.fr';
 const url=f=>'/'+f.replace(/(^|\/)index\.html$/,'$1');
-const liste=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html')&&!/^google\w+\.html$/.test(f));
+// La page privée « Messages » (noindex, hors sitemap) n'est pas une page du site : voir tests/assistant.test.mjs.
+const liste=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html')&&!/^(?:google\w+\.html|messages\/)/.test(f));
 const pages=new Map(liste.map(f=>[url(f),lire(f)]));
 const ld=h=>[...h.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>JSON.parse(m[1])).flatMap(j=>j['@graph']||[j]);
 const exceptions=['/404.html','/lead-rate-limited.html','/merci-rappel.html','/merci.html','/peinture-interieure-perpignan/'];

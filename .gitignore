@@ -16,3 +16,4 @@ __pycache__/
 /docs/regularisation/
 /docs/signatures-email/
 /visuels-chantier/
+node_modules/
