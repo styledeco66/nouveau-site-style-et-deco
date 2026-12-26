@@ -1,6 +1,7 @@
 // Assistant du site : répond aux visiteurs avec Claude. Logique et limites dans netlify/lib/assistant-core.mjs.
 import Anthropic from "@anthropic-ai/sdk";
 import { getStore } from "@netlify/blobs";
+import { alerter } from "../lib/assistant-alertes.mjs";
 import { handleAssistant } from "../lib/assistant-core.mjs";
 import { magasinBlobs } from "../lib/assistant-store.mjs";
 
@@ -15,6 +16,8 @@ export default (request, context) =>
     ip: context?.ip,
     magasin: magasinBlobs(getStore, context?.deploy),
     creerClient,
+    // L'alerte part pendant que Claude répond ; waitUntil la laisse finir si elle est plus lente.
+    prevenir: (magasin, maintenant) => { const envoi = alerter(magasin, { maintenant }); context?.waitUntil?.(envoi); },
   });
 
 export const config = {

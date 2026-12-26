@@ -9,6 +9,8 @@
   <meta name="theme-color" content="#0B2341">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-180.png">
+  <link rel="manifest" href="/messages/app.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Messages">
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /* Page autonome : aucun style du site, pour éviter les noms en commun. */
@@ -75,6 +77,10 @@
         <p><strong id="depense"></strong><span>dépensé ce mois (estimation)</span></p>
         <button class="bouton bouton--nuit" type="button" id="interrupteur"></button>
       </div>
+      <div class="carte etat" id="alertes" hidden>
+        <p><strong id="alertes-etat"></strong><span id="alertes-aide" role="status"></span></p>
+        <button class="bouton bouton--nuit" type="button" id="alertes-bouton"></button>
+      </div>
       <div class="filtres">
         <button type="button" data-filtre="tous" aria-pressed="true">Toutes</button>
         <button type="button" data-filtre="nouveau" aria-pressed="false">Nouvelles</button>
@@ -94,6 +100,6 @@
       </div>
     </div>
   </main>
-  <script src="/assets/js/messages.js?v=6c6ea5a133"></script>
+  <script src="/assets/js/messages.js?v=3d6c33d3df"></script>
 </body>
 </html>

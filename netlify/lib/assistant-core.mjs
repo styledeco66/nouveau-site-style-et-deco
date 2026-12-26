@@ -199,7 +199,7 @@ const demander = async (client, historique, systeme, redemander) => {
 };
 
 export const handleAssistant = async (request, deps) => {
-  const { env, deploy, geo, ip, magasin, creerClient, maintenant = () => new Date() } = deps;
+  const { env, deploy, geo, ip, magasin, creerClient, maintenant = () => new Date(), prevenir } = deps;
   const production = deploy?.context === "production";
   const limites = limitesPour(deploy);
   // Nom propre à l'assistant : Netlify peut fournir de lui-même ANTHROPIC_API_KEY (payé en crédits Netlify), qu'on n'utilise pas.
@@ -318,6 +318,9 @@ export const handleAssistant = async (request, deps) => {
 
   // Un « Non merci » à la proposition : elle reviendra plus tard que s'il avait encore des questions.
   const refus = conversation?.offres && conversation.offreAu === deja ? texte === CHOIX_OFFRE[1] : Boolean(conversation?.refus);
+
+  // Première question d'une conversation : l'entreprise est prévenue, sans faire attendre le visiteur.
+  if (!conversation) prevenir?.(magasin, quand);
 
   let resultat;
   try {
