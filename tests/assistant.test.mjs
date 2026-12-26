@@ -25,8 +25,11 @@ const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"
   JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, etape });
 
 // Client Claude factice : garde les demandes reçues, répond ce qu'on lui dit (une suite de réponses possible).
-const faux = (reponse = {}) => {
+// `ensemble` : dès la troisième, les réponses attendent que ce nombre de demandes soit atteint, comme de vrais appels simultanés.
+const faux = (reponse = {}, { ensemble = 0 } = {}) => {
   const demandes = [];
+  let ouvrir;
+  const tousLa = new Promise((suite) => { ouvrir = suite; });
   return {
     demandes,
     creerClient: () => ({
@@ -35,6 +38,8 @@ const faux = (reponse = {}) => {
           create: async (parametres) => {
             demandes.push(structuredClone(parametres));
             const r = Array.isArray(reponse) ? reponse[demandes.length - 1] ?? reponse.at(-1) : reponse;
+            if (demandes.length === ensemble) ouvrir();
+            if (ensemble && demandes.length > 2) await tousLa;
             if (r.erreur) throw Object.assign(new Error("panne"), r.erreur === "delai" ? {} : { status: 529 });
             return {
               stop_reason: r.stop_reason ?? "end_turn",
@@ -211,7 +216,7 @@ test("assistant : une réponse illisible est redemandée une fois, et les deux a
   assert.equal(juste.claude.demandes.length, 2);
 
   // Deux visiteurs en même temps : chaque second appel doit réserver sa place, le plafond n'est pas dépassé.
-  const ensemble = monde({ claude: faux([{}, {}, { texte: "{" }]) });
+  const ensemble = monde({ claude: faux([{}, {}, { texte: "{" }], { ensemble: 4 }) });
   const premiers = [await dire(ensemble.deps, "Bonjour", { visiteur: "visiteur-0001" }), await dire(ensemble.deps, "Bonjour", { visiteur: "visiteur-0002" })];
   await ensemble.magasin.ecrire(clesDuJour(LUNDI).mois, { cout: LIMITES.budgetMois - 2.5 * COUT_MAX });
   await Promise.all(premiers.map((p, i) => dire(ensemble.deps, "Et à Elne ?", { visiteur: `visiteur-000${i + 1}`, conversationId: p.conversationId })));

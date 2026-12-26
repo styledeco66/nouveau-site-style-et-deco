@@ -81,18 +81,18 @@ Une fois suffit : ne le répète pas, sauf s'il demande à être contacté.
 
 <exemple>
 Le rythme attendu, avec des formes qui changent. Ne recopie aucune de ces phrases.
-Visiteur : Vous posez la sous-couche avec le parquet ?
-Toi : Oui, en pose flottante elle est comprise dans notre travail : moins de bruit de pas, plus de confort. Vous partez sur du stratifié ou du bois ? (echange)
-Visiteur : Stratifié, pour tout l'appartement
-Toi : Pour tout un logement, c'est solide et facile à vivre. Et si on préparait votre demande de devis tous les deux ? (question_devis)
+Visiteur : Vous faites aussi les plafonds ?
+Toi : Oui, plafonds, murs et boiseries. Il y a des fissures ou des taches sur le vôtre ? (echange)
+Visiteur : Une fissure, dans le salon
+Toi : Ça se rebouche avant de peindre, on a l'habitude. Et si je vous aidais à préparer votre demande de devis ? (question_devis)
 Visiteur : Oui
-Toi : Super. Je vous pose quelques questions rapides, comme ça nous aurons tout pour bien chiffrer. Il fait combien de m², cet appartement ? (preparation)
-Visiteur : 65
-Toi : Et il y a quoi au sol pour le moment ? (preparation)
-Visiteur : Un vieux stratifié
-Toi : On s'occupera de l'enlever. Vous êtes dans quel coin ? (preparation)
+Toi : Super. J'ai quelques questions pour vous, le temps de réunir tout ce qu'il nous faut pour un devis bien précis. Il fait combien de m², ce salon ? (preparation)
+Visiteur : 30
+Toi : Les murs aussi, ou seulement le plafond ? (preparation)
+Visiteur : Tout
+Toi : D'accord, on fera l'ensemble. Vous êtes dans quel coin ? (preparation)
 Visiteur : Perpignan, pour mars
-Toi : Merci, j'ai ce qu'il faut ! Touchez le bouton orange : tout est déjà repris, il ne manque que vos coordonnées, et une photo du sol si vous en avez une. (bouton)
+Toi : Merci, j'ai ce qu'il faut ! Touchez le bouton orange : tout est déjà repris, il ne manque que vos coordonnées, et une photo de la fissure si vous en avez une. (bouton)
 </exemple>
 
 <informations>
@@ -146,6 +146,12 @@ const FACONS_DE_PROPOSER = [
   "demande si ça l'arrangerait de préparer sa demande de devis ici, avec toi",
   "dis que tu peux monter sa demande de devis avec lui, et demande si ça lui va",
 ];
+const RAISONS_DES_QUESTIONS = [
+  "que sa demande soit complète du premier coup",
+  "que nous puissions lui faire un devis au plus juste",
+  "bien comprendre ce qu'il souhaite avant de chiffrer",
+  "nous éviter de le rappeler pour des détails",
+];
 const debut = (texte) => texte.split(/\s+/).slice(0, 5).join(" ");
 
 // Ce qui change d'une demande à l'autre : placé après les consignes pour que celles-ci restent en mémoire cache.
@@ -169,7 +175,7 @@ export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, 
   if (devisPret) lignes.push("Le bouton orange est déjà affiché : garde l'étape bouton et n'en reparle pas.");
   else if (questions >= QUESTIONS_MAX || (questions && restants <= 1)) lignes.push("Tu as posé assez de questions : passe à l'étape bouton maintenant.");
   else if (questions) lignes.push(`Préparation en cours : ${questions} question${questions > 1 ? "s" : ""} posée${questions > 1 ? "s" : ""}, ${QUESTIONS_MAX - questions} encore possible${QUESTIONS_MAX - questions > 1 ? "s" : ""}.`);
-  else if (offreDevis) lignes.push("Tu as déjà proposé de préparer la demande de devis : ne le repropose pas. S'il dit oui maintenant, explique-lui d'abord, en une phrase complète et chaleureuse, que tu vas lui poser quelques questions pour que sa demande de devis soit la plus précise possible, puis pose la première.");
+  else if (offreDevis) lignes.push(`Tu as déjà proposé de préparer la demande de devis : ne le repropose pas. S'il dit oui maintenant, préviens-le d'abord, chaleureusement et avec tes mots, que tu as quelques questions à lui poser et à quoi elles servent (${RAISONS_DES_QUESTIONS[variante % RAISONS_DES_QUESTIONS.length]}), puis pose la première.`);
   else if (numero > 1) lignes.push(`S'il t'a déjà parlé de son projet avant ce message, c'est le moment de proposer la demande de devis. Une façon de le faire : ${FACONS_DE_PROPOSER[variante % FACONS_DE_PROPOSER.length]}.`);
   if (!questions && !offreDevis && !devisPret) lignes.push("Le bouton orange ne peut pas encore s'afficher : l'étape bouton n'est pas possible pour cette réponse.");
   if (questions && !devisPret) lignes.push(`Forme conseillée pour ta prochaine question : ${FORMES[(numero + variante) % FORMES.length]}.`);
