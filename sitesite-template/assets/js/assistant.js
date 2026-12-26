@@ -16,6 +16,7 @@
   // Proposé par le serveur après la question du devis : ouvre le formulaire déjà rempli, sans autre échange.
   const PASSER_AU_DEVIS = "Passer au devis";
   const ATTENTE_DEVIS = "sd-assistant-devis";
+  const ARRIVEE = "sd-assistant-arrivee"; // la bulle a déjà fait son arrivée pendant cette visite
   // Résumé montré au visiteur, puis recopié dans la demande de devis à sa demande.
   // Le champ « a_preciser » du serveur n'en fait pas partie : il n'est lu que par l'entreprise.
   const PROJET = [["travaux", "Travaux"], ["lieu", "Pièces ou zone"], ["commune", "Commune"], ["surface", "Surface"], ["etat", "État"], ["finition", "Finition ou couleur"], ["echeance", "Échéance"]];
@@ -63,6 +64,7 @@
 
   const etroit = window.matchMedia("(max-width: 720px)");
   const tactile = window.matchMedia("(pointer: coarse)");
+  const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
   const appareil = () => (etroit.matches ? "telephone" : tactile.matches ? "tablette" : "ordinateur");
 
   const STYLE = `
@@ -480,16 +482,40 @@
   };
 
   // La bulle ne cache jamais un bouton, un encart de consentement ni un formulaire du site.
-  let hautPasse = false, formulaireVisible = false, programme = false;
+  let defile = false, formulaireVisible = false, programme = false;
   const placer = () => {
     programme = false;
     if (!panneau.hidden) return;
     const gene = document.querySelector(".ads-consent:not([hidden]), .clarity-consent:not([hidden]), .menu-mobile:not([hidden]), dialog[open]");
-    const cache = !hautPasse || Boolean(gene) || (etroit.matches && (formulaireVisible || Boolean(document.activeElement?.closest?.("form, #metre"))));
+    const cache = !defile || Boolean(gene) || (etroit.matches && ((formulaireVisible && !enArrivee && !aArriver()) || Boolean(document.activeElement?.closest?.("form, #metre"))));
+    const apparait = !cache && lanceur.classList.contains("est-cache");
     lanceur.classList.toggle("est-cache", cache);
     const bloc = document.querySelector(etroit.matches ? ".barre-mobile.is-on:not(.is-away)" : ".flottant.is-on");
     const hauteur = bloc && bloc.offsetParent !== undefined ? bloc.offsetHeight : 0;
     hote.style.setProperty("--decalage", hauteur ? `${hauteur + (etroit.matches ? 0 : 12)}px` : "env(safe-area-inset-bottom, 0px)");
+    if (cache) vol?.cancel();
+    else if (apparait) arriver();
+  };
+  let vol = null, enArrivee = false;
+  const aArriver = () => !lire("sessionStorage", ARRIVEE) && !etat.messages.length && Boolean(lanceur.animate) && !calme.matches;
+  // Une fois par visite : la bulle se dessine au milieu de l'écran, grossit, puis file prendre sa place en bas à droite.
+  // Seul le bouton bouge : rien ne se décale dans la page, et il reste utilisable pendant le mouvement.
+  // Si un formulaire est à l'écran d'un téléphone, elle lui laisse la place peu après s'être rangée.
+  const arriver = () => {
+    if (enArrivee || !aArriver()) return;
+    enArrivee = true;
+    window.setTimeout(() => { enArrivee = false; replacer(); }, 4000);
+    ecrire("sessionStorage", ARRIVEE, 1);
+    const x = window.innerWidth / 2 - (lanceur.offsetLeft + lanceur.offsetWidth / 2);
+    const y = window.innerHeight / 2 - (lanceur.offsetTop + lanceur.offsetHeight / 2);
+    const taille = etroit.matches ? 1.6 : 1.9;
+    const milieu = (echelle) => `translate(${x}px, ${y}px) scale(${echelle})`;
+    vol = lanceur.animate([
+      { opacity: 0, transform: milieu(0.7), easing: "cubic-bezier(.2,.8,.2,1)" },
+      { opacity: 1, transform: milieu(taille), offset: 0.42, easing: "linear" },
+      { opacity: 1, transform: milieu(taille), offset: 0.55, easing: "cubic-bezier(.6,0,.2,1)" },
+      { opacity: 1, transform: "none" },
+    ], { duration: 1300 });
   };
   const replacer = () => { if (!programme) { programme = true; window.requestAnimationFrame(placer); } };
 
@@ -575,11 +601,10 @@
     rafraichir();
     document.body.append(hote);
 
-    // Comme les boutons du site, la bulle apparaît une fois le haut de page passé.
-    const haut = document.querySelector(".heros, .entete-page");
-    if (haut && window.IntersectionObserver) {
-      new IntersectionObserver((entrees) => { hautPasse = !entrees[0].isIntersecting; replacer(); }).observe(haut);
-    } else hautPasse = true;
+    // La bulle apparaît au premier défilement, puis reste en place.
+    const partir = () => { defile = true; replacer(); };
+    if (window.scrollY > 0) partir();
+    else window.addEventListener("scroll", partir, { once: true, passive: true });
     if (window.IntersectionObserver) {
       const vus = new Set();
       const observateur = new IntersectionObserver((entrees) => {

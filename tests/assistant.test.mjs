@@ -510,6 +510,15 @@ test("pages : la bulle est sur les pages publiques, une seule fois, et la page p
   assert.match(readFileSync(path.join(SITE, "legal/politique-confidentialite.html"), "utf8"), /id="assistant"/);
 });
 
+test("bulle : son arrivée se joue une fois par visite, au premier défilement, sans décaler la page ni gêner qui réduit les animations", () => {
+  const bulle = readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8");
+  assert.match(bulle, /addEventListener\("scroll", partir, \{ once: true, passive: true \}\)/);
+  assert.match(bulle, /const aArriver = \(\) => !lire\("sessionStorage", ARRIVEE\) && !etat\.messages\.length && .+ && !calme\.matches;/);
+  const images = bulle.slice(bulle.indexOf("vol = lanceur.animate(["), bulle.indexOf("], { duration: 1300 })"));
+  assert.match(images, /transform: "none"/);
+  assert.doesNotMatch(images, /width|height:|margin|top:|left:/); // seulement transparence et mouvement
+});
+
 test("pages : aucun texte de visiteur n'est inséré comme du code", () => {
   const messages = readFileSync(path.join(SITE, "assets/js/messages.js"), "utf8");
   assert.doesNotMatch(messages, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
