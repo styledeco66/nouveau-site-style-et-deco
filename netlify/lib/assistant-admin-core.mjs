@@ -40,7 +40,7 @@ const EXEMPLES = [
       { r: "v", t: "Bonjour, vous posez du papier peint à Argelès ?", h: "2026-12-24T09:15:00.000Z" },
       { r: "a", t: "Oui, nous posons et déposons du papier peint, et Argelès-sur-Mer fait partie de nos communes. S'agit-il d'une pièce ou de tout le logement ?", h: "2026-12-24T09:15:08.000Z" },
       { r: "v", t: "Juste le salon", h: "2026-12-24T09:17:00.000Z" },
-      { r: "a", t: "Très bien, un salon à Argelès. Voulez-vous que je prépare votre demande de devis ? Il ne vous restera qu'à ajouter vos coordonnées.", h: "2026-12-24T09:17:09.000Z" },
+      { r: "a", t: "Très bien, un salon à Argelès. Si vous le souhaitez, nous pouvons remplir ensemble votre demande de devis.", h: "2026-12-24T09:17:09.000Z" },
     ],
   },
   {

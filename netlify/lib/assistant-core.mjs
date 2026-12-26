@@ -134,7 +134,7 @@ const simple = (reponse) => ({ reponse, choix: [], projet: {}, devisPret: false 
 const reponseExemple = (texte) => {
   if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
     return mettreAuPropre({
-      reponse: "Très bien. Je remplis votre demande de devis ? Il ne vous restera que vos coordonnées.",
+      reponse: "Si vous le souhaitez, nous pouvons remplir ensemble votre demande de devis. Vous ajouterez vos coordonnées et, si vous voulez, des photos.",
       choix: ["J'ai une question"],
       projet: { travaux: "Peinture intérieure", lieu: "Salon", commune: "Saint-Cyprien" },
       devis_pret: true,

@@ -100,7 +100,7 @@
     .idees button:hover{box-shadow:inset 0 0 0 1.5px #F2611D;background:#FFF1EA}
     .projet{flex:none;padding:12px 14px;border-radius:14px;background:#FFF9F6;box-shadow:inset 0 0 0 1.5px #F2611D;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
     .projet h3{margin-bottom:2px;font-size:14.5px;font-weight:800;color:#0B2341}
-    .projet .resume{color:#55627A}
+    .projet .resume{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#55627A}
     .projet button{width:100%;min-height:44px;margin-top:10px;border-radius:10px;background:#C9480E;color:#fff;font-weight:800;font-size:14.5px}
     .bas{border-top:1px solid #DCE3EC;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
     .reste{margin-bottom:8px;font-size:13px;font-weight:700;color:#B43D08;text-align:center}
@@ -159,11 +159,12 @@
     fil.querySelectorAll(".idees, .projet").forEach((e) => e.remove());
     if (etat.pret) {
       const carte = el("div", "projet");
-      const resume = PROJET.map(([champ]) => etat.projet[champ]).filter(Boolean).join(" · ");
-      const bouton = el("button", "", "Remplir ma demande de devis");
+      // L'essentiel seulement : le détail se relit dans le formulaire.
+      const resume = [etat.projet.travaux, etat.projet.commune].filter(Boolean).join(" · ");
+      const bouton = el("button", "", "Remplir ensemble ma demande");
       bouton.type = "button";
       bouton.addEventListener("click", preparer);
-      carte.append(el("h3", "", "Votre demande est prête"), el("p", "resume", resume), bouton);
+      carte.append(el("h3", "", "Votre demande de devis"), el("p", "resume", resume), bouton);
       fil.append(carte);
     }
     const choix = etat.fini ? [] : etat.messages.length ? etat.choix : [...SUGGESTIONS, AUTRE];
@@ -201,7 +202,7 @@
         ville.dispatchEvent(new Event("input", { bubbles: true }));
       }
       if (!form.querySelector(".sd-rempli")) {
-        const note = el("p", "sd-rempli seulement-devis", "Votre projet est rempli. Il ne reste que vos coordonnées.");
+        const note = el("p", "sd-rempli seulement-devis", "Nous avons repris ce que vous nous avez dit. Relisez, ajoutez vos coordonnées et, si vous le souhaitez, des photos.");
         note.style.cssText = "margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#FFF1EA;color:#8F2F05;font-weight:700;font-size:14px;line-height:1.4";
         form.prepend(note);
       }
