@@ -115,7 +115,7 @@ test("assistant : la réponse rend des choix bornés et un résumé du projet, g
   const claude = faux({ suite: [
     { reponse: "Très bien. Dans quelle commune ?", choix: ["Elne", "Elne", "  ", "Perpignan", "Saleilles", "Toulouges", "x".repeat(90)], projet: { travaux: "Peinture intérieure", lieu: "Salon" } },
     { reponse: "Dans quel état sont les murs ?", choix: [], projet: { travaux: "Peinture intérieure", commune: "Elne" }, devis_pret: true },
-    { reponse: "Voulez-vous que nous remplissions la demande ?", choix: [], projet: { etat: "Murs abîmés", surface: "à voir sur place" }, devis_pret: true },
+    { reponse: "Voulez-vous que nous remplissions la demande ?", choix: [], projet: { etat: "Murs abîmés", surface: "à voir sur place", echeance: "Au printemps" }, devis_pret: true },
     { reponse: "Pas de souci.", choix: [], projet: {} },
   ] });
   const { deps, magasin } = monde({ claude });
@@ -136,14 +136,17 @@ test("assistant : la réponse rend des choix bornés et un résumé du projet, g
 });
 
 test("assistant : la demande de devis n'est proposée qu'une fois le projet décrit", () => {
-  const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan" };
+  const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan", finition: "Stratifié clair" };
   assert.equal(devisPossible(complet, 1), false);
   assert.equal(devisPossible(complet, 2), false);
   assert.equal(devisPossible(complet, 3), true);
   for (const champ of ESSENTIEL) assert.equal(devisPossible({ ...complet, [champ]: "" }, 4), false, champ);
-  assert.equal(devisPossible({ travaux: "Parquet" }, 6), true);
+  assert.equal(devisPossible({ ...complet, finition: "" }, 4), false);
+  assert.equal(devisPossible({ ...complet, finition: "", echeance: "En février" }, 4), true);
+  assert.equal(devisPossible({ travaux: "Parquet" }, 6), false);
+  assert.equal(devisPossible({ travaux: "Parquet" }, 7), true);
   assert.equal(devisPossible({}, 9), false);
-  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune\. Trop tôt/);
+  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\. Trop tôt/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\.$/m);
 });
 

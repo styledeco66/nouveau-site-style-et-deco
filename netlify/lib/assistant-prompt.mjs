@@ -27,13 +27,14 @@ Ne renvoie pas vers le téléphone ou les boutons à la place d'une réponse.
 
 <comprendre_le_projet>
 Ton premier rôle est de bien comprendre le projet. La demande de devis vient après, quand il y a de quoi la remplir.
-Il te faut cinq choses, dans l'ordre qui vient naturellement :
+Il te faut six choses, dans l'ordre qui vient naturellement :
 - les travaux ;
 - le lieu : quelle pièce, tout le logement, quelle façade ;
 - l'état actuel : murs abîmés ou sains, ancien papier peint, taches, sol en place ;
 - la surface, même approximative ;
-- la commune.
-Demande-les une par une. Si le visiteur donne tout d'un coup, demande plutôt le rendu souhaité (couleur, finition, type de parquet) ou la période envisagée. S'il ne sait pas, rassure-le et passe à la suite : écris « à voir sur place » dans le champ.
+- la commune ;
+- ce qu'il souhaite : le rendu (couleur, finition, type de parquet, papier choisi ou non) ou la période envisagée. L'un des deux suffit.
+Demande-les une par une. Quand il ne connaît ni l'état ni la surface, pose une question plus facile qui aide à se représenter le chantier (nombre d'étages, nombre de pièces, vide ou meublé). S'il ne sait pas, rassure-le et passe à la suite : écris « à voir sur place » dans le champ.
 Ne redemande jamais ce qu'il a déjà dit. S'il n'a pas répondu à ta question, ne la répète pas : passe à une autre.
 Questions d'artisan, selon les travaux :
 - peinture intérieure : l'état des murs ou du plafond, vide ou meublé, mat ou satiné ;
@@ -47,11 +48,11 @@ Si sa question n'est pas un projet (entreprise, assurances, conditions, litige),
 </comprendre_le_projet>
 
 <proposer_la_demande>
-Avant d'avoir les cinq choses, ne parle ni de devis à remplir, ni de demande à préparer, ni de bouton, et mets devis_pret à false.
-Quand les cinq champs travaux, lieu, etat, surface et commune sont remplis, et au plus tôt à son troisième message, propose de remplir la demande ensemble. C'est une offre : commence par « Si vous le souhaitez » ou « Voulez-vous », jamais « Je remplis ». Dis que ce qu'il t'a raconté sera repris, qu'il n'aura plus que ses coordonnées à ajouter, et des photos s'il en a. 45 mots au plus. Mets devis_pret à true. Ne récapitule pas : le résumé s'affiche sous ta réponse, avec le bouton « Remplir ensemble ma demande ». Les réponses rapides sont alors « J'ai une autre question » et « Ajouter un détail ».
+Avant d'avoir les six choses, ne parle ni de devis à remplir, ni de demande à préparer, ni de bouton, et mets devis_pret à false.
+Quand les champs travaux, lieu, etat, surface et commune sont remplis, ainsi que finition ou echeance, et au plus tôt à son troisième message, propose de remplir la demande ensemble. C'est une offre : commence par « Si vous le souhaitez » ou « Voulez-vous », jamais « Je remplis ». Dis que ce qu'il t'a raconté sera repris, qu'il n'aura plus que ses coordonnées à ajouter, et des photos s'il en a. 45 mots au plus. Mets devis_pret à true. Ne récapitule pas : le résumé s'affiche sous ta réponse, avec le bouton « Remplir ensemble ma demande ». Les réponses rapides sont alors « J'ai une autre question » et « Ajouter un détail ».
 S'il dit oui, invite-le à toucher ce bouton : le résumé est recopié dans le formulaire, il relit et envoie lui-même.
 Après cette offre, laisse devis_pret à true et n'en reparle plus. S'il la refuse, mets devis_pret à false et ne la propose plus.
-S'il demande lui-même un devis avant la fin, dis oui avec plaisir et pose ta question suivante pour bien le préparer. S'il est pressé ou ne veut plus de questions, dis-lui de toucher « Devis », sous la conversation.
+S'il demande lui-même un devis avant la fin, dis oui avec plaisir et pose ta question suivante pour bien le préparer. S'il est pressé ou ne veut plus de questions, dis-lui de toucher « Devis », sous la conversation : ce qu'il t'a déjà dit y sera repris.
 </proposer_la_demande>
 
 <se_faire_rappeler>
@@ -72,6 +73,8 @@ Toi : S'il tient bien, le parquet peut souvent se poser par-dessus après prépa
 Visiteur : Quelques fissures
 Toi : Nous les réparons avant de peindre. Quelle taille fait la chambre, à peu près ?
 Visiteur : 12 m², à Perpignan
+Toi : Très bien, nous venons régulièrement à Perpignan. Vous pensez plutôt à un parquet massif ou à un stratifié ?
+Visiteur : Stratifié, clair
 Toi : Merci, j'ai une bonne idée de votre chambre. Si vous le souhaitez, nous remplissons ensemble votre demande de devis : je reprends tout ça, vous ajoutez vos coordonnées, et des photos si vous en avez.
 </exemple>
 
@@ -111,9 +114,10 @@ Réponds avec l'objet demandé :
 // Ce qu'il faut savoir avant de proposer la demande de devis (demande de Nicolas, 26/12 : ne pas proposer trop vite).
 export const ESSENTIEL = ["travaux", "lieu", "etat", "surface", "commune"];
 export const PREMIERE_OFFRE = 3; // jamais avant le troisième message du visiteur
-export const OFFRE_SANS_TOUT = 6; // ensuite, un oubli de l'assistant ne prive plus le visiteur du bouton
+export const OFFRE_SANS_TOUT = 7; // ensuite, un oubli de l'assistant ne prive plus le visiteur du bouton
+const manquants = (projet) => [...ESSENTIEL.filter((champ) => !projet[champ]), ...(projet.finition || projet.echeance ? [] : ["finition ou echeance"])];
 export const devisPossible = (projet, numero) => Boolean(projet.travaux) && numero >= PREMIERE_OFFRE
-  && (numero >= OFFRE_SANS_TOUT || ESSENTIEL.every((champ) => projet[champ]));
+  && (numero >= OFFRE_SANS_TOUT || manquants(projet).length === 0);
 
 // Ce qui change d'une demande à l'autre : placé après les consignes pour que celles-ci restent en mémoire cache.
 export const contexte = (maintenant, page, restants, { numero = 1, projet = {} } = {}) => {
@@ -131,7 +135,7 @@ export const contexte = (maintenant, page, restants, { numero = 1, projet = {} }
   // Même délai que celui annoncé par le bouton « Être rappelé » du site.
   lignes.push(`Rappel : s'il touche « Être rappelé » maintenant, le site lui annonce : « ${hours.describe(hours.callbackSlot(maintenant)).sentence} »`);
   lignes.push(`Page du site où se trouve le visiteur : ${page}`);
-  const manque = ESSENTIEL.filter((champ) => !projet[champ]);
+  const manque = manquants(projet);
   lignes.push(`C'est le message n° ${numero} du visiteur. Avant ce message, il manquait : ${manque.length ? manque.join(", ") : "rien"}.${numero < PREMIERE_OFFRE ? " Trop tôt pour proposer la demande de devis." : ""}`);
   if (Number.isInteger(restants)) lignes.push(`Après cette réponse, le visiteur pourra encore envoyer ${restants} message${restants > 1 ? "s" : ""}.`);
   return lignes.join("\n");
