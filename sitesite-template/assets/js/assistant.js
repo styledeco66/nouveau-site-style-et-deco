@@ -8,9 +8,9 @@
   const NUMERO = "06 50 75 62 42";
   const MAX = 1000;
   const ACCUEIL = "Bonjour et bienvenue ! Je suis l'assistant de Style & Déco. Une question sur l'entreprise, ou un projet chez vous ? Dites-moi, je suis là pour vous aider.";
-  const SUGGESTIONS = ["Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor", "Refaire un sol"];
+  const SUGGESTIONS = ["Refaire un sol", "Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor"];
   // Pour qui veut seulement se renseigner : quelques questions toutes prêtes, affichées sans appel au serveur.
-  const ENTREPRISE = "Une question sur l'entreprise";
+  const ENTREPRISE = "Question sur l'entreprise";
   const REPONSE_ENTREPRISE = "Bien sûr. Que voulez-vous savoir ? Vous pouvez aussi écrire votre question.";
   const QUESTIONS_ENTREPRISE = ["Où intervenez-vous ?", "Êtes-vous assurés ?", "Que disent vos clients ?", "Quels sont vos délais ?", "Comment se passe un devis ?"];
   const ATTENTE_DEVIS = "sd-assistant-devis";
@@ -458,7 +458,8 @@
     voile.hidden = false;
     lanceur.setAttribute("aria-expanded", "true");
     lanceur.classList.add("est-cache");
-    defiler();
+    if (etat.messages.length) defiler();
+    else fil.scrollTop = 0; // à la première ouverture, l'accueil se lit depuis le début
     (etroit.matches || etat.fini ? racine.querySelector(".fermer") : saisie).focus({ preventScroll: true });
     if (!ouvertMesure) { ouvertMesure = true; mesurer("assistant-ouvert"); }
   };
