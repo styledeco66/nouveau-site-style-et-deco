@@ -156,6 +156,8 @@ test("assistant : le message d'accueil présente l'assistant, et Claude connaît
   assert.match(accueil, /question sur l'entreprise, ou un projet/);
   assert.ok(CONSIGNES.includes(`« ${accueil} »`));
   assert.match(CONSIGNES, /Ne lui demande pas ce qu'il veut rénover/);
+  assert.match(CONSIGNES, /Ne dis jamais que tu ne peux parler que de travaux/);
+  assert.doesNotMatch(CONSIGNES, /ne peux aider que sur ce sujet/);
 });
 
 test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible donne une phrase de secours", async () => {
