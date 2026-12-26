@@ -7,7 +7,7 @@
   const TELEPHONE = "+33650756242";
   const NUMERO = "06 50 75 62 42";
   const MAX = 1000;
-  const ACCUEIL = "Bonjour ! Peinture, façade, sol ou décoration : quel est votre projet ?";
+  const ACCUEIL = "Bonjour et bienvenue ! Je suis l'assistant de Style & Déco. Je réponds à vos questions et je vous aide à préparer votre projet. Que souhaitez-vous faire ?";
   const SUGGESTIONS = ["Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor", "Refaire un sol"];
   const AUTRE = "Une autre question";
   const ATTENTE_DEVIS = "sd-assistant-devis";

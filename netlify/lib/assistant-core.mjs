@@ -3,7 +3,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import { countryOf } from "./lead-geo.mjs";
-import { CONSIGNES, contexte } from "./assistant-prompt.mjs";
+import { CONSIGNES, contexte, devisPossible } from "./assistant-prompt.mjs";
 
 export const LIMITES = {
   messagesParVisiteur: 10, // par jour et par navigateur ; aussi la longueur maximale d'une conversation
@@ -307,7 +307,7 @@ export const handleAssistant = async (request, deps) => {
   try {
     resultat = essai
       ? { ...reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page, restants), reserver);
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants, { numero: deja + 1, projet: conversation?.projet }), reserver);
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.
@@ -326,7 +326,8 @@ export const handleAssistant = async (request, deps) => {
   if (reserve) await compter(resultat.cout - reserve);
   // Un champ déjà connu reste, tant que le visiteur ne l'a pas changé.
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, resultat.projet[champ] || conversation?.projet?.[champ] || ""]));
-  const devisPret = Boolean((resultat.devisPret || conversation?.devisPret) && projet.travaux);
+  // La consigne ne suffit pas : le bouton n'apparaît que si le projet est vraiment décrit.
+  const devisPret = resultat.devisPret && devisPossible(projet, deja + 1);
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
     { r: "a", t: resultat.reponse, h: maintenant().toISOString() },

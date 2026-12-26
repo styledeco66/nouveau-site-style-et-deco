@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
 import { CHAMPS_PROJET, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
-import { CONSIGNES, contexte } from "../netlify/lib/assistant-prompt.mjs";
+import { CONSIGNES, contexte, devisPossible, ESSENTIEL } from "../netlify/lib/assistant-prompt.mjs";
 import { SAVOIR } from "../netlify/lib/assistant-savoir.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
 
@@ -114,21 +114,43 @@ test("assistant : la demande à Claude utilise Sonnet en effort moyen, sans rég
 test("assistant : la réponse rend des choix bornés et un résumé du projet, gardé d'un message à l'autre", async () => {
   const claude = faux({ suite: [
     { reponse: "Très bien. Dans quelle commune ?", choix: ["Elne", "Elne", "  ", "Perpignan", "Saleilles", "Toulouges", "x".repeat(90)], projet: { travaux: "Peinture intérieure", lieu: "Salon" } },
-    { reponse: "Je peux préparer votre demande.", choix: [], projet: { travaux: "Peinture intérieure", commune: "Elne" }, devis_pret: true },
-    { reponse: "Oui, nous posons aussi le papier peint.", choix: ["J'ai fini"], projet: {} },
+    { reponse: "Dans quel état sont les murs ?", choix: [], projet: { travaux: "Peinture intérieure", commune: "Elne" }, devis_pret: true },
+    { reponse: "Voulez-vous que nous remplissions la demande ?", choix: [], projet: { etat: "Murs abîmés", surface: "à voir sur place" }, devis_pret: true },
+    { reponse: "Pas de souci.", choix: [], projet: {} },
   ] });
   const { deps, magasin } = monde({ claude });
   const un = await dire(deps, "Je veux repeindre mon salon");
   assert.deepEqual(un.choix, ["Elne", "Perpignan", "Saleilles", "Toulouges"]);
   assert.equal(un.devisPret, false);
   const deux = await dire(deps, "Elne", { conversationId: un.conversationId });
-  assert.deepEqual([deux.devisPret, deux.projet.travaux, deux.projet.lieu, deux.projet.commune], [true, "Peinture intérieure", "Salon", "Elne"]);
-  const trois = await dire(deps, "Et le papier peint ?", { conversationId: un.conversationId });
+  assert.deepEqual([deux.devisPret, deux.projet.travaux, deux.projet.lieu, deux.projet.commune], [false, "Peinture intérieure", "Salon", "Elne"]);
+  const trois = await dire(deps, "Abîmés, je ne connais pas la surface", { conversationId: un.conversationId });
   assert.deepEqual([trois.devisPret, trois.projet.commune], [true, "Elne"]);
   const fiche = (await magasin.lire(`c/${un.conversationId}`)).donnees;
   assert.deepEqual([fiche.devisPret, fiche.projet.lieu], [true, "Salon"]);
+  // Le visiteur refuse : le bouton disparaît, le résumé reste.
+  const quatre = await dire(deps, "Non merci", { conversationId: un.conversationId });
+  assert.deepEqual([quatre.devisPret, quatre.projet.commune], [false, "Elne"]);
   const clic = await handleAssistant(requete({ visiteur: "visiteur-0001", conversationId: un.conversationId, evenement: "preremplir" }), deps);
   assert.equal(clic.status, 200);
+});
+
+test("assistant : la demande de devis n'est proposée qu'une fois le projet décrit", () => {
+  const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan" };
+  assert.equal(devisPossible(complet, 1), false);
+  assert.equal(devisPossible(complet, 2), false);
+  assert.equal(devisPossible(complet, 3), true);
+  for (const champ of ESSENTIEL) assert.equal(devisPossible({ ...complet, [champ]: "" }, 4), false, champ);
+  assert.equal(devisPossible({ travaux: "Parquet" }, 6), true);
+  assert.equal(devisPossible({}, 9), false);
+  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune\. Trop tôt/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\.$/m);
+});
+
+test("assistant : le message d'accueil présente l'assistant, et Claude connaît le même texte", () => {
+  const accueil = JSON.parse(readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8").match(/const ACCUEIL = (".*");/)[1]);
+  assert.match(accueil, /Je suis l'assistant de Style & Déco/);
+  assert.ok(CONSIGNES.includes(`« ${accueil} »`));
 });
 
 test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible donne une phrase de secours", async () => {
