@@ -115,6 +115,6 @@ test("alertes : le téléphone affiche un texte fixe et ouvre la page privée", 
   assert.match(vues[0][1].body, /Un visiteur écrit à l'assistant/);
   await attendre("notificationclick", { notification: { close() {} } });
   assert.deepEqual(ouvertes, ["/messages/"]);
-  const manifeste = JSON.parse(readFileSync(path.join(SITE, "messages/app.webmanifest"), "utf8"));
+  const manifeste = JSON.parse(readFileSync(path.join(SITE, "messages/manifest.json"), "utf8"));
   assert.deepEqual([manifeste.display, manifeste.start_url, manifeste.scope], ["standalone", "/messages/", "/messages/"]);
 });
