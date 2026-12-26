@@ -153,7 +153,9 @@ test("assistant : la demande de devis n'est proposée qu'une fois le projet déc
 test("assistant : le message d'accueil présente l'assistant, et Claude connaît le même texte", () => {
   const accueil = JSON.parse(readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8").match(/const ACCUEIL = (".*");/)[1]);
   assert.match(accueil, /Je suis l'assistant de Style & Déco/);
+  assert.match(accueil, /question sur l'entreprise, ou un projet/);
   assert.ok(CONSIGNES.includes(`« ${accueil} »`));
+  assert.match(CONSIGNES, /Ne lui demande pas ce qu'il veut rénover/);
 });
 
 test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible donne une phrase de secours", async () => {
