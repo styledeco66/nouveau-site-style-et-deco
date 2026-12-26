@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
 import { CHAMPS_PROJET, CHOIX_OFFRE, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
-import { CONSIGNES, contexte } from "../netlify/lib/assistant-prompt.mjs";
+import { CONSIGNES, contexte, QUESTIONS_MAX } from "../netlify/lib/assistant-prompt.mjs";
 import { SAVOIR } from "../netlify/lib/assistant-savoir.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
 
@@ -21,8 +21,8 @@ const requete = (corps, { methode = "POST", origine = ORIGINE, chemin = "/api/as
     body: methode === "GET" ? undefined : JSON.stringify(corps),
   });
 
-const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"], projet = {}, offre_devis = false, devis_pret = false } = {}) =>
-  JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, offre_devis, devis_pret });
+const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"], projet = {}, etape = "echange" } = {}) =>
+  JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, etape });
 
 // Client Claude factice : garde les demandes reçues, répond ce qu'on lui dit (une suite de réponses possible).
 const faux = (reponse = {}) => {
@@ -126,33 +126,43 @@ test("assistant : la réponse rend des choix bornés et un résumé du projet, g
   assert.equal(clic.status, 200);
 });
 
-test("assistant : le bouton orange n'apparaît qu'après la question du devis et un oui", async () => {
-  const projet = { travaux: "Parquet", commune: "Elne" };
+test("assistant : question du devis, quelques questions après un oui, puis seulement le bouton orange", async () => {
+  const projet = { travaux: "Parquet" };
   const claude = faux({ suite: [
-    { projet, devis_pret: true }, // trop tôt : aucune question n'a été posée
-    { projet, choix: ["Autre"], offre_devis: true },
+    { projet, etape: "bouton" }, // trop tôt : rien n'a été proposé
+    { projet, choix: ["Autre"], etape: "question_devis" },
     { projet, choix: ["C'est tout, merci"] }, // il dit non
-    { projet, devis_pret: true }, // il change d'avis
+    { projet, etape: "preparation" }, // il change d'avis
+    { projet: { surface: "12 m²" }, etape: "bouton" },
   ] });
   const { deps, magasin } = monde({ claude });
-  const un = await dire(deps, "Du parquet à Elne");
+  const un = await dire(deps, "Du parquet");
   assert.equal(un.devisPret, false);
   const suite = { conversationId: un.conversationId };
-  const question = await dire(deps, "12 m²", suite);
+  const question = await dire(deps, "Stratifié", suite);
+  assert.match(claude.demandes[1].system[1].text, /le moment de proposer la demande de devis/);
   assert.deepEqual([question.devisPret, question.choix], [false, CHOIX_OFFRE]);
   const non = await dire(deps, "Non merci", suite);
   assert.deepEqual([non.devisPret, non.choix], [false, ["C'est tout, merci"]]);
-  assert.match(claude.demandes[2].system[1].text, /déjà été posée : ne la repose pas/);
-  assert.equal((await dire(deps, "Finalement oui", suite)).devisPret, true);
-  assert.equal((await magasin.lire(`c/${un.conversationId}`)).donnees.offreDevis, true);
+  assert.match(claude.demandes[2].system[1].text, /ne le repropose pas/);
+  assert.equal((await dire(deps, "Finalement oui", suite)).devisPret, false);
+  const fin = await dire(deps, "12 m²", suite);
+  assert.match(claude.demandes[4].system[1].text, /1 question posée, 3 encore possibles/);
+  assert.deepEqual([fin.devisPret, fin.projet.surface], [true, "12 m²"]);
+  assert.equal((await magasin.lire(`c/${un.conversationId}`)).donnees.questions, 1);
 });
 
-test("assistant : Claude sait ce qui manque avant de poser la question du devis", () => {
+test("assistant : Claude sait ce qui manque, quand s'arrêter, et comment ne pas se répéter", () => {
   const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan", finition: "Stratifié clair" };
-  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\.\nTrop tôt/);
+  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\./);
+  assert.doesNotMatch(contexte(LUNDI, "/", 9, { numero: 1 }), /moment de proposer|commençaient par/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\./);
-  assert.doesNotMatch(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /Trop tôt|déjà/);
-  assert.match(contexte(LUNDI, "/", 6, { numero: 7, offreDevis: true, devisPret: true }), /déjà dit oui/);
+  assert.match(contexte(LUNDI, "/", 4, { numero: 6, offreDevis: true, questions: QUESTIONS_MAX }), /passe à l'étape bouton/);
+  assert.match(contexte(LUNDI, "/", 1, { numero: 9, offreDevis: true, questions: 2 }), /passe à l'étape bouton/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 7, devisPret: true }), /déjà affiché/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 2, reponses: ["Un ancien parquet, ça peut réserver des surprises."] }), /« Un ancien parquet, ça peut… » : commence autrement/);
+  const forme = (options) => contexte(LUNDI, "/", 6, options).match(/Forme conseillée .+ : (.+)\./)[1];
+  assert.notEqual(forme({ numero: 2 }), forme({ numero: 3 }));
 });
 
 test("assistant : le message d'accueil présente l'assistant, et Claude connaît le même texte", () => {
@@ -166,8 +176,8 @@ test("assistant : le message d'accueil présente l'assistant, et Claude connaît
 });
 
 test("assistant : ce que Claude renvoie est nettoyé, et une réponse illisible donne une phrase de secours", async () => {
-  const propre = mettreAuPropre({ reponse: "**Oui**", choix: "non", projet: { travaux: "a".repeat(500), telephone: "0600000000", commune: 66 }, devis_pret: "oui" });
-  assert.deepEqual([propre.reponse, propre.choix, propre.devisPret, propre.projet.travaux.length, propre.projet.commune], ["Oui", [], false, 200, ""]);
+  const propre = mettreAuPropre({ reponse: "**Oui**", choix: "non", projet: { travaux: "a".repeat(500), telephone: "0600000000", commune: 66 }, etape: "envoyer" });
+  assert.deepEqual([propre.reponse, propre.choix, propre.etape, propre.projet.travaux.length, propre.projet.commune], ["Oui", [], "echange", 200, ""]);
   assert.deepEqual(Object.keys(propre.projet), CHAMPS_PROJET);
   assert.equal(mettreAuPropre({ reponse: "   " }), null);
   for (const reponse of [{ texte: "{\"reponse\": \"coupé" }, { stop_reason: "max_tokens" }, { stop_reason: "schema_enforcement_failed" }]) {
@@ -209,7 +219,7 @@ test("assistant : une réponse illisible est redemandée une fois, et les deux a
 });
 
 test("assistant : sans travaux connus, aucune demande de devis n'est proposée", async () => {
-  const { deps } = monde({ claude: faux({ suite: [{ devis_pret: true }] }) });
+  const { deps } = monde({ claude: faux({ suite: [{ etape: "bouton" }] }) });
   assert.equal((await dire(deps, "Bonjour")).devisPret, false);
 });
 
@@ -226,7 +236,7 @@ test("savoir : les sujets demandés sont couverts, sans donnée privée ni formu
   }
   const tout = CONSIGNES.split("\n").filter((l) => !l.includes("N'emploie jamais les mots")).join("\n");
   assert.doesNotMatch(tout, /\bnett?e?s?\b|\b10 ans\b|\bdix ans\b|AXRCD|IBAN|09\/01\/2027/i);
-  assert.match(CONSIGNES, /devis_pret/);
+  assert.match(CONSIGNES, /question_devis/);
   // Demandes de Nicolas (26/12) : réponses courtes, et rien qui inquiète sur les assurances.
   assert.match(CONSIGNES, /35 mots au plus/);
   assert.doesNotMatch(SAVOIR, /ne couvre|pas forcément|activités déclarées|périmètre exact/i);
