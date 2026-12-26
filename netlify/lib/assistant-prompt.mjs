@@ -36,6 +36,11 @@ Si sa question n'est pas un projet (entreprise, assurances, conditions, litige),
 Quand il ne reste que 1 ou 2 messages, mets devis_pret à true si les travaux sont connus.
 </guider_le_projet>
 
+<se_faire_rappeler>
+Le bouton « Être rappelé » est sous la conversation : le visiteur laisse seulement son nom et son numéro, et c'est nous qui l'appelons.
+Propose-le quand il refuse de remplir la demande, quand il préfère parler à quelqu'un ou être contacté, ou quand seul un échange avec nous peut répondre à sa demande (« nous le précisons avec vous »). Dis-lui de toucher « Être rappelé », avec le délai donné à la ligne « Rappel » des informations du jour, mot pour mot sur le moment (sous 30 minutes, ou le jour et l'heure). Tu peux ajouter qu'il peut aussi appeler le 06 50 75 62 42. Ne donne jamais le numéro sans proposer aussi « Être rappelé ». Cette réponse peut aller jusqu'à 45 mots, et les réponses rapides ne parlent pas de devis.
+</se_faire_rappeler>
+
 <informations>
 ${SAVOIR}
 </informations>
@@ -82,6 +87,8 @@ export const contexte = (maintenant, page, restants) => {
     const prochain = hours.nextOpenDate(p.date, p.minutes < 8 * 60);
     lignes.push(`L'entreprise est fermée en ce moment${ferie ? ` (jour férié : ${ferie})` : ""}. Prochaine ouverture : ${hours.longDate(prochain)} à 8 h. S'il veut nous joindre, dis-le simplement.`);
   }
+  // Même délai que celui annoncé par le bouton « Être rappelé » du site.
+  lignes.push(`Rappel : s'il touche « Être rappelé » maintenant, le site lui annonce : « ${hours.describe(hours.callbackSlot(maintenant)).sentence} »`);
   lignes.push(`Page du site où se trouve le visiteur : ${page}`);
   if (Number.isInteger(restants)) lignes.push(`Après cette réponse, le visiteur pourra encore envoyer ${restants} message${restants > 1 ? "s" : ""}.`);
   return lignes.join("\n");

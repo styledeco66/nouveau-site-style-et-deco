@@ -338,6 +338,10 @@ test("assistant : ni l'adresse IP ni le numéro du navigateur ne sont enregistr�
 test("assistant : les consignes précisent si l'entreprise est ouverte", () => {
   assert.match(contexte(LUNDI, "/"), /ouverte en ce moment/);
   assert.match(contexte(LUNDI, "/", 1), /encore envoyer 1 message\./);
+  // Le délai de rappel est celui que le site annonce au même moment.
+  assert.match(contexte(LUNDI, "/"), /Rappel : .+« Nous vous rappelons sous 30 minutes\. »/);
+  assert.match(contexte(new Date("2026-12-25T09:00:00.000Z"), "/"), /Rappel : .+« Nous vous recontacterons lundi à partir de 8 h\. »/);
+  assert.match(CONSIGNES, /Ne donne jamais le numéro sans proposer aussi « Être rappelé »/);
   assert.match(contexte(new Date("2026-12-25T09:00:00.000Z"), "/"), /fermée en ce moment \(jour férié : .+\)\. Prochaine ouverture : lundi 28 décembre/);
 });
 
