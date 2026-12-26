@@ -13,6 +13,8 @@
   const ENTREPRISE = "Question sur l'entreprise";
   const REPONSE_ENTREPRISE = "Bien sûr. Que voulez-vous savoir ? Vous pouvez aussi écrire votre question.";
   const QUESTIONS_ENTREPRISE = ["Où intervenez-vous ?", "Êtes-vous assurés ?", "Que disent vos clients ?", "Quels sont vos délais ?", "Comment se passe un devis ?"];
+  // Proposé par le serveur après la question du devis : ouvre le formulaire déjà rempli, sans autre échange.
+  const PASSER_AU_DEVIS = "Passer au devis";
   const ATTENTE_DEVIS = "sd-assistant-devis";
   // Résumé montré au visiteur, puis recopié dans la demande de devis à sa demande.
   // Le champ « a_preciser » du serveur n'en fait pas partie : il n'est lu que par l'entreprise.
@@ -184,7 +186,11 @@
     choix.forEach((question) => {
       const b = el("button", "", question);
       b.type = "button";
-      b.addEventListener("click", () => (question === ENTREPRISE ? renseigner() : envoyer(question)));
+      b.addEventListener("click", () => {
+        if (question === ENTREPRISE) renseigner();
+        else if (question === PASSER_AU_DEVIS) preparer();
+        else envoyer(question);
+      });
       idees.append(b);
     });
     fil.append(idees);

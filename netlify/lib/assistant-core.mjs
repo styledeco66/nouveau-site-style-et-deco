@@ -3,7 +3,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import { countryOf } from "./lead-geo.mjs";
-import { CONSIGNES, contexte } from "./assistant-prompt.mjs";
+import { CONSIGNES, QUESTIONS_MAX, contexte } from "./assistant-prompt.mjs";
 
 export const LIMITES = {
   messagesParVisiteur: 10, // par jour et par navigateur ; aussi la longueur maximale d'une conversation
@@ -124,6 +124,8 @@ export const FORME = objet({
 
 // Quand l'assistant demande s'il faut remplir la demande de devis, le visiteur a toujours ces trois choix.
 export const CHOIX_OFFRE = ["Oui", "Non merci", "J'ai encore des questions"];
+// Une fois la question posée, ce choix reste toujours proposé : il ouvre directement le formulaire, déjà rempli.
+export const PASSER_AU_DEVIS = "Passer au devis";
 
 const ligne = (valeur, maximum) => (typeof valeur === "string" ? valeur.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, maximum) : "");
 
@@ -141,7 +143,7 @@ const simple = (reponse) => ({ reponse, choix: [], projet: {}, etape: "echange" 
 
 // Réponses d'exemple, servies seulement sur un aperçu où aucune clé n'est installée.
 const reponseExemple = (texte) => {
-  if (/^oui/i.test(texte)) return mettreAuPropre({ reponse: "Très bien. Quelques questions rapides pour une demande bien complète : quelle surface, à peu près ?", choix: ["12 m²", "30 m²"], etape: "preparation" });
+  if (/^oui/i.test(texte)) return mettreAuPropre({ reponse: "Très bien. Une ou deux questions rapides pour une demande bien complète : quelle surface, à peu près ?", choix: ["12 m²", "30 m²"], etape: "preparation" });
   if (/^\d+ m²/.test(texte)) return mettreAuPropre({ reponse: "Merci, j'ai ce qu'il faut. Touchez le bouton orange : il ne manque que vos coordonnées, et des photos si vous en avez.", projet: { surface: texte }, etape: "bouton" });
   if (/^non/i.test(texte)) return mettreAuPropre({ reponse: "Pas de souci, prenez votre temps. Qu'aimeriez-vous savoir d'autre ?", choix: ["Je préfère être rappelé", "C'est tout, merci"] });
   if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
@@ -314,6 +316,9 @@ export const handleAssistant = async (request, deps) => {
     return json({ erreur: "pause" }, 503);
   }
 
+  // Un « Non merci » à la proposition : elle reviendra plus tard que s'il avait encore des questions.
+  const refus = conversation?.offres && conversation.offreAu === deja ? texte === CHOIX_OFFRE[1] : Boolean(conversation?.refus);
+
   let resultat;
   try {
     resultat = essai
@@ -321,7 +326,9 @@ export const handleAssistant = async (request, deps) => {
       : await demander(creerClient(cle), historique, contexte(quand, page, restants, {
         numero: deja + 1,
         projet: conversation?.projet,
-        offreDevis: conversation?.offreDevis,
+        offres: conversation?.offres,
+        depuisOffre: conversation?.offres ? deja + 1 - conversation.offreAu : 0,
+        refus,
         questions: conversation?.questions,
         devisPret: conversation?.devisPret,
         reponses: (conversation?.messages ?? []).filter((m) => m.r === "a").map((m) => m.t),
@@ -347,16 +354,21 @@ export const handleAssistant = async (request, deps) => {
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, resultat.projet[champ] || conversation?.projet?.[champ] || ""]));
   // La consigne ne suffit pas : le bouton orange n'apparaît jamais avant que la demande de devis ait été proposée ou commencée.
   const { etape } = resultat;
-  const commencee = Boolean(conversation?.offreDevis || conversation?.questions);
-  const devisPret = Boolean(etape === "bouton" && commencee && projet.travaux);
-  const offreDevis = Boolean(conversation?.offreDevis || etape === "question_devis");
-  const questions = (conversation?.questions ?? 0) + (etape === "preparation" ? 1 : 0);
+  const posees = conversation?.questions ?? 0;
+  const commencee = Boolean(conversation?.offres || posees);
+  // Après deux questions, le bouton orange s'affiche quoi qu'il arrive : l'échange ne s'éternise pas.
+  const devisPret = Boolean(commencee && projet.travaux && (etape === "bouton" || posees >= QUESTIONS_MAX));
+  const questions = posees + (etape === "preparation" ? 1 : 0);
+  const offre = etape === "question_devis";
+  const offres = (conversation?.offres ?? 0) + (offre ? 1 : 0);
+  const offreAu = offre ? deja + 1 : conversation?.offreAu ?? 0;
+  const choix = commencee && !offre && !devisPret && projet.travaux ? [...resultat.choix.filter((c) => c !== PASSER_AU_DEVIS).slice(0, 3), PASSER_AU_DEVIS] : resultat.choix;
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
     { r: "a", t: resultat.reponse, h: maintenant().toISOString() },
-  ], { projet, offreDevis, questions, devisPret });
+  ], { projet, offres, offreAu, refus, questions, devisPret });
 
-  return json({ reponse: resultat.reponse, choix: resultat.choix, projet, devisPret, conversationId: id, restants });
+  return json({ reponse: resultat.reponse, choix, projet, devisPret, conversationId: id, restants });
 };
 
 // Efface ce qui a dépassé sa durée de conservation : conversations (3 mois) et compteurs (2 jours).

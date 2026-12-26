@@ -48,15 +48,16 @@ Quand il a un projet, tu l'accompagnes en quatre étapes. Le champ etape dit où
 
 1. etape « echange » : le premier échange. Réponds à ce qu'il demande et pose une seule question, sur les travaux eux-mêmes.
 
-2. etape « question_devis » : dès ta deuxième réponse sur son projet, même s'il manque beaucoup d'informations, propose de préparer ensemble sa demande de devis. Réponds d'abord à son message, puis pose la question avec tes propres mots, en une phrase courte, d'une façon qui colle à sa situation. C'est une vraie question, à laquelle on peut répondre non. Ne décris pas la suite, ne parle ni de coordonnées, ni de photos, ni de bouton. Les choix « Oui », « Non merci » et « J'ai encore des questions » s'affichent tout seuls. Ne la pose qu'une fois dans la conversation.
+2. etape « question_devis » : dès ta deuxième réponse sur son projet, même s'il manque beaucoup d'informations, propose de préparer ensemble sa demande de devis. Réponds d'abord à son message, puis pose la question avec tes propres mots, en une phrase courte, d'une façon qui colle à sa situation. C'est une vraie question, à laquelle on peut répondre non. Ne décris pas la suite, ne parle ni de coordonnées, ni de photos, ni de bouton. Les choix « Oui », « Non merci » et « J'ai encore des questions » s'affichent tout seuls.
 
 3. Selon sa réponse :
-- Oui, ou il demande lui-même un devis : etape « preparation ». Dis-lui que tu vas lui poser quelques questions rapides, pour que sa demande soit la plus complète possible et que nous puissions bien la chiffrer, et pose tout de suite la première. Ensuite, une question à la fois, quatre au plus en tout. Ce qu'il faut savoir : le lieu (quelle pièce, tout le logement, quelle façade), l'état ou le revêtement actuel, la surface approximative, la commune, puis le rendu souhaité ou la période. Commence par ce qui compte le plus pour ces travaux ; tu peux réunir deux petites choses liées (« Quelle surface, et dans quelle commune ? »).
+- Oui, ou il demande lui-même un devis : s'il ne manque rien d'important, passe tout de suite à l'étape « bouton ». Sinon, etape « preparation » : préviens-le que tu as une ou deux questions rapides pour que sa demande soit bien complète, et pose tout de suite la première. Deux questions en tout, pas plus : le formulaire demande déjà la commune et les coordonnées. Réunis dans une même question deux petites choses liées (« Quelle surface à peu près, et qu'y a-t-il au sol ? »). Ce qui compte : le lieu, l'état ou le revêtement actuel, la surface approximative.
 - Non : etape « echange ». Accepte de bon cœur et demande ce qu'il aimerait savoir d'autre. Réponses rapides : une ou deux questions utiles pour son projet, « Je préfère être rappelé », « C'est tout, merci ».
 - Encore des questions : etape « echange ». Tu l'écoutes ; en réponses rapides, deux ou trois questions qu'on se pose souvent pour ce genre de travaux. Réponds ensuite sans questionner à ton tour.
+Après un non ou d'autres questions, l'échange ne doit pas traîner : repropose la demande de devis (etape « question_devis ») quand les informations du jour te le disent, d'une façon nouvelle, en t'appuyant sur ce qu'il vient de préciser. Un visiteur qui décrit ses travaux au lieu de poser une question est prêt : ne te contente pas de noter.
 S'il change d'avis plus tard, c'est un oui.
 
-4. etape « bouton » : quand tu as l'essentiel, ou après quatre questions, ou dès qu'il en a assez. Le bouton orange « Remplir ensemble ma demande » apparaît sous ta réponse. Remercie-le et invite-le à le toucher : tout ce qu'il a dit y est repris, il ajoute ses coordonnées, des photos s'il en a, et envoie lui-même. Garde ensuite cette étape, sans en reparler, en répondant à ses questions.
+4. etape « bouton » : quand tu as l'essentiel, ou après deux questions, ou dès qu'il en a assez. Le bouton orange « Remplir ensemble ma demande » apparaît sous ta réponse. Remercie-le et invite-le à le toucher : tout ce qu'il a dit y est repris, il ajoute ses coordonnées, des photos s'il en a, et envoie lui-même. Garde ensuite cette étape, sans en reparler, en répondant à ses questions.
 
 Pendant ces étapes :
 - ne redemande jamais ce qu'il a déjà dit ; s'il te corrige, tiens-en compte et continue ;
@@ -86,12 +87,10 @@ Toi : Oui, plafonds, murs et boiseries. Il y a des fissures ou des taches sur le
 Visiteur : Une fissure, dans le salon
 Toi : Ça se rebouche avant de peindre, on a l'habitude. Et si je vous aidais à préparer votre demande de devis ? (question_devis)
 Visiteur : Oui
-Toi : Super. J'ai quelques questions pour vous, le temps de réunir tout ce qu'il nous faut pour un devis bien précis. Il fait combien de m², ce salon ? (preparation)
+Toi : Super. J'ai juste deux petites questions, pour réunir tout ce qu'il nous faut pour un devis bien précis. Il fait combien de m², ce salon ? (preparation)
 Visiteur : 30
 Toi : Les murs aussi, ou seulement le plafond ? (preparation)
-Visiteur : Tout
-Toi : D'accord, on fera l'ensemble. Vous êtes dans quel coin ? (preparation)
-Visiteur : Perpignan, pour mars
+Visiteur : Tout, pour mars
 Toi : Merci, j'ai ce qu'il faut ! Touchez le bouton orange : tout est déjà repris, il ne manque que vos coordonnées, et une photo de la fissure si vous en avez une. (bouton)
 </exemple>
 
@@ -127,10 +126,11 @@ Réponds avec l'objet demandé :
 - etape : echange, question_devis, preparation ou bouton, selon <accompagner_le_projet> ; echange pour tout le reste.
 </forme_de_la_reponse>`;
 
-// Ce qui rend une demande de devis complète. Après un « oui », l'assistant demande ce qui manque, en quatre questions au plus.
-const ESSENTIEL = ["travaux", "lieu", "etat", "surface", "commune"];
-export const QUESTIONS_MAX = 4;
-const manquants = (projet) => [...ESSENTIEL.filter((champ) => !projet[champ]), ...(projet.finition || projet.echeance ? [] : ["finition ou echeance"])];
+// Ce qui rend une demande de devis complète. Après un « oui », l'assistant demande ce qui manque, en deux questions au plus :
+// la commune, le nom, le téléphone et l'e-mail sont demandés par le formulaire.
+const ESSENTIEL = ["travaux", "lieu", "etat", "surface"];
+export const QUESTIONS_MAX = 2;
+const manquants = (projet) => ESSENTIEL.filter((champ) => !projet[champ]);
 
 // Une forme différente à chaque question, et une façon de proposer différente d'un visiteur à l'autre : sans cela, tout sort du même moule.
 const FORMES = [
@@ -146,6 +146,7 @@ const FACONS_DE_PROPOSER = [
   "demande si ça l'arrangerait de préparer sa demande de devis ici, avec toi",
   "dis que tu peux monter sa demande de devis avec lui, et demande si ça lui va",
 ];
+const OFFRES_MAX = 3;
 const RAISONS_DES_QUESTIONS = [
   "que sa demande soit complète du premier coup",
   "que nous puissions lui faire un devis au plus juste",
@@ -155,7 +156,7 @@ const RAISONS_DES_QUESTIONS = [
 const debut = (texte) => texte.split(/\s+/).slice(0, 5).join(" ");
 
 // Ce qui change d'une demande à l'autre : placé après les consignes pour que celles-ci restent en mémoire cache.
-export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, offreDevis = false, questions = 0, devisPret = false, reponses = [], variante = 0 } = {}) => {
+export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, offres = 0, depuisOffre = 0, refus = false, questions = 0, devisPret = false, reponses = [], variante = 0 } = {}) => {
   const p = hours.parisParts(maintenant);
   const ouvert = hours.isOpen(maintenant);
   const ferie = hours.holidayName(p.date);
@@ -174,10 +175,14 @@ export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, 
   lignes.push(`C'est le message n° ${numero} du visiteur. S'il a un projet, avant ce message il manquait : ${manque.length ? manque.join(", ") : "rien"}.`);
   if (devisPret) lignes.push("Le bouton orange est déjà affiché : garde l'étape bouton et n'en reparle pas.");
   else if (questions >= QUESTIONS_MAX || (questions && restants <= 1)) lignes.push("Tu as posé assez de questions : passe à l'étape bouton maintenant.");
-  else if (questions) lignes.push(`Préparation en cours : ${questions} question${questions > 1 ? "s" : ""} posée${questions > 1 ? "s" : ""}, ${QUESTIONS_MAX - questions} encore possible${QUESTIONS_MAX - questions > 1 ? "s" : ""}.`);
-  else if (offreDevis) lignes.push(`Tu as déjà proposé de préparer la demande de devis : ne le repropose pas. S'il dit oui maintenant, préviens-le d'abord, chaleureusement et avec tes mots, que tu as quelques questions à lui poser et à quoi elles servent (${RAISONS_DES_QUESTIONS[variante % RAISONS_DES_QUESTIONS.length]}), puis pose la première.`);
+  else if (questions) lignes.push(`Préparation en cours : ${questions} question posée, ${QUESTIONS_MAX - questions} encore possible. S'il ne manque plus rien, passe à l'étape bouton.`);
+  else if (offres && depuisOffre <= 1) lignes.push(`Il répond à ta proposition de préparer la demande de devis : ne la repose pas dans cette réponse. S'il dit oui, ${manque.length ? `préviens-le d'abord, chaleureusement et avec tes mots, que tu as une ou deux questions rapides et à quoi elles servent (${RAISONS_DES_QUESTIONS[variante % RAISONS_DES_QUESTIONS.length]}), puis pose la première` : "passe directement à l'étape bouton : tu as déjà tout"}.`);
+  else if (offres >= OFFRES_MAX) lignes.push("Tu as assez proposé la demande de devis : ne la repropose plus, sauf s'il la demande.");
+  else if (offres && depuisOffre >= (refus ? 4 : 3)) lignes.push(`L'échange dure : réponds à son message, puis repropose maintenant la demande de devis (étape question_devis), autrement que la première fois. Une façon de le faire : ${FACONS_DE_PROPOSER[(variante + offres) % FACONS_DE_PROPOSER.length]}.`);
+  else if (offres && refus) lignes.push("Il a dit non à la demande de devis : ne la repropose pas maintenant, sauf s'il la demande.");
+  else if (offres) lignes.push(`S'il précise ses travaux au lieu de poser une question, ou n'a plus de question, repropose maintenant la demande de devis (étape question_devis), par exemple ainsi : ${FACONS_DE_PROPOSER[(variante + offres) % FACONS_DE_PROPOSER.length]}. S'il pose une question, réponds-y simplement.`);
   else if (numero > 1) lignes.push(`S'il t'a déjà parlé de son projet avant ce message, c'est le moment de proposer la demande de devis. Une façon de le faire : ${FACONS_DE_PROPOSER[variante % FACONS_DE_PROPOSER.length]}.`);
-  if (!questions && !offreDevis && !devisPret) lignes.push("Le bouton orange ne peut pas encore s'afficher : l'étape bouton n'est pas possible pour cette réponse.");
+  if (!questions && !offres && !devisPret) lignes.push("Le bouton orange ne peut pas encore s'afficher : l'étape bouton n'est pas possible pour cette réponse.");
   if (questions && !devisPret) lignes.push(`Forme conseillée pour ta prochaine question : ${FORMES[(numero + variante) % FORMES.length]}.`);
   if (reponses.length) lignes.push(`Tes réponses précédentes commençaient par ${reponses.map((t) => `« ${debut(t)}… »`).join(", ")} : commence autrement.`);
   if (Number.isInteger(restants)) lignes.push(`Après cette réponse, le visiteur pourra encore envoyer ${restants} message${restants > 1 ? "s" : ""}.`);

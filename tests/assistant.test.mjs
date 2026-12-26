@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
-import { CHAMPS_PROJET, CHOIX_OFFRE, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
+import { CHAMPS_PROJET, CHOIX_OFFRE, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, PASSER_AU_DEVIS, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
 import { CONSIGNES, contexte, QUESTIONS_MAX } from "../netlify/lib/assistant-prompt.mjs";
 import { SAVOIR } from "../netlify/lib/assistant-savoir.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
@@ -148,22 +148,42 @@ test("assistant : question du devis, quelques questions après un oui, puis seul
   assert.match(claude.demandes[1].system[1].text, /le moment de proposer la demande de devis/);
   assert.deepEqual([question.devisPret, question.choix], [false, CHOIX_OFFRE]);
   const non = await dire(deps, "Non merci", suite);
-  assert.deepEqual([non.devisPret, non.choix], [false, ["C'est tout, merci"]]);
-  assert.match(claude.demandes[2].system[1].text, /ne le repropose pas/);
+  assert.deepEqual([non.devisPret, non.choix], [false, ["C'est tout, merci", PASSER_AU_DEVIS]]);
+  assert.match(claude.demandes[2].system[1].text, /ne la repose pas dans cette réponse/);
   assert.equal((await dire(deps, "Finalement oui", suite)).devisPret, false);
   const fin = await dire(deps, "12 m²", suite);
-  assert.match(claude.demandes[4].system[1].text, /1 question posée, 3 encore possibles/);
+  assert.match(claude.demandes[4].system[1].text, /1 question posée, 1 encore possible/);
   assert.deepEqual([fin.devisPret, fin.projet.surface], [true, "12 m²"]);
   assert.equal((await magasin.lire(`c/${un.conversationId}`)).donnees.questions, 1);
 });
 
+test("assistant : après « encore des questions », la demande de devis revient vite, et l'échange ne traîne pas", async () => {
+  const projet = { travaux: "Sol LVT" };
+  const claude = faux({ suite: [{ projet }, { projet, etape: "question_devis" }, { projet }, { projet }, { projet, etape: "question_devis" }, { projet, etape: "preparation" }, { projet, etape: "preparation" }, { projet, etape: "preparation" }] });
+  const { deps } = monde({ claude });
+  const { conversationId } = await dire(deps, "Du LVT");
+  const recus = [];
+  for (const m of ["Ancien parquet", "J'ai encore des questions", "Stratifié en fait", "Nous fournissons les plinthes", "Oui", "12 m²", "Une chambre"]) recus.push(await dire(deps, m, { conversationId }));
+  const consigne = (n) => claude.demandes[n].system[1].text;
+  assert.match(consigne(3), /S'il précise ses travaux au lieu de poser une question.+repropose maintenant/);
+  assert.match(consigne(4), /L'échange dure.+repropose maintenant/);
+  assert.match(consigne(5), /Il répond à ta proposition/);
+  assert.deepEqual(recus.map((r) => r.choix.includes(PASSER_AU_DEVIS)), [false, true, true, false, true, true, false]);
+  // Deux questions posées : le bouton orange s'affiche même si Claude voulait en poser une troisième.
+  assert.deepEqual(recus.map((r) => r.devisPret), [false, false, false, false, false, false, true]);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 4, offres: 1, depuisOffre: 2, refus: true }), /ne la repropose pas maintenant/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 6, offres: 1, depuisOffre: 4, refus: true }), /repropose maintenant/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 9, offres: 3, depuisOffre: 5 }), /ne la repropose plus/);
+  assert.ok(readFileSync(path.join(SITE, "assets/js/assistant.js"), "utf8").includes(`const PASSER_AU_DEVIS = "${PASSER_AU_DEVIS}"`));
+});
+
 test("assistant : Claude sait ce qui manque, quand s'arrêter, et comment ne pas se répéter", () => {
   const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan", finition: "Stratifié clair" };
-  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\./);
+  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface\./);
   assert.doesNotMatch(contexte(LUNDI, "/", 9, { numero: 1 }), /moment de proposer|commençaient par/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\./);
-  assert.match(contexte(LUNDI, "/", 4, { numero: 6, offreDevis: true, questions: QUESTIONS_MAX }), /passe à l'étape bouton/);
-  assert.match(contexte(LUNDI, "/", 1, { numero: 9, offreDevis: true, questions: 2 }), /passe à l'étape bouton/);
+  assert.match(contexte(LUNDI, "/", 4, { numero: 6, offres: 1, questions: QUESTIONS_MAX }), /passe à l'étape bouton/);
+  assert.match(contexte(LUNDI, "/", 1, { numero: 9, offres: 1, questions: 2 }), /passe à l'étape bouton/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 7, devisPret: true }), /déjà affiché/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 2, reponses: ["Un ancien parquet, ça peut réserver des surprises."] }), /« Un ancien parquet, ça peut… » : commence autrement/);
   const forme = (options) => contexte(LUNDI, "/", 6, options).match(/Forme conseillée .+ : (.+)\./)?.[1];
