@@ -71,6 +71,8 @@ export const modifier = async (magasin, cle, depart, changer) => {
     const donnees = actuel ? structuredClone(actuel.donnees) : depart();
     if (changer(donnees) === false) return { refuse: true, donnees };
     if (await magasin.ecrire(cle, donnees, actuel ? { siVersion: actuel.version } : { siAbsent: true })) return { refuse: false, donnees };
+    // Plusieurs visiteurs au même instant : chacun attend un temps différent avant de réessayer.
+    await new Promise((suite) => setTimeout(suite, Math.random() * 100 * (essai + 1)));
   }
   throw new Error(`assistant: écriture impossible (${cle.split("/")[0]})`);
 };

@@ -161,8 +161,9 @@ test("assistant : Claude sait ce qui manque, quand s'arrêter, et comment ne pas
   assert.match(contexte(LUNDI, "/", 1, { numero: 9, offreDevis: true, questions: 2 }), /passe à l'étape bouton/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 7, devisPret: true }), /déjà affiché/);
   assert.match(contexte(LUNDI, "/", 6, { numero: 2, reponses: ["Un ancien parquet, ça peut réserver des surprises."] }), /« Un ancien parquet, ça peut… » : commence autrement/);
-  const forme = (options) => contexte(LUNDI, "/", 6, options).match(/Forme conseillée .+ : (.+)\./)[1];
-  assert.notEqual(forme({ numero: 2 }), forme({ numero: 3 }));
+  const forme = (options) => contexte(LUNDI, "/", 6, options).match(/Forme conseillée .+ : (.+)\./)?.[1];
+  assert.notEqual(forme({ numero: 4, questions: 1 }), forme({ numero: 5, questions: 2 }));
+  assert.equal(forme({ numero: 2 }), undefined);
 });
 
 test("assistant : le message d'accueil présente l'assistant, et Claude connaît le même texte", () => {

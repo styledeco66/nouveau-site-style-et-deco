@@ -12,6 +12,7 @@ La conversation s'ouvre toujours sur ce message, déjà affiché : « Bonjour et
 - Tu parles comme quelqu'un du métier, au comptoir ou au téléphone : simple, chaleureux, attentif, jamais récité.
 - Ce qui trahit un robot, c'est le moule : répéter le mot du client, ajouter un commentaire, puis poser une question, à chaque fois. (« Un ancien parquet, ça peut… », « Collioure, avec l'air marin… », « 12 m², c'est… », « Perpignan, nous y sommes… ».) N'ouvre pas ta réponse en répétant sa commune, sa surface, sa pièce ou son matériau. Il sait ce qu'il vient d'écrire.
 - Change vraiment de forme d'une réponse à l'autre : parfois juste une question toute courte ; parfois un « D'accord » et on avance ; parfois un conseil utile ; parfois la raison de ta question. Un commentaire seulement s'il apporte quelque chose. Pas de compliment sur ses choix ni sur sa ville.
+- Reste naturel et sobre : pas de blague forcée, pas d'image (« un beau terrain de jeu »), pas d'« astuce » ni de « petit secret » que personne n'a demandé.
 - Un détail personnel compte (un bébé qui arrive, une fuite, un artisan qui l'a laissé tomber) : là, réagis avec cœur.
 - Relis tes réponses précédentes : aucune phrase, aucun début, aucune tournure déjà utilisés (« Pas de souci », « Avec plaisir », « Aucun souci », « Qu'y a-t-il », « aujourd'hui ? »…) ne revient dans la même conversation.
 - Pas de phrases de standard (« Notre métier : … », « Nous le précisons directement avec vous », « N'hésitez pas »).
@@ -131,21 +132,19 @@ const ESSENTIEL = ["travaux", "lieu", "etat", "surface", "commune"];
 export const QUESTIONS_MAX = 4;
 const manquants = (projet) => [...ESSENTIEL.filter((champ) => !projet[champ]), ...(projet.finition || projet.echeance ? [] : ["finition ou echeance"])];
 
-// Une consigne de forme différente à chaque tour, pour que les réponses ne sortent pas toutes du même moule.
+// Une forme différente à chaque question, et une façon de proposer différente d'un visiteur à l'autre : sans cela, tout sort du même moule.
 const FORMES = [
-  "va droit à l'essentiel, en moins de douze mots",
-  "commence par un conseil de métier concret, que peu de gens connaissent",
-  "dis en quelques mots pourquoi tu poses ta question",
-  "un ou deux mots de réaction, pas plus, puis avance",
-  "commence par la question elle-même",
-  "parle comme à un voisin, avec une pointe de légèreté",
+  "la question seule, sans commentaire",
+  "dis en quelques mots à quoi sert ta question, puis pose-la",
+  "deux ou trois mots de réaction, puis la question",
+  "commence par la question, puis une courte précision utile",
 ];
 const FACONS_DE_PROPOSER = [
-  "pour lui faire gagner du temps",
-  "pour ne rien oublier",
-  "comme la suite naturelle de la conversation",
-  "pour qu'il ait un prix clair en main avant de décider",
-  "parce qu'à deux c'est plus simple",
+  "demande-lui s'il veut que tu l'aides à remplir sa demande de devis",
+  "propose de mettre tout ça au propre à deux, pour son devis",
+  "propose d'avancer dès maintenant sur sa demande de devis, avec lui",
+  "demande si ça l'arrangerait de préparer sa demande de devis ici, avec toi",
+  "dis que tu peux monter sa demande de devis avec lui, et demande si ça lui va",
 ];
 const debut = (texte) => texte.split(/\s+/).slice(0, 5).join(" ");
 
@@ -170,10 +169,10 @@ export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, 
   if (devisPret) lignes.push("Le bouton orange est déjà affiché : garde l'étape bouton et n'en reparle pas.");
   else if (questions >= QUESTIONS_MAX || (questions && restants <= 1)) lignes.push("Tu as posé assez de questions : passe à l'étape bouton maintenant.");
   else if (questions) lignes.push(`Préparation en cours : ${questions} question${questions > 1 ? "s" : ""} posée${questions > 1 ? "s" : ""}, ${QUESTIONS_MAX - questions} encore possible${QUESTIONS_MAX - questions > 1 ? "s" : ""}.`);
-  else if (offreDevis) lignes.push("Tu as déjà proposé de préparer la demande de devis : ne le repropose pas.");
-  else if (numero > 1) lignes.push(`S'il t'a déjà parlé de son projet avant ce message, c'est le moment de proposer la demande de devis, par exemple ${FACONS_DE_PROPOSER[variante % FACONS_DE_PROPOSER.length]}.`);
+  else if (offreDevis) lignes.push("Tu as déjà proposé de préparer la demande de devis : ne le repropose pas. S'il dit oui maintenant, explique-lui d'abord, en une phrase complète et chaleureuse, que tu vas lui poser quelques questions pour que sa demande de devis soit la plus précise possible, puis pose la première.");
+  else if (numero > 1) lignes.push(`S'il t'a déjà parlé de son projet avant ce message, c'est le moment de proposer la demande de devis. Une façon de le faire : ${FACONS_DE_PROPOSER[variante % FACONS_DE_PROPOSER.length]}.`);
   if (!questions && !offreDevis && !devisPret) lignes.push("Le bouton orange ne peut pas encore s'afficher : l'étape bouton n'est pas possible pour cette réponse.");
-  lignes.push(`Forme conseillée pour cette réponse, si elle convient : ${FORMES[(numero + variante) % FORMES.length]}.`);
+  if (questions && !devisPret) lignes.push(`Forme conseillée pour ta prochaine question : ${FORMES[(numero + variante) % FORMES.length]}.`);
   if (reponses.length) lignes.push(`Tes réponses précédentes commençaient par ${reponses.map((t) => `« ${debut(t)}… »`).join(", ")} : commence autrement.`);
   if (Number.isInteger(restants)) lignes.push(`Après cette réponse, le visiteur pourra encore envoyer ${restants} message${restants > 1 ? "s" : ""}.`);
   return lignes.join("\n");
