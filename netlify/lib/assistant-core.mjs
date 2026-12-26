@@ -3,7 +3,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import { countryOf } from "./lead-geo.mjs";
-import { CONSIGNES, contexte, devisPossible } from "./assistant-prompt.mjs";
+import { CONSIGNES, contexte } from "./assistant-prompt.mjs";
 
 export const LIMITES = {
   messagesParVisiteur: 10, // par jour et par navigateur ; aussi la longueur maximale d'une conversation
@@ -114,8 +114,12 @@ export const FORME = objet({
   reponse: { type: "string" },
   choix: { type: "array", items: { type: "string" } },
   projet: objet(Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, { type: "string" }]))),
+  offre_devis: { type: "boolean" },
   devis_pret: { type: "boolean" },
 });
+
+// Quand l'assistant demande s'il faut remplir la demande de devis, le visiteur a toujours ces trois choix.
+export const CHOIX_OFFRE = ["Oui", "Non merci", "J'ai encore des questions"];
 
 const ligne = (valeur, maximum) => (typeof valeur === "string" ? valeur.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, maximum) : "");
 
@@ -125,19 +129,22 @@ export const mettreAuPropre = (brut) => {
   if (!reponse) return null;
   const choix = [...new Set((Array.isArray(brut.choix) ? brut.choix : []).map((c) => ligne(c, 40)).filter(Boolean))].slice(0, 4);
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, ligne(brut.projet?.[champ], 200)]));
-  return { reponse, choix, projet, devisPret: brut.devis_pret === true };
+  const devisPret = brut.devis_pret === true;
+  const offreDevis = brut.offre_devis === true && !devisPret;
+  return { reponse, choix: offreDevis ? CHOIX_OFFRE : choix, projet, offreDevis, devisPret };
 };
 
-const simple = (reponse) => ({ reponse, choix: [], projet: {}, devisPret: false });
+const simple = (reponse) => ({ reponse, choix: [], projet: {}, offreDevis: false, devisPret: false });
 
 // Réponses d'exemple, servies seulement sur un aperçu où aucune clé n'est installée.
 const reponseExemple = (texte) => {
+  if (/^oui/i.test(texte)) return mettreAuPropre({ reponse: "Parfait. Touchez le bouton orange : vous relisez, vous ajoutez vos coordonnées, et vous envoyez vous-même.", choix: ["Ajouter un détail"], devis_pret: true });
+  if (/^non/i.test(texte)) return mettreAuPropre({ reponse: "Pas de souci, prenez votre temps. Qu'aimeriez-vous savoir d'autre ?", choix: ["Je préfère être rappelé", "C'est tout, merci"] });
   if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
     return mettreAuPropre({
-      reponse: "Si vous le souhaitez, nous pouvons remplir ensemble votre demande de devis. Vous ajouterez vos coordonnées et, si vous voulez, des photos.",
-      choix: ["J'ai une question"],
+      reponse: "Voulez-vous que nous remplissions ensemble votre demande de devis ? Vous ajouterez vos coordonnées et, si vous voulez, des photos.",
       projet: { travaux: "Peinture intérieure", lieu: "Salon", commune: "Saint-Cyprien" },
-      devis_pret: true,
+      offre_devis: true,
     });
   }
   return mettreAuPropre({
@@ -307,7 +314,7 @@ export const handleAssistant = async (request, deps) => {
   try {
     resultat = essai
       ? { ...reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page, restants, { numero: deja + 1, projet: conversation?.projet }), reserver);
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants, { numero: deja + 1, projet: conversation?.projet, offreDevis: conversation?.offreDevis, devisPret: conversation?.devisPret }), reserver);
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.
@@ -326,12 +333,13 @@ export const handleAssistant = async (request, deps) => {
   if (reserve) await compter(resultat.cout - reserve);
   // Un champ déjà connu reste, tant que le visiteur ne l'a pas changé.
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, resultat.projet[champ] || conversation?.projet?.[champ] || ""]));
-  // La consigne ne suffit pas : le bouton n'apparaît que si le projet est vraiment décrit.
-  const devisPret = resultat.devisPret && devisPossible(projet, deja + 1);
+  // La consigne ne suffit pas : le bouton orange n'apparaît jamais avant que la question du devis ait été posée.
+  const devisPret = Boolean(resultat.devisPret && conversation?.offreDevis && projet.travaux);
+  const offreDevis = Boolean(conversation?.offreDevis || resultat.offreDevis);
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
     { r: "a", t: resultat.reponse, h: maintenant().toISOString() },
-  ], { projet, devisPret });
+  ], { projet, offreDevis, devisPret });
 
   return json({ reponse: resultat.reponse, choix: resultat.choix, projet, devisPret, conversationId: id, restants });
 };

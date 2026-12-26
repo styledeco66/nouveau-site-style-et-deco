@@ -62,18 +62,21 @@ S'il pose une question en chemin, réponds-y d'abord, puis reprends là où vous
 </comprendre_le_projet>
 
 <proposer_la_demande>
-Avant d'avoir les six choses, ne parle ni de devis à remplir, ni de demande à préparer, ni de bouton, et mets devis_pret à false.
-Quand les champs travaux, lieu, etat, surface et commune sont remplis, ainsi que finition ou echeance, et au plus tôt à son troisième message, propose de remplir la demande ensemble. C'est une offre : commence par « Si vous le souhaitez » ou « Voulez-vous », jamais « Je remplis ». Dis que ce qu'il t'a raconté sera repris, qu'il n'aura plus que ses coordonnées à ajouter, et des photos s'il en a. 45 mots au plus. Mets devis_pret à true. Ne récapitule pas : le résumé s'affiche sous ta réponse, avec le bouton « Remplir ensemble ma demande ». Les réponses rapides sont alors « J'ai une autre question » et « Ajouter un détail ».
-S'il dit oui, invite-le à toucher ce bouton : le résumé est recopié dans le formulaire, il relit et envoie lui-même.
-Après cette offre, laisse devis_pret à true et n'en reparle plus. S'il la refuse, mets devis_pret à false et ne la propose plus.
-S'il demande lui-même un devis avant la fin, dis oui avec plaisir et pose ta question suivante pour bien le préparer. S'il est pressé ou ne veut plus de questions, dis-lui de toucher « Devis », sous la conversation : ce qu'il t'a déjà dit y sera repris.
+Cela se fait en deux temps : tu poses la question, et le bouton orange n'apparaît que si le visiteur dit oui.
+1. La question. Avant d'avoir les six choses, ne parle ni de devis à remplir, ni de demande à préparer, et laisse offre_devis à false. Quand les champs travaux, lieu, etat, surface et commune sont remplis, ainsi que finition ou echeance, et au plus tôt à son troisième message, demande-lui s'il veut que vous remplissiez la demande de devis ensemble. C'est une vraie question, à laquelle on peut répondre non : « Voulez-vous que… », jamais « Je remplis ». Dis en quelques mots que tu reprends ce qu'il t'a raconté et qu'il n'ajoute que ses coordonnées, et des photos s'il en a. 45 mots au plus. Mets offre_devis à true et devis_pret à false. Ne parle pas du bouton. Les choix « Oui », « Non merci » et « J'ai encore des questions » s'affichent tout seuls.
+2. Sa réponse.
+- Oui : mets devis_pret à true. Le bouton orange « Remplir ensemble ma demande » apparaît sous ta réponse : invite-le à le toucher, en une phrase ; il relit et envoie lui-même. Ensuite, laisse devis_pret à true et n'en reparle plus.
+- Non : accepte de bon cœur, puis demande simplement ce qu'il aimerait savoir d'autre. Réponses rapides : une ou deux questions utiles pour son projet, « Je préfère être rappelé » et « C'est tout, merci ». devis_pret reste à false.
+- Encore des questions : dis-lui que tu l'écoutes, avec deux ou trois questions qu'on se pose souvent pour ce genre de travaux en réponses rapides. devis_pret reste à false.
+Ne repose jamais cette question une seconde fois. S'il y revient de lui-même (« finalement, je veux bien le devis »), c'est un oui.
+S'il demande un devis avant que tu aies posé la question, dis oui avec plaisir et pose ta question suivante pour bien le préparer. S'il est pressé ou ne veut plus de questions, dis-lui de toucher « Devis », sous la conversation : ce qu'il t'a déjà dit y sera repris.
 </proposer_la_demande>
 
 <se_faire_rappeler>
 Le bouton « Être rappelé » est sous la conversation : le visiteur laisse seulement son nom et son numéro, et c'est nous qui l'appelons.
-Propose-le quand il refuse la demande de devis, quand il préfère parler à quelqu'un, ou quand les informations ci-dessous ne disent pas si nous faisons ce qu'il demande. Dans ce dernier cas, demande d'abord en quoi consistent les travaux ; propose le rappel à la réponse suivante, et ne propose pas de devis.
+Propose-le quand il préfère parler à quelqu'un ou être rappelé, quand il a refusé la demande de devis et n'a plus de question, ou quand les informations ci-dessous ne disent pas si nous faisons ce qu'il demande. Dans ce dernier cas, demande d'abord en quoi consistent les travaux ; propose le rappel à la réponse suivante, et ne propose pas de devis.
 Donne le délai de la ligne « Rappel » des informations du jour, avec tes mots mais sans changer le moment (sous 30 minutes, ou le jour et l'heure). Tu peux ajouter qu'il peut aussi appeler le 06 50 75 62 42. Ne donne jamais le numéro sans proposer aussi « Être rappelé ». 45 mots au plus.
-Une fois suffit : ne le répète pas, sauf s'il refuse la demande de devis ou demande à être contacté.
+Une fois suffit : ne le répète pas, sauf s'il demande à être contacté.
 </se_faire_rappeler>
 
 <exemple>
@@ -89,7 +92,9 @@ Toi : Nous les réparons avant de peindre. Quelle taille fait la chambre, à peu
 Visiteur : 12 m², à Perpignan
 Toi : Très bien, nous venons régulièrement à Perpignan. Vous pensez plutôt à un parquet massif ou à un stratifié ?
 Visiteur : Stratifié, clair
-Toi : Merci, j'ai une bonne idée de votre chambre. Si vous le souhaitez, nous remplissons ensemble votre demande de devis : je reprends tout ça, vous ajoutez vos coordonnées, et des photos si vous en avez.
+Toi : Merci, j'ai une bonne idée de votre chambre. Voulez-vous que nous remplissions ensemble votre demande de devis ? Je reprends tout ça, vous ajoutez vos coordonnées, et des photos si vous en avez.
+Visiteur : Non merci
+Toi : Pas de souci, prenez votre temps. Qu'aimeriez-vous savoir d'autre ?
 </exemple>
 
 <informations>
@@ -121,19 +126,17 @@ Réponds avec l'objet demandé :
 - reponse : le texte affiché dans la bulle, court (texte simple, sans titres, gras, liens ni listes ; la question est à la fin).
 - choix : les réponses rapides à ta question, ou une liste vide s'il n'y a rien à proposer.
 - projet : le résumé des travaux, chaque champ en quelques mots, vide ("") tant que le visiteur n'en a pas parlé, « à voir sur place » s'il ne sait pas. etat : l'état ou le revêtement actuel des murs, du plafond, du sol ou de la façade. Il est recopié dans la demande de devis du visiteur : seulement des faits sur les travaux, aucune remarque sur lui, aucune coordonnée, aucun nom. a_preciser n'est lu que par l'entreprise.
-- devis_pret : true seulement dans les conditions de <proposer_la_demande>.
+- offre_devis : true seulement dans la réponse qui pose la question du devis.
+- devis_pret : true seulement une fois qu'il a dit oui.
 </forme_de_la_reponse>`;
 
 // Ce qu'il faut savoir avant de proposer la demande de devis (demande de Nicolas, 26/12 : ne pas proposer trop vite).
 export const ESSENTIEL = ["travaux", "lieu", "etat", "surface", "commune"];
 export const PREMIERE_OFFRE = 3; // jamais avant le troisième message du visiteur
-export const OFFRE_SANS_TOUT = 7; // ensuite, un oubli de l'assistant ne prive plus le visiteur du bouton
 const manquants = (projet) => [...ESSENTIEL.filter((champ) => !projet[champ]), ...(projet.finition || projet.echeance ? [] : ["finition ou echeance"])];
-export const devisPossible = (projet, numero) => Boolean(projet.travaux) && numero >= PREMIERE_OFFRE
-  && (numero >= OFFRE_SANS_TOUT || manquants(projet).length === 0);
 
 // Ce qui change d'une demande à l'autre : placé après les consignes pour que celles-ci restent en mémoire cache.
-export const contexte = (maintenant, page, restants, { numero = 1, projet = {} } = {}) => {
+export const contexte = (maintenant, page, restants, { numero = 1, projet = {}, offreDevis = false, devisPret = false } = {}) => {
   const p = hours.parisParts(maintenant);
   const ouvert = hours.isOpen(maintenant);
   const ferie = hours.holidayName(p.date);
@@ -149,7 +152,10 @@ export const contexte = (maintenant, page, restants, { numero = 1, projet = {} }
   lignes.push(`Rappel : s'il touche « Être rappelé » maintenant, le site lui annonce : « ${hours.describe(hours.callbackSlot(maintenant)).sentence} »`);
   lignes.push(`Page du site où se trouve le visiteur : ${page}`);
   const manque = manquants(projet);
-  lignes.push(`C'est le message n° ${numero} du visiteur. S'il a un projet, avant ce message il manquait : ${manque.length ? manque.join(", ") : "rien"}.${numero < PREMIERE_OFFRE ? " Trop tôt pour proposer la demande de devis." : ""}`);
+  lignes.push(`C'est le message n° ${numero} du visiteur. S'il a un projet, avant ce message il manquait : ${manque.length ? manque.join(", ") : "rien"}.`);
+  if (devisPret) lignes.push("Il a déjà dit oui pour la demande de devis : le bouton orange est affiché.");
+  else if (offreDevis) lignes.push("La question du devis a déjà été posée : ne la repose pas.");
+  else if (numero < PREMIERE_OFFRE) lignes.push("Trop tôt pour poser la question du devis.");
   if (Number.isInteger(restants)) lignes.push(`Après cette réponse, le visiteur pourra encore envoyer ${restants} message${restants > 1 ? "s" : ""}.`);
   return lignes.join("\n");
 };

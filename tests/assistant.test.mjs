@@ -4,8 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { handleAdmin, motDePasseSolide } from "../netlify/lib/assistant-admin-core.mjs";
-import { CHAMPS_PROJET, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
-import { CONSIGNES, contexte, devisPossible, ESSENTIEL } from "../netlify/lib/assistant-prompt.mjs";
+import { CHAMPS_PROJET, CHOIX_OFFRE, COUT_MAX, FORME, LIMITES, MAX_JETONS, MODELE, blocAdresse, clesDuJour, coutDe, handleAssistant, limitesPour, mettreAuPropre, purger } from "../netlify/lib/assistant-core.mjs";
+import { CONSIGNES, contexte } from "../netlify/lib/assistant-prompt.mjs";
 import { SAVOIR } from "../netlify/lib/assistant-savoir.mjs";
 import { magasinMemoire } from "../netlify/lib/assistant-store.mjs";
 
@@ -21,8 +21,8 @@ const requete = (corps, { methode = "POST", origine = ORIGINE, chemin = "/api/as
     body: methode === "GET" ? undefined : JSON.stringify(corps),
   });
 
-const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"], projet = {}, devis_pret = false } = {}) =>
-  JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, devis_pret });
+const enJson = ({ reponse = "**Oui**, nous venons à Elne.", choix = ["Un salon"], projet = {}, offre_devis = false, devis_pret = false } = {}) =>
+  JSON.stringify({ reponse, choix, projet: { ...Object.fromEntries(CHAMPS_PROJET.map((c) => [c, ""])), ...projet }, offre_devis, devis_pret });
 
 // Client Claude factice : garde les demandes reçues, répond ce qu'on lui dit (une suite de réponses possible).
 const faux = (reponse = {}) => {
@@ -114,40 +114,45 @@ test("assistant : la demande à Claude utilise Sonnet en effort moyen, sans rég
 test("assistant : la réponse rend des choix bornés et un résumé du projet, gardé d'un message à l'autre", async () => {
   const claude = faux({ suite: [
     { reponse: "Très bien. Dans quelle commune ?", choix: ["Elne", "Elne", "  ", "Perpignan", "Saleilles", "Toulouges", "x".repeat(90)], projet: { travaux: "Peinture intérieure", lieu: "Salon" } },
-    { reponse: "Dans quel état sont les murs ?", choix: [], projet: { travaux: "Peinture intérieure", commune: "Elne" }, devis_pret: true },
-    { reponse: "Voulez-vous que nous remplissions la demande ?", choix: [], projet: { etat: "Murs abîmés", surface: "à voir sur place", echeance: "Au printemps" }, devis_pret: true },
-    { reponse: "Pas de souci.", choix: [], projet: {} },
+    { reponse: "C'est à côté.", choix: ["Un salon"], projet: { travaux: "Peinture intérieure", commune: "Elne" } },
   ] });
   const { deps, magasin } = monde({ claude });
   const un = await dire(deps, "Je veux repeindre mon salon");
   assert.deepEqual(un.choix, ["Elne", "Perpignan", "Saleilles", "Toulouges"]);
-  assert.equal(un.devisPret, false);
   const deux = await dire(deps, "Elne", { conversationId: un.conversationId });
-  assert.deepEqual([deux.devisPret, deux.projet.travaux, deux.projet.lieu, deux.projet.commune], [false, "Peinture intérieure", "Salon", "Elne"]);
-  const trois = await dire(deps, "Abîmés, je ne connais pas la surface", { conversationId: un.conversationId });
-  assert.deepEqual([trois.devisPret, trois.projet.commune], [true, "Elne"]);
-  const fiche = (await magasin.lire(`c/${un.conversationId}`)).donnees;
-  assert.deepEqual([fiche.devisPret, fiche.projet.lieu], [true, "Salon"]);
-  // Le visiteur refuse : le bouton disparaît, le résumé reste.
-  const quatre = await dire(deps, "Non merci", { conversationId: un.conversationId });
-  assert.deepEqual([quatre.devisPret, quatre.projet.commune], [false, "Elne"]);
+  assert.deepEqual([deux.projet.travaux, deux.projet.lieu, deux.projet.commune], ["Peinture intérieure", "Salon", "Elne"]);
+  assert.equal((await magasin.lire(`c/${un.conversationId}`)).donnees.projet.lieu, "Salon");
   const clic = await handleAssistant(requete({ visiteur: "visiteur-0001", conversationId: un.conversationId, evenement: "preremplir" }), deps);
   assert.equal(clic.status, 200);
 });
 
-test("assistant : la demande de devis n'est proposée qu'une fois le projet décrit", () => {
+test("assistant : le bouton orange n'apparaît qu'après la question du devis et un oui", async () => {
+  const projet = { travaux: "Parquet", commune: "Elne" };
+  const claude = faux({ suite: [
+    { projet, devis_pret: true }, // trop tôt : aucune question n'a été posée
+    { projet, choix: ["Autre"], offre_devis: true },
+    { projet, choix: ["C'est tout, merci"] }, // il dit non
+    { projet, devis_pret: true }, // il change d'avis
+  ] });
+  const { deps, magasin } = monde({ claude });
+  const un = await dire(deps, "Du parquet à Elne");
+  assert.equal(un.devisPret, false);
+  const suite = { conversationId: un.conversationId };
+  const question = await dire(deps, "12 m²", suite);
+  assert.deepEqual([question.devisPret, question.choix], [false, CHOIX_OFFRE]);
+  const non = await dire(deps, "Non merci", suite);
+  assert.deepEqual([non.devisPret, non.choix], [false, ["C'est tout, merci"]]);
+  assert.match(claude.demandes[2].system[1].text, /déjà été posée : ne la repose pas/);
+  assert.equal((await dire(deps, "Finalement oui", suite)).devisPret, true);
+  assert.equal((await magasin.lire(`c/${un.conversationId}`)).donnees.offreDevis, true);
+});
+
+test("assistant : Claude sait ce qui manque avant de poser la question du devis", () => {
   const complet = { travaux: "Parquet", lieu: "Chambre", etat: "Carrelage", surface: "12 m²", commune: "Perpignan", finition: "Stratifié clair" };
-  assert.equal(devisPossible(complet, 1), false);
-  assert.equal(devisPossible(complet, 2), false);
-  assert.equal(devisPossible(complet, 3), true);
-  for (const champ of ESSENTIEL) assert.equal(devisPossible({ ...complet, [champ]: "" }, 4), false, champ);
-  assert.equal(devisPossible({ ...complet, finition: "" }, 4), false);
-  assert.equal(devisPossible({ ...complet, finition: "", echeance: "En février" }, 4), true);
-  assert.equal(devisPossible({ travaux: "Parquet" }, 6), false);
-  assert.equal(devisPossible({ travaux: "Parquet" }, 7), true);
-  assert.equal(devisPossible({}, 9), false);
-  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\. Trop tôt/);
-  assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\.$/m);
+  assert.match(contexte(LUNDI, "/", 9, { numero: 1 }), /il manquait : travaux, lieu, etat, surface, commune, finition ou echeance\.\nTrop tôt/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /il manquait : rien\./);
+  assert.doesNotMatch(contexte(LUNDI, "/", 6, { numero: 4, projet: complet }), /Trop tôt|déjà/);
+  assert.match(contexte(LUNDI, "/", 6, { numero: 7, offreDevis: true, devisPret: true }), /déjà dit oui/);
 });
 
 test("assistant : le message d'accueil présente l'assistant, et Claude connaît le même texte", () => {
