@@ -42,6 +42,61 @@
     }[erreur.code] || "La page n'arrive pas à joindre le serveur. Réessayez.");
   };
 
+  // Alertes sur le téléphone : le navigateur donne une adresse d'envoi, que le serveur garde.
+  const ALERTES = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const surIcone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let abonnement = null;
+
+  const montrerAlertes = (aide) => {
+    const actives = Boolean(abonnement);
+    $("alertes").hidden = !donnees?.cleAlertes;
+    $("alertes-etat").textContent = actives ? "Alertes activées" : "Alertes";
+    $("alertes-bouton").textContent = actives ? "Désactiver" : "Activer les alertes";
+    $("alertes-bouton").hidden = !ALERTES;
+    const refusees = ALERTES && Notification.permission === "denied";
+    $("alertes-aide").textContent = aide || (
+      !ALERTES ? (iphone && !surIcone ? "Sur iPhone, ouvrez cette page depuis son icône sur l'écran d'accueil pour activer les alertes." : "Cet appareil ne permet pas les alertes.")
+        : refusees ? "Refusées sur cet appareil. Autorisez les notifications de « Messages » dans les réglages du téléphone."
+          : actives ? "Cet appareil est prévenu dès qu'un visiteur écrit." : "Soyez prévenu dès qu'un visiteur écrit.");
+  };
+
+  const enregistrerAlertes = (actives, essai) => api({ action: "alertes", actives, essai, adresse: abonnement.endpoint });
+
+  // À chaque ouverture : l'adresse d'envoi peut avoir changé, on la redonne au serveur.
+  const preparerAlertes = async () => {
+    montrerAlertes();
+    if (!ALERTES || !donnees.cleAlertes) return;
+    try {
+      const service = await navigator.serviceWorker.register("/messages/sw.js", { scope: "/messages/" });
+      abonnement = Notification.permission === "granted" ? await service.pushManager.getSubscription() : null;
+      if (abonnement) await enregistrerAlertes(true, false);
+    } catch (_) { abonnement = null; }
+    montrerAlertes();
+  };
+
+  const activerAlertes = async () => {
+    // L'autorisation est demandée tout de suite après l'appui : l'iPhone l'exige.
+    if ((await Notification.requestPermission()) !== "granted") { montrerAlertes(); return; }
+    const service = await navigator.serviceWorker.ready;
+    const cle = Uint8Array.from(atob(donnees.cleAlertes.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const essayer = () => service.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+    try { abonnement = await essayer(); } catch (_) {
+      // Un ancien abonnement, fait avec une autre clé, bloque le nouveau.
+      await (await service.pushManager.getSubscription())?.unsubscribe();
+      abonnement = await essayer();
+    }
+    const { parti } = await enregistrerAlertes(true, true);
+    montrerAlertes(parti ? "C'est fait. Une alerte d'essai arrive sur cet appareil." : "Activées, mais l'alerte d'essai n'est pas partie. Désactivez puis réactivez.");
+  };
+
+  const couperAlertes = async () => {
+    await enregistrerAlertes(false, false);
+    await abonnement.unsubscribe();
+    abonnement = null;
+    montrerAlertes();
+  };
+
   const dessiner = () => {
     const boite = $("conversations");
     boite.textContent = "";
@@ -76,6 +131,7 @@
     $("interrupteur").textContent = donnees.actif ? "Couper l'assistant" : "Remettre l'assistant";
     montrer("liste");
     dessiner();
+    preparerAlertes();
   };
 
   const lire = async (id) => {
@@ -133,6 +189,20 @@
   $("effacer").addEventListener("click", async () => {
     if (!window.confirm("Effacer définitivement cette conversation ?")) return;
     try { await api({ action: "effacer", id: ouverte.id }); await charger(); } catch (erreur) { expliquer(erreur); }
+  });
+
+  $("alertes-bouton").addEventListener("click", async () => {
+    $("alertes-bouton").disabled = true;
+    $("alertes-aide").textContent = abonnement ? "Un instant…" : "Activation en cours…";
+    try { await (abonnement ? couperAlertes() : activerAlertes()); } catch (erreur) {
+      if (!abonnement || erreur.code) abonnement = null;
+      montrerAlertes(erreur.code === "connexion" ? "Reconnectez-vous, puis réessayez." : "L'activation n'a pas marché. Réessayez.");
+    }
+    $("alertes-bouton").disabled = false;
+  });
+  // Page rouverte depuis une alerte : la liste se met à jour toute seule.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !$("liste").hidden) charger();
   });
 
   charger();

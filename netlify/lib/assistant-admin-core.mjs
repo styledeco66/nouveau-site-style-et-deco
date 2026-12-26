@@ -1,6 +1,7 @@
 // Page privée « Messages » : connexion par mot de passe, lecture, classement, effacement et interrupteur.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
+import { adresseValable, clePublique, desinscrire, inscrire } from "./assistant-alertes.mjs";
 import { FORMAT_ID, LIMITES, blocAdresse, clesDuJour, empreinte, estActif, json, lireJson, memeOrigine, modifier, purger } from "./assistant-core.mjs";
 
 const NOM_JETON = "assistant_session";
@@ -54,7 +55,7 @@ const EXEMPLES = [
 ];
 
 export const handleAdmin = async (request, deps) => {
-  const { env, deploy, ip, magasin, maintenant = () => new Date() } = deps;
+  const { env, deploy, ip, magasin, maintenant = () => new Date(), envoi } = deps;
   if (request.method !== "POST") return json({ erreur: "methode" }, 405, { Allow: "POST" });
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
   const corps = await lireJson(request, 2000);
@@ -112,11 +113,18 @@ export const handleAdmin = async (request, deps) => {
       depense: (await magasin.lire(jour.mois))?.donnees.cout ?? 0,
       budget: LIMITES.budgetMois,
       reponses: (await magasin.lire(jour.jour))?.donnees.reponses ?? 0,
+      cleAlertes: await clePublique(magasin),
     });
   }
   if (corps.action === "interrupteur" && typeof corps.actif === "boolean") {
     await magasin.ecrire("reglages/interrupteur", { actif: corps.actif });
     return json({ ok: true, actif: corps.actif });
+  }
+  if (corps.action === "alertes" && typeof corps.actives === "boolean") {
+    if (!adresseValable(corps.adresse)) return json({ erreur: "demande" }, 400);
+    if (!corps.actives) await desinscrire(magasin, corps.adresse);
+    const parti = corps.actives ? await inscrire(magasin, corps.adresse, { essai: corps.essai === true, envoi, maintenant: quand }) : true;
+    return json({ ok: true, parti });
   }
   if (!fiche) return json({ erreur: "demande" }, 400);
   const lue = await magasin.lire(fiche);

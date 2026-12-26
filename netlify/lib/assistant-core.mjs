@@ -3,7 +3,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import hours from "../../sitesite-template/assets/js/business-hours.js";
 import { countryOf } from "./lead-geo.mjs";
-import { CONSIGNES, contexte } from "./assistant-prompt.mjs";
+import { CONSIGNES, QUESTIONS_MAX, contexte } from "./assistant-prompt.mjs";
 
 export const LIMITES = {
   messagesParVisiteur: 10, // par jour et par navigateur ; aussi la longueur maximale d'une conversation
@@ -71,6 +71,8 @@ export const modifier = async (magasin, cle, depart, changer) => {
     const donnees = actuel ? structuredClone(actuel.donnees) : depart();
     if (changer(donnees) === false) return { refuse: true, donnees };
     if (await magasin.ecrire(cle, donnees, actuel ? { siVersion: actuel.version } : { siAbsent: true })) return { refuse: false, donnees };
+    // Plusieurs visiteurs au même instant : chacun attend un temps différent avant de réessayer.
+    await new Promise((suite) => setTimeout(suite, Math.random() * 100 * (essai + 1)));
   }
   throw new Error(`assistant: écriture impossible (${cle.split("/")[0]})`);
 };
@@ -109,13 +111,21 @@ const jourVide = () => ({ reponses: 0, visiteurs: {}, adresses: {}, pannes: {} }
 // Résumé du projet du visiteur : il sert à pré-remplir la demande de devis et à la page Messages.
 export const CHAMPS_PROJET = ["travaux", "lieu", "commune", "surface", "etat", "finition", "echeance", "a_preciser"];
 
+// Où en est la demande de devis : la question posée, puis quelques questions pour la compléter, puis le bouton orange.
+const ETAPES = ["echange", "question_devis", "preparation", "bouton"];
+
 const objet = (properties) => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
 export const FORME = objet({
   reponse: { type: "string" },
   choix: { type: "array", items: { type: "string" } },
   projet: objet(Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, { type: "string" }]))),
-  devis_pret: { type: "boolean" },
+  etape: { type: "string", enum: ETAPES },
 });
+
+// Quand l'assistant demande s'il faut remplir la demande de devis, le visiteur a toujours ces trois choix.
+export const CHOIX_OFFRE = ["Oui", "Non merci", "J'ai encore des questions"];
+// Une fois la question posée, ce choix reste toujours proposé : il ouvre directement le formulaire, déjà rempli.
+export const PASSER_AU_DEVIS = "Passer au devis";
 
 const ligne = (valeur, maximum) => (typeof valeur === "string" ? valeur.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, maximum) : "");
 
@@ -125,19 +135,22 @@ export const mettreAuPropre = (brut) => {
   if (!reponse) return null;
   const choix = [...new Set((Array.isArray(brut.choix) ? brut.choix : []).map((c) => ligne(c, 40)).filter(Boolean))].slice(0, 4);
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, ligne(brut.projet?.[champ], 200)]));
-  return { reponse, choix, projet, devisPret: brut.devis_pret === true };
+  const etape = ETAPES.includes(brut.etape) ? brut.etape : "echange";
+  return { reponse, choix: etape === "question_devis" ? CHOIX_OFFRE : choix, projet, etape };
 };
 
-const simple = (reponse) => ({ reponse, choix: [], projet: {}, devisPret: false });
+const simple = (reponse) => ({ reponse, choix: [], projet: {}, etape: "echange" });
 
 // Réponses d'exemple, servies seulement sur un aperçu où aucune clé n'est installée.
 const reponseExemple = (texte) => {
+  if (/^oui/i.test(texte)) return mettreAuPropre({ reponse: "Très bien. Une ou deux questions rapides pour une demande bien complète : quelle surface, à peu près ?", choix: ["12 m²", "30 m²"], etape: "preparation" });
+  if (/^\d+ m²/.test(texte)) return mettreAuPropre({ reponse: "Merci, j'ai ce qu'il faut. Touchez le bouton orange : il ne manque que vos coordonnées, et des photos si vous en avez.", projet: { surface: texte }, etape: "bouton" });
+  if (/^non/i.test(texte)) return mettreAuPropre({ reponse: "Pas de souci, prenez votre temps. Qu'aimeriez-vous savoir d'autre ?", choix: ["Je préfère être rappelé", "C'est tout, merci"] });
   if (/salon|chambre|cuisine|appartement|pièce|logement/i.test(texte)) {
     return mettreAuPropre({
-      reponse: "Si vous le souhaitez, nous pouvons remplir ensemble votre demande de devis. Vous ajouterez vos coordonnées et, si vous voulez, des photos.",
-      choix: ["J'ai une question"],
+      reponse: "Et si nous préparions votre demande de devis ensemble ?",
       projet: { travaux: "Peinture intérieure", lieu: "Salon", commune: "Saint-Cyprien" },
-      devis_pret: true,
+      etape: "question_devis",
     });
   }
   return mettreAuPropre({
@@ -186,7 +199,7 @@ const demander = async (client, historique, systeme, redemander) => {
 };
 
 export const handleAssistant = async (request, deps) => {
-  const { env, deploy, geo, ip, magasin, creerClient, maintenant = () => new Date() } = deps;
+  const { env, deploy, geo, ip, magasin, creerClient, maintenant = () => new Date(), prevenir } = deps;
   const production = deploy?.context === "production";
   const limites = limitesPour(deploy);
   // Nom propre à l'assistant : Netlify peut fournir de lui-même ANTHROPIC_API_KEY (payé en crédits Netlify), qu'on n'utilise pas.
@@ -303,11 +316,27 @@ export const handleAssistant = async (request, deps) => {
     return json({ erreur: "pause" }, 503);
   }
 
+  // Un « Non merci » à la proposition : elle reviendra plus tard que s'il avait encore des questions.
+  const refus = conversation?.offres && conversation.offreAu === deja ? texte === CHOIX_OFFRE[1] : Boolean(conversation?.refus);
+
+  // Première question d'une conversation : l'entreprise est prévenue, sans faire attendre le visiteur.
+  if (!conversation) prevenir?.(magasin, quand);
+
   let resultat;
   try {
     resultat = essai
       ? { ...reponseExemple(texte), cout: 0 }
-      : await demander(creerClient(cle), historique, contexte(quand, page, restants), reserver);
+      : await demander(creerClient(cle), historique, contexte(quand, page, restants, {
+        numero: deja + 1,
+        projet: conversation?.projet,
+        offres: conversation?.offres,
+        depuisOffre: conversation?.offres ? deja + 1 - conversation.offreAu : 0,
+        refus,
+        questions: conversation?.questions,
+        devisPret: conversation?.devisPret,
+        reponses: (conversation?.messages ?? []).filter((m) => m.r === "a").map((m) => m.t),
+        variante: [...id].reduce((somme, lettre) => somme + lettre.charCodeAt(0), 0),
+      }), reserver);
   } catch (erreur) {
     console.error("assistant: Claude n'a pas répondu", erreur?.status ?? "", erreur?.name ?? "");
     // Une réponse d'erreur d'Anthropic n'est pas facturée : la place et la dépense réservée sont rendues.
@@ -326,13 +355,23 @@ export const handleAssistant = async (request, deps) => {
   if (reserve) await compter(resultat.cout - reserve);
   // Un champ déjà connu reste, tant que le visiteur ne l'a pas changé.
   const projet = Object.fromEntries(CHAMPS_PROJET.map((champ) => [champ, resultat.projet[champ] || conversation?.projet?.[champ] || ""]));
-  const devisPret = Boolean((resultat.devisPret || conversation?.devisPret) && projet.travaux);
+  // La consigne ne suffit pas : le bouton orange n'apparaît jamais avant que la demande de devis ait été proposée ou commencée.
+  const { etape } = resultat;
+  const posees = conversation?.questions ?? 0;
+  const commencee = Boolean(conversation?.offres || posees);
+  // Après deux questions, le bouton orange s'affiche quoi qu'il arrive : l'échange ne s'éternise pas.
+  const devisPret = Boolean(commencee && projet.travaux && (etape === "bouton" || posees >= QUESTIONS_MAX));
+  const questions = posees + (etape === "preparation" ? 1 : 0);
+  const offre = etape === "question_devis";
+  const offres = (conversation?.offres ?? 0) + (offre ? 1 : 0);
+  const offreAu = offre ? deja + 1 : conversation?.offreAu ?? 0;
+  const choix = commencee && !offre && !devisPret && projet.travaux ? [...resultat.choix.filter((c) => c !== PASSER_AU_DEVIS).slice(0, 3), PASSER_AU_DEVIS] : resultat.choix;
   await ranger([
     { r: "v", t: texte, h: quand.toISOString() },
     { r: "a", t: resultat.reponse, h: maintenant().toISOString() },
-  ], { projet, devisPret });
+  ], { projet, offres, offreAu, refus, questions, devisPret });
 
-  return json({ reponse: resultat.reponse, choix: resultat.choix, projet, devisPret, conversationId: id, restants });
+  return json({ reponse: resultat.reponse, choix, projet, devisPret, conversationId: id, restants });
 };
 
 // Efface ce qui a dépassé sa durée de conservation : conversations (3 mois) et compteurs (2 jours).

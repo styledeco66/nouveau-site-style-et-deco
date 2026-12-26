@@ -7,9 +7,14 @@
   const TELEPHONE = "+33650756242";
   const NUMERO = "06 50 75 62 42";
   const MAX = 1000;
-  const ACCUEIL = "Bonjour ! Peinture, façade, sol ou décoration : quel est votre projet ?";
-  const SUGGESTIONS = ["Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor", "Refaire un sol"];
-  const AUTRE = "Une autre question";
+  const ACCUEIL = "Bonjour et bienvenue ! Je suis l'assistant de Style & Déco. Une question sur l'entreprise, ou un projet chez vous ? Dites-moi, je suis là pour vous aider.";
+  const SUGGESTIONS = ["Refaire un sol", "Repeindre mon intérieur", "Ravaler une façade", "Papier peint ou décor"];
+  // Pour qui veut seulement se renseigner : quelques questions toutes prêtes, affichées sans appel au serveur.
+  const ENTREPRISE = "Question sur l'entreprise";
+  const REPONSE_ENTREPRISE = "Bien sûr. Que voulez-vous savoir ? Vous pouvez aussi écrire votre question.";
+  const QUESTIONS_ENTREPRISE = ["Où intervenez-vous ?", "Êtes-vous assurés ?", "Que disent vos clients ?", "Quels sont vos délais ?", "Comment se passe un devis ?"];
+  // Proposé par le serveur après la question du devis : ouvre le formulaire déjà rempli, sans autre échange.
+  const PASSER_AU_DEVIS = "Passer au devis";
   const ATTENTE_DEVIS = "sd-assistant-devis";
   // Résumé montré au visiteur, puis recopié dans la demande de devis à sa demande.
   // Le champ « a_preciser » du serveur n'en fait pas partie : il n'est lu que par l'entreprise.
@@ -154,6 +159,14 @@
     defiler();
   };
 
+  const renseigner = () => {
+    ajouter("v", ENTREPRISE);
+    etat.choix = QUESTIONS_ENTREPRISE;
+    ajouter("a", REPONSE_ENTREPRISE);
+    suites();
+    defiler();
+  };
+
   // Sous la dernière réponse : le résumé du projet quand il est assez clair, puis les réponses rapides.
   const suites = () => {
     fil.querySelectorAll(".idees, .projet").forEach((e) => e.remove());
@@ -167,13 +180,17 @@
       carte.append(el("h3", "", "Votre demande de devis"), el("p", "resume", resume), bouton);
       fil.append(carte);
     }
-    const choix = etat.fini ? [] : etat.messages.length ? etat.choix : [...SUGGESTIONS, AUTRE];
+    const choix = etat.fini ? [] : etat.messages.length ? etat.choix : [ENTREPRISE, ...SUGGESTIONS];
     if (!choix.length) return;
     const idees = el("div", "idees");
     choix.forEach((question) => {
       const b = el("button", "", question);
       b.type = "button";
-      b.addEventListener("click", () => (question === AUTRE ? saisie.focus() : envoyer(question)));
+      b.addEventListener("click", () => {
+        if (question === ENTREPRISE) renseigner();
+        else if (question === PASSER_AU_DEVIS) preparer();
+        else envoyer(question);
+      });
       idees.append(b);
     });
     fil.append(idees);
@@ -447,7 +464,8 @@
     voile.hidden = false;
     lanceur.setAttribute("aria-expanded", "true");
     lanceur.classList.add("est-cache");
-    defiler();
+    if (etat.messages.length) defiler();
+    else fil.scrollTop = 0; // à la première ouverture, l'accueil se lit depuis le début
     (etroit.matches || etat.fini ? racine.querySelector(".fermer") : saisie).focus({ preventScroll: true });
     if (!ouvertMesure) { ouvertMesure = true; mesurer("assistant-ouvert"); }
   };
